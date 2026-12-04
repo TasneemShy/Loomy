@@ -3,9 +3,10 @@
 One task = one branch from `origin/main` = one PR. Tick a box in the PR that completes it.
 Order matters where noted; otherwise tasks can run in parallel in separate worktrees.
 
-- [ ] **T0 `chore/repo-hygiene`**: `.gitignore`, stop tracking `xcuserdata/`, `colors.rtf` → `docs/design/palettes.md`, delete dead `AppTheme.swift`.
-- [ ] **T1 `chore/claude-workflow`**: `CLAUDE.md`, these specs, agents, skills, hooks, PR template, `scripts/check.sh`.
-- [ ] **T2 `test/logic-tests`**: add `LoomyTests` target + shared scheme; extract `PricingCalculator` (rate × hours, solo/group, online/offline, now duplicated in `AddSessionView` and `EditPaymentView`) and test it; test current balance logic. _R5.1_
+- [x] **T0 `chore/repo-hygiene`**: `.gitignore`, stop tracking `xcuserdata/`, `colors.rtf` → `docs/design/palettes.md`, delete dead `AppTheme.swift`.
+- [x] **T1 `chore/claude-workflow`**: `CLAUDE.md`, these specs, agents, skills, hooks, PR template, `scripts/check.sh`.
+- [x] **T2 `test/logic-tests`**: add `LoomyTests` target + shared scheme; extract `PricingCalculator` (rate × hours, solo/group, online/offline, now duplicated in `AddSessionView` and `EditPaymentView`) and test it; test current balance logic. _R5.1_
+- [ ] **T2a `fix/subject-delete-crash`**: deleting a subject leaves its sessions pointing at the deleted object (no inverse relationship on `Subject`), and reading `session.subject?.name` then crashes (SwiftData assertion) in the Sessions list/detail and Student list/detail. Add `Subject.sessions` with `.nullify` + inverse, introduce `LoomySchemaV1`/`V2` and the migration plan (`swiftdata-migration` skill), repair existing dangling references, and drop the `withKnownIssue` in `BalanceTests`. _Before T6. R3.4_
 - [ ] **T3 `ci/xcode-tests`**: GitHub Actions running `scripts/check.sh` on PRs to `main`. _After T2. R5.2_
 - [ ] **T4 `fix/theme-tokens`**: D1; ~6 curated themes with light + dark; contrast test; replace the 16 hardcoded colors; delete asset-catalog theme folders. _After T2. R1_
 - [ ] **T5 `feat/dashboard-charts`**: land the in-progress Dashboard chart work (selected-month bubble, average line, subject distribution) on theme tokens. _After T4._
