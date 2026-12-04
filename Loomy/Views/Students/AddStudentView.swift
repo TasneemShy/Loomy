@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct AddStudentView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -28,13 +29,13 @@ struct AddStudentView: View {
                         .textInputAutocapitalization(.words)
                     TextField("Phone Number", text: $phoneNumber)
                         .keyboardType(.phonePad)
-                    }.listRowBackground(Color.theme.surface)
+                    }.listRowBackground(theme.surface)
                                 
                 Section("Parent Info (Optional)") {
                     TextField("Parent Name", text: $parentName)
                     TextField("Parent Phone", text: $parentPhoneNumber)
                         .keyboardType(.phonePad)
-                    }.listRowBackground(Color.theme.surface)
+                    }.listRowBackground(theme.surface)
             }
             .navigationTitle("New Student")
             .toolbar { toolbarContent }

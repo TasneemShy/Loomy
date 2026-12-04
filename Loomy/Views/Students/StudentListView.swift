@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct StudentListView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Query(sort: \Student.name) private var students: [Student]
     @Environment(\.modelContext) private var modelContext
@@ -71,7 +72,7 @@ struct StudentListView: View {
                         }
                     }
                     .onDelete(perform: deleteStudents)
-                    .listRowBackground(Color.theme.surface)
+                    .listRowBackground(theme.surface)
                 } else {
                     ForEach(filteredAndSortedStudents) { student in
                         NavigationLink(destination: StudentDetailView(student: student)) {
@@ -79,7 +80,7 @@ struct StudentListView: View {
                         }
                     }
                     .onDelete(perform: deleteStudents)
-                    .listRowBackground(Color.theme.surface)
+                    .listRowBackground(theme.surface)
                 }
             }
             .navigationTitle("Students")
@@ -157,6 +158,7 @@ enum SortOption: String, CaseIterable {
 
 // MARK: - StudentRow Component
 struct StudentRow: View {
+    @Environment(\.theme) private var theme
     let student: Student
     
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -173,7 +175,7 @@ struct StudentRow: View {
                     if let displayInfo = formattedContactInfo {
                         Text(displayInfo)
                             .font(.caption2)
-                            .foregroundStyle(Color.theme.secondaryText)
+                            .foregroundStyle(theme.secondaryText)
                             .lineLimit(1)
                         }
             }
@@ -199,11 +201,11 @@ struct StudentRow: View {
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1.5)
                 .font(.system(size: 10, weight: .bold))
-                .foregroundColor(isUni ? Color.theme.uni : Color.theme.school)
+                .foregroundColor(isUni ? theme.university : theme.school)
                 .clipShape(Capsule())
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
-                        .stroke(isUni ? Color.theme.uni : Color.theme.school, lineWidth: 0.5)
+                        .stroke(isUni ? theme.university : theme.school, lineWidth: 0.5)
                 )
         } else {
             EmptyView()
@@ -216,7 +218,7 @@ struct StudentRow: View {
             Text("\(student.totalBalance, specifier: "%.0f") \(selectedCurrency.rawValue)")
                 .font(.subheadline)
                 .bold()
-                .foregroundColor(student.totalBalance >= 0 ? Color.theme.profit : Color.theme.debt)
+                .foregroundColor(student.totalBalance >= 0 ? theme.success : theme.danger)
             
             HStack(spacing: 4) {
                 Text("\(student.totalPaid, specifier: "%.0f")")
@@ -225,7 +227,7 @@ struct StudentRow: View {
                 Text("\(selectedCurrency.rawValue)")
             }
             .font(.caption)
-            .foregroundStyle(Color.theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
         }
     }
     

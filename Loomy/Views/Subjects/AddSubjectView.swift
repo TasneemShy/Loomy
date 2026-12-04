@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct AddSubjectView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -47,15 +48,14 @@ extension AddSubjectView {
         Section("Subject Details") {
             TextField("Name (e.g. C#, Calculus)", text: $name)
                 .textInputAutocapitalization(.words)
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثاني: المستوى (جامعة / مدرسة)
     private var levelSection: some View {
         Section("Level") {
             Toggle(isUniversity ? "University Level" : "School Level", isOn: $isUniversity)
-                .tint(.blue)
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثالث: أسعار الوجاهي والأونلاين (Side-by-Side)
@@ -66,7 +66,7 @@ extension AddSubjectView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("OFFLINE")
                         .font(.caption2.bold())
-                        .foregroundStyle(.brown) // تمييز لوني هادئ
+                        .foregroundStyle(theme.offline)
                     
                     rateRow(label: "Solo", text: $offlineSolo)
                     rateRow(label: "Group", text: $offlineGroup)
@@ -81,7 +81,7 @@ extension AddSubjectView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("ONLINE")
                         .font(.caption2.bold())
-                        .foregroundStyle(.indigo) // تمييز لوني هادئ
+                        .foregroundStyle(theme.online)
                     
                     rateRow(label: "Solo", text: $onlineSolo)
                     rateRow(label: "Group", text: $onlineGroup)
@@ -92,7 +92,7 @@ extension AddSubjectView {
         } header: {
             Text("Hourly Rates")
         }
-        .listRowBackground(Color.theme.surface)
+        .listRowBackground(theme.surface)
     }
 
     /// مكون السطر المحدث ليناسب الأعمدة الضيقة
@@ -100,7 +100,7 @@ extension AddSubjectView {
         HStack(spacing: 5) {
             Text(label)
                 .font(.subheadline)
-                .foregroundStyle(Color.theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
             
             TextField("0", text: text)
                 .keyboardType(.numberPad)
@@ -109,7 +109,7 @@ extension AddSubjectView {
             
             Text("\(selectedCurrency.rawValue)")
                 .font(.caption2)
-                .foregroundStyle(Color.theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
         }
     }
     

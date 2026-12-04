@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct AddSessionView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -77,7 +78,7 @@ extension AddSessionView {
             
             Stepper("Hours: \(hours, specifier: "%.1f")", value: $hours, in: 0.5...10, step: 0.5)
                 .onChange(of: hours) { updateAllRates() }
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثاني: اختيار الطلاب مع زر الإضافة السريعة
@@ -89,7 +90,7 @@ extension AddSessionView {
                     Spacer()
                     if selectedStudentIDs.contains(student.id) {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.blue)
+                            .foregroundStyle(theme.accent)
                     }
                 }
                 .contentShape(Rectangle())
@@ -105,7 +106,7 @@ extension AddSessionView {
                         .font(.caption).bold()
                 }
             }
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثالث: تفاصيل السعر والدفع لكل طالب مختار
@@ -128,7 +129,7 @@ extension AddSessionView {
                         }
                         .padding(.vertical, 2)
                     }
-                }.listRowBackground(Color.theme.surface)
+                }.listRowBackground(theme.surface)
             }
         }
     }

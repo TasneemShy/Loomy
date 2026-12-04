@@ -9,9 +9,11 @@ import SwiftUI
 import LocalAuthentication
 
 struct SettingsView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Persistent Settings (AppStorage)
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
-    @AppStorage("appTheme") private var appTheme = AppTheme.system.rawValue
+    @AppStorage(ThemeSettings.paletteKey) private var palette = ThemePalette.default
+    @AppStorage(ThemeSettings.appearanceKey) private var appearance = Appearance.system
     @AppStorage("isFaceIDEnabled") private var isFaceIDEnabled = false
     
     // MARK: - Main Body
@@ -27,18 +29,29 @@ struct SettingsView: View {
                         }
                     }
                     
-                    Picker("App Theme", selection: $appTheme) {
-                        ForEach(AppTheme.allCases, id: \.self) { theme in
-                            Text(theme.rawValue).tag(theme.rawValue)
+                    Picker("Theme", selection: $palette) {
+                        ForEach(ThemePalette.allCases) { palette in
+                            Label {
+                                Text(palette.name)
+                            } icon: {
+                                ThemeSwatch(palette: palette)
+                            }
+                            .tag(palette)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases) { appearance in
+                            Text(appearance.name).tag(appearance)
                         }
                     }
                 }
-                .listRowBackground(Color.theme.surface)
+                .listRowBackground(theme.surface)
                 
                 // 2. قسم الأمان (Security)
                 Section("Security") {
                     Toggle("Enable Face ID", isOn: $isFaceIDEnabled)
-                        .tint(.blue)
                         .onChange(of: isFaceIDEnabled) { oldValue, newValue in
                             // Logic goes here
                             if newValue == true {
@@ -50,10 +63,10 @@ struct SettingsView: View {
                     if isFaceIDEnabled {
                         Text("App will require Face ID to unlock.")
                             .font(.caption2)
-                            .foregroundStyle(Color.theme.secondaryText)
+                            .foregroundStyle(theme.secondaryText)
                     }
                 }
-                .listRowBackground(Color.theme.surface)
+                .listRowBackground(theme.surface)
                 
                 // 3. قسم البيانات (Data Management)
                 Section("Data Management") {
@@ -65,25 +78,24 @@ struct SettingsView: View {
                         Label("Clear All Data", systemImage: "trash")
                     }
                 }
-                .listRowBackground(Color.theme.surface)
+                .listRowBackground(theme.surface)
                 
                 // 4. معلومات عن التطبيق (About)
                 Section {
                     HStack {
                         Text("App Version")
                         Spacer()
-                        Text("1.0.0").foregroundStyle(Color.theme.secondaryText)
+                        Text("1.0.0").foregroundStyle(theme.secondaryText)
                     }
                 } header: {
                     Text("About Loomy")
                 } footer: {
                     Text("Designed with ☕️ for Top Tutors.")
                 }
-                .listRowBackground(Color.theme.surface)
+                .listRowBackground(theme.surface)
             }
             .navigationTitle("Settings")
-            .scrollContentBackground(.hidden)
-            // .applyLoomyTheme() // uncomment this if your custom modifier is ready
+            .applyLoomyTheme()
         }
     }
     
@@ -111,5 +123,20 @@ struct SettingsView: View {
             // No Face ID available on device
             isFaceIDEnabled = false
         }
+    }
+}
+
+/// A small preview of a palette's accent on its surface, in the current appearance.
+private struct ThemeSwatch: View {
+    let palette: ThemePalette
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let colors = ThemeTokens(palette: palette, colorScheme: colorScheme)
+        Circle()
+            .fill(colors.accent)
+            .overlay(Circle().strokeBorder(colors.surface, lineWidth: 3))
+            .overlay(Circle().strokeBorder(colors.secondaryText.opacity(0.4), lineWidth: 0.5))
+            .accessibilityHidden(true)
     }
 }

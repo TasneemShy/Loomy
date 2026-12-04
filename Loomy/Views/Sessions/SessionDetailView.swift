@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct SessionDetailView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Bindable var session: Session
     @Environment(\.modelContext) private var modelContext
@@ -49,7 +50,7 @@ extension SessionDetailView {
                 Label("Level", systemImage: "graduationcap")
                 Spacer()
                 Text(session.subject?.isUniversity == true ? "University" : "School")
-                    .foregroundStyle(session.subject?.isUniversity == true ? Color.theme.uni : Color.theme.school)
+                    .foregroundStyle(session.subject?.isUniversity == true ? theme.university : theme.school)
             }
             
             Toggle(isOn: $session.isOnline) {
@@ -62,7 +63,7 @@ extension SessionDetailView {
             Stepper("Duration: \(session.hours.formatted(.number.precision(.fractionLength(0...1))))h",
                     value: $session.hours, in: 0.5...10, step: 0.5)
             .onChange(of: session.hours) { recalculateAttendanceRates() }
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثاني: قائمة الطلاب وحالة الدفع لكل طالب
@@ -71,13 +72,13 @@ extension SessionDetailView {
             if session.attendanceRecords.isEmpty {
                 Text("No students added to this session.")
                     .font(.caption)
-                    .foregroundStyle(Color.theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             } else {
                 ForEach(session.attendanceRecords) { record in
                     attendanceRow(for: record)
                 }
             }
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// تصميم سطر الطالب داخل القائمة
@@ -92,7 +93,7 @@ extension SessionDetailView {
                     
                     Text(record.amountPaid >= record.agreedRate ? "Paid in Full" : "Pending: \(record.agreedRate - record.amountPaid, specifier: "%.0f") \(selectedCurrency.rawValue)")
                         .font(.caption2)
-                        .foregroundColor(record.amountPaid >= record.agreedRate ? .green : .red)
+                        .foregroundStyle(record.amountPaid >= record.agreedRate ? theme.success : theme.danger)
                 }
                 
                 Spacer()
@@ -102,7 +103,7 @@ extension SessionDetailView {
                         .font(.subheadline)
                     Image(systemName: "chevron.right")
                         .font(.caption2)
-                        .foregroundStyle(Color.theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                 }
             }
         }

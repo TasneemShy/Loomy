@@ -10,6 +10,7 @@ import SwiftData
 import Charts
 
 struct DashboardView: View {
+    @Environment(\.theme) private var theme
     
     // MARK: - Dependencies
     @Query private var students: [Student]
@@ -42,7 +43,7 @@ struct DashboardView: View {
                 .padding()
             }
             .navigationTitle("Dashboard")
-            .background(Color.theme.background) // لون الخلفية الجديد
+            .background(theme.background) // لون الخلفية الجديد
         }
     }
 }
@@ -59,14 +60,14 @@ extension DashboardView {
                     title: "Current Total",
                     value: attendanceRecords.totalActualEarnings,
                     icon: "wallet.pass.fill",
-                    color: .green
+                    color: theme.success
                 )
                                             
                 heroCard(
                     title: "Expected Total",
                     value: attendanceRecords.totalExpectedEarnings,
                     icon: "target",
-                    color: Color.theme.secondaryText
+                    color: theme.secondaryText
                 )
             }
             
@@ -76,7 +77,7 @@ extension DashboardView {
                     title: "Total Debt",
                     value: students.totalGlobalDebt,
                     icon: "exclamationmark.triangle.fill",
-                    color: .red
+                    color: theme.danger
                 )
                 
                 // كرت الدفع المسبق
@@ -84,7 +85,7 @@ extension DashboardView {
                     title: "Advance Paid",
                     value: students.totalGlobalExtra,
                     icon: "plus.circle.fill",
-                    color: .blue
+                    color: theme.info
                 )
             }
         }
@@ -94,9 +95,9 @@ extension DashboardView {
     private var hoursBreakdownSection: some View {
         VStack(alignment: .leading) {
             HStack(spacing: 15) {
-                hourStatBox(title: "Offline", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: Color.theme.offline)
+                hourStatBox(title: "Offline", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.offline)
                 Divider()
-                hourStatBox(title: "Online", hours: students.reduce(0) { $0 + $1.onlineHours }, icon: "globe", color: Color.theme.online)
+                hourStatBox(title: "Online", hours: students.reduce(0) { $0 + $1.onlineHours }, icon: "globe", color: theme.online)
             }
         }
     }
@@ -106,7 +107,7 @@ extension DashboardView {
             Text("Quick Stats")
                 .font(.headline)
                 .padding(.leading, 4)
-                .foregroundStyle(Color.theme.text) // للتأكد من اللون بالوضع الغامق
+                .foregroundStyle(theme.text) // للتأكد من اللون بالوضع الغامق
             
             VStack(spacing: 0) {
                 // 1. إجمالي الطلاب
@@ -129,7 +130,7 @@ extension DashboardView {
                 // 4. إجمالي المواد
                 statRow(title: "Total Subjects", value: "\(subjects.count)", icon: "book.closed.fill")
             }
-            .background(Color.theme.surface) // التعديل الصح: لون الخلفية مش النص
+            .background(theme.surface) // التعديل الصح: لون الخلفية مش النص
             .cornerRadius(12)
         }
     }
@@ -143,7 +144,7 @@ extension DashboardView {
                         x: .value("Month", data.label),
                         y: .value("Earnings", data.amount)
                     )
-                    .foregroundStyle(Color.theme.accent.gradient) // تدرج لوني تيفاني
+                    .foregroundStyle(theme.accent.gradient) // تدرج لوني تيفاني
                     .cornerRadius(5)
                 }
                 // 2. خط المتوسط (اللمسة الاحترافية الحقيقية)
@@ -160,7 +161,7 @@ extension DashboardView {
             }
             .frame(height: 250) // زدنا الطول شوي عشان هيبة الأداء الكلي
             .padding()
-            .background(Color.theme.surface)
+            .background(theme.surface)
             .cornerRadius(16)
             // إضافة خط متوسط الأرباح (لمسة احترافية)
             .chartYAxis {
@@ -214,13 +215,13 @@ extension DashboardView {
                 Text(title)
                     .font(.caption)
                     .fontWeight(.bold)
-                    .foregroundStyle(Color.theme.secondaryText) // استخدام اللون المخصص
+                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
                     .textCase(.uppercase)
             }
         }
         .padding(.vertical, 25)
         .frame(maxWidth: .infinity)
-        .background(Color.theme.surface) // لون الكروت
+        .background(theme.surface) // لون الكروت
         .cornerRadius(24)
         .shadow(color: color.opacity(0.1), radius: 10, x: 0, y: 5)
     }
@@ -236,7 +237,7 @@ extension DashboardView {
                 Text(title)
                     .font(.caption)
                     .fontWeight(.medium)
-                    .foregroundStyle(Color.theme.secondaryText) // استخدام اللون المخصص
+                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
             }
             
             // تم ربط العملة هنا 👇
@@ -247,7 +248,7 @@ extension DashboardView {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 18)
-        .background(Color.theme.surface) // لون الكروت
+        .background(theme.surface) // لون الكروت
         .cornerRadius(16)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
@@ -265,7 +266,7 @@ extension DashboardView {
             Text(title)
                 .font(.caption)
                 .fontWeight(.medium)
-                .foregroundStyle(Color.theme.secondaryText) // استخدام اللون المخصص
+                .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
             
             Spacer()
             
@@ -277,13 +278,13 @@ extension DashboardView {
                 
                 Text("hrs")
                     .font(.caption2)
-                    .foregroundStyle(Color.theme.secondaryText) // استخدام اللون المخصص
+                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .background(Color.theme.surface) // التعديل الصح: خلفية مش نص
+        .background(theme.surface) // التعديل الصح: خلفية مش نص
         .cornerRadius(12)
     }
     
@@ -291,7 +292,7 @@ extension DashboardView {
         HStack {
             Image(systemName: icon)
                 .frame(width: 24)
-                .foregroundStyle(Color.theme.secondaryText) // استخدام اللون المخصص
+                .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
             Text(title)
             Spacer()
             Text(value)

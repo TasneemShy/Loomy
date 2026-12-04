@@ -22,13 +22,25 @@ struct LoomyCalendar: UIViewRepresentable {
         let selection = UICalendarSelectionSingleDate(delegate: context.coordinator)
         
         calendarView.selectionBehavior = selection
-        calendarView.tintColor = UIColor(Color.theme.accent)
+        context.coordinator.accent = UIColor(context.environment.theme.accent)
+        calendarView.tintColor = context.coordinator.accent
         
         return calendarView
     }
     
     func updateUIView(_ uiView: UICalendarView, context: Context) {
-        // تحديث التقويم إذا احتجنا (SwiftUI handle)
+        let coordinator = context.coordinator
+        coordinator.parent = self
+        let accent = UIColor(context.environment.theme.accent)
+        let days = Set(sessions.map { Calendar.current.dateComponents([.year, .month, .day], from: $0.date) })
+        let accentChanged = accent != coordinator.accent
+        guard accentChanged || days != coordinator.sessionDays else { return }
+        // Redraw the dots that appeared or disappeared, or all of them when the theme changed.
+        let changed = accentChanged ? days.union(coordinator.sessionDays) : days.symmetricDifference(coordinator.sessionDays)
+        coordinator.accent = accent
+        coordinator.sessionDays = days
+        uiView.tintColor = accent
+        uiView.reloadDecorations(forDateComponents: Array(changed), animated: false)
     }
     
     func makeCoordinator() -> Coordinator {
@@ -37,6 +49,10 @@ struct LoomyCalendar: UIViewRepresentable {
     
     class Coordinator: NSObject, UICalendarViewDelegate, UICalendarSelectionSingleDateDelegate {
         var parent: LoomyCalendar
+        /// Theme accent for the selection and session dots; set from the environment in updateUIView.
+        var accent: UIColor = .tintColor
+        /// Days that had a dot at the last update, to redraw only what changed.
+        var sessionDays: Set<DateComponents> = []
         
         init(parent: LoomyCalendar) {
             self.parent = parent
@@ -53,7 +69,7 @@ struct LoomyCalendar: UIViewRepresentable {
             
             if hasSession {
                 // إذا في حصة، حط نقطة بلون التيفاني
-                return .default(color: UIColor(Color.theme.accent), size: .medium)
+                return .default(color: accent, size: .medium)
             }
             
             return nil

@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct EditPaymentView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     let attendance: Attendance
     @Environment(\.modelContext) private var modelContext
@@ -25,8 +26,11 @@ struct EditPaymentView: View {
         NavigationStack {
             Form {
                 sessionTimeSection
+                    .listRowBackground(theme.surface)
                 financialDetailsSection
+                    .listRowBackground(theme.surface)
             }
+            .applyLoomyTheme()
             .navigationTitle("Edit Info")
             .onAppear(perform: setupInitialData)
             .toolbar { toolbarContent }
@@ -61,7 +65,7 @@ extension EditPaymentView {
                 TextField("Paid", value: $tempAmountPaid, format: .number)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
-                    .foregroundColor(.blue)
+                    .foregroundStyle(theme.accent)
             }
             HStack {
                 Text("Price")

@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct SubjectDetailView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Bindable var subject: Subject
     @Environment(\.dismiss) private var dismiss
@@ -36,8 +37,7 @@ extension SubjectDetailView {
                 .textInputAutocapitalization(.words)
             
             Toggle("University Level", isOn: $subject.isUniversity)
-                .tint(.blue)
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثاني: تعديل أسعار الوجاهي (Offline)
@@ -45,7 +45,7 @@ extension SubjectDetailView {
         Section("Offline Rates (\(selectedCurrency.rawValue))") {
             rateRow(label: "Solo:", value: $subject.offlineSoloRate)
             rateRow(label: "Group:", value: $subject.offlineGroupRate)
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// القسم الثالث: تعديل أسعار الأونلاين (Online)
@@ -53,14 +53,14 @@ extension SubjectDetailView {
         Section("Online Rates (\(selectedCurrency.rawValue))") {
             rateRow(label: "Solo:", value: $subject.onlineSoloRate)
             rateRow(label: "Group:", value: $subject.onlineGroupRate)
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     /// مكون سطر السعر الموحد (للحفاظ على التناسق البصري)
     private func rateRow(label: String, value: Binding<Double>) -> some View {
         HStack {
             Text(label)
-                .foregroundStyle(Color.theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
             TextField("0", value: value, format: .number)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)

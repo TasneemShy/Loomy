@@ -10,32 +10,15 @@ import SwiftData
 
 @main
 struct LoomyApp: App {
-    @AppStorage("appTheme") private var appTheme = "System"
-    
     // Check the settings
     @AppStorage("isFaceIDEnabled") private var isFaceIDEnabled = false
     // Temporary state to track if the current session is unlocked
     @State private var isSessionUnlocked = false
     
-    // تحويل النص (String) لنوع بيفهمه النظام
-    // تحويل النص (String) لنوع بيفهمه النظام
-        private func getColorScheme() -> ColorScheme? {
-            switch appTheme {
-            // 1. كل الثيمات الغامقة
-            case "Dark", "Berry", "Sunset", "Earth", "Slate", "Noir":
-                return .dark
-                
-            // 2. كل الثيمات الفاتحة
-            case "Light", "Nature", "Oceanic", "Creamy", "Frost", "Misty", "Naval", "Spring", "Midnight":
-                return .light
-                
-            // 3. الافتراضي
-            default:
-                return nil // System (بيلحق إعدادات الجهاز)
-            }
-        }
-   
-    
+    init() {
+        ThemeSettings.migrateLegacyTheme(in: .standard)
+    }
+
     /// Opened once at launch and migrates older stores. If that fails, an error screen is shown instead of crashing; the data stays on disk.
     private let container: Result<ModelContainer, Error> = Result { try LoomyStore.makeContainer() }
 
@@ -44,15 +27,16 @@ struct LoomyApp: App {
             switch container {
             case .failure(let error):
                 StoreErrorView(error: error)
+                    .loomyThemeRoot()
             case .success(let container):
                 Group {
                     if isFaceIDEnabled && !isSessionUnlocked {
                         LockScreenView(isUnlocked: $isSessionUnlocked)
                     } else {
                         ContentView()
-                            .preferredColorScheme(getColorScheme())
                     }
                 }
+                .loomyThemeRoot()
                 .modelContainer(container)
             }
         }
