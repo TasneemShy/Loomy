@@ -108,16 +108,14 @@ extension EditPaymentView {
         session.hours = tempHours
         
         // 2. تحديث المبالغ لبقية الطلاب في نفس الحصة (Group Logic)
-        let isGroup = session.attendanceRecords.count > 1
         if let subject = session.subject {
             for record in session.attendanceRecords {
-                let hourlyRate: Double
-                if session.isOnline {
-                    hourlyRate = isGroup ? subject.onlineGroupRate : subject.onlineSoloRate
-                } else {
-                    hourlyRate = isGroup ? subject.offlineGroupRate : subject.offlineSoloRate
-                }
-                record.agreedRate = hourlyRate * tempHours
+                record.agreedRate = PricingCalculator.sessionPrice(
+                    for: subject.rates,
+                    isOnline: session.isOnline,
+                    studentCount: session.attendanceRecords.count,
+                    hours: tempHours
+                )
             }
         }
         

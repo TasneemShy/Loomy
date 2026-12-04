@@ -166,18 +166,15 @@ extension AddSessionView {
     }
 
     private func updateAllRates() {
-        let isGroup = selectedStudentIDs.count > 1
         guard let subject = selectedSubject else { return }
         
         for id in selectedStudentIDs {
-            let hourlyRate: Double
-            if isOnline {
-                hourlyRate = isGroup ? subject.onlineGroupRate : subject.onlineSoloRate
-            } else {
-                hourlyRate = isGroup ? subject.offlineGroupRate : subject.offlineSoloRate
-            }
-            
-            let totalExpectedRate = hourlyRate * hours
+            let totalExpectedRate = PricingCalculator.sessionPrice(
+                for: subject.rates,
+                isOnline: isOnline,
+                studentCount: selectedStudentIDs.count,
+                hours: hours
+            )
             let currentPaid = studentDetails[id]?.paid ?? "0"
             
             studentDetails[id] = (rate: String(format: "%.0f", totalExpectedRate), paid: currentPaid)
