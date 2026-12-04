@@ -13,6 +13,8 @@ scripts/check.sh          # build, plus unit tests once the LoomyTests target ex
 ```
 
 Run it before every PR and report the real result. It picks an available iPhone simulator itself.
+CI (`.github/workflows/ci.yml`) runs the same script on every PR and push to `main`, on `macos-26` with Xcode 26.6 pinned
+(local development uses Xcode 27, so code must also compile with the stable Xcode). On failure the run uploads `Check.xcresult`.
 Xcode uses file-system synchronized groups: adding or deleting a `.swift` file under `Loomy/` needs no `project.pbxproj` edit.
 
 ## Git and PRs
