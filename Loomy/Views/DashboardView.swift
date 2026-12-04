@@ -159,7 +159,9 @@ extension DashboardView {
                         )
                         .foregroundStyle(theme.accent.gradient)
                         .cornerRadius(5)
-                        .annotation(position: .top) {
+                        .accessibilityLabel(month.month.formatted(.dateTime.month(.wide).year()))
+                        .accessibilityValue("\(month.amount, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                        .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                             if selectedMonth == month.label {
                                 selectedMonthBubble(amount: month.amount)
                             }
@@ -182,7 +184,6 @@ extension DashboardView {
                 .chartYScale(domain: 0...yAxisUpperBound)
                 .chartYAxis { AxisMarks(position: .leading) }
                 .chartXSelection(value: $selectedMonth)
-                .onTapGesture { selectedMonth = nil }
                 .frame(height: 250)
             }
         }
@@ -227,43 +228,18 @@ extension DashboardView {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding()
             } else {
-                HStack(spacing: 25) {
-                    // Legend: the name and count carry the meaning, the dot only links it to the ring.
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
-                            HStack(spacing: 8) {
-                                Circle()
-                                    .fill(colors[index])
-                                    .frame(width: 12, height: 12)
-                                    .accessibilityHidden(true)
-
-                                Text(stat.name)
-                                    .font(.subheadline.bold())
-
-                                Text("(\(stat.count))")
-                                    .font(.subheadline)
-                                    .foregroundStyle(theme.secondaryText)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
+                // Side by side when it fits; ring above the legend at large text sizes.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 25) {
+                        subjectLegend(stats, colors: colors)
+                        Spacer(minLength: 0)
+                        subjectRing(stats, colors: colors)
                     }
-
-                    Spacer()
-
-                    Chart(stats) { stat in
-                        SectorMark(
-                            angle: .value("Sessions", stat.count),
-                            innerRadius: .ratio(0.6),
-                            angularInset: 1.5
-                        )
-                        .cornerRadius(4)
-                        .foregroundStyle(by: .value("Subject", stat.name))
+                    VStack(alignment: .leading, spacing: 16) {
+                        subjectRing(stats, colors: colors)
+                            .frame(maxWidth: .infinity)
+                        subjectLegend(stats, colors: colors)
                     }
-                    .chartForegroundStyleScale(domain: stats.map(\.name), range: colors)
-                    .chartLegend(.hidden)
-                    .frame(width: 160, height: 160)
-                    // The legend next to it already reads out every subject and count.
-                    .accessibilityHidden(true)
                 }
             }
         }
@@ -273,10 +249,50 @@ extension DashboardView {
         .cornerRadius(16)
     }
 
+    /// Legend: the name and count carry the meaning, the dot only links it to the ring.
+    private func subjectLegend(_ stats: [SubjectSessionCount], colors: [Color]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(colors[index])
+                        .frame(width: 12, height: 12)
+                        .accessibilityHidden(true)
+
+                    Text(stat.name)
+                        .font(.subheadline.bold())
+
+                    Text("(\(stat.count))")
+                        .font(.subheadline)
+                        .foregroundStyle(theme.secondaryText)
+                        .accessibilityLabel("\(stat.count) sessions")
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func subjectRing(_ stats: [SubjectSessionCount], colors: [Color]) -> some View {
+        Chart(Array(stats.enumerated()), id: \.element.id) { index, stat in
+            SectorMark(
+                angle: .value("Sessions", stat.count),
+                innerRadius: .ratio(0.6),
+                angularInset: 1.5
+            )
+            .cornerRadius(4)
+            .foregroundStyle(colors[index])
+        }
+        .frame(width: 160, height: 160)
+        // The legend next to it already reads out every subject and count.
+        .accessibilityHidden(true)
+    }
+
     /// Distinct theme colors for the ring, in order; repeats only after every one is used.
     private func subjectColors(count: Int) -> [Color] {
-        let palette = [theme.accent, theme.info, theme.school, theme.university, theme.online,
-                       theme.success, theme.offline, theme.group, theme.solo, theme.danger]
+        // solo is left out: in some palettes it is too close to the accent to tell apart.
+        let palette = [theme.accent, theme.school, theme.info, theme.university, theme.group,
+                       theme.online, theme.success, theme.offline, theme.danger]
         return (0..<count).map { palette[$0 % palette.count] }
     }
 }

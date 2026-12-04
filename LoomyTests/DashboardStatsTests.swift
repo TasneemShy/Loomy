@@ -39,13 +39,51 @@ struct DashboardStatsTests {
             record(on: date(2026, 12, 3), paid: 100, in: context),
             record(on: date(2026, 11, 30), paid: 40, in: context),
             record(on: date(2026, 12, 28), paid: 60, in: context),
-            record(on: date(2025, 12, 1), paid: 10, in: context),
         ]
 
         let months = DashboardStats.monthlyEarnings(records, calendar: calendar)
 
-        #expect(months.map(\.month) == [date(2025, 12, 1), date(2026, 11, 1), date(2026, 12, 1)].map { calendar.startOfMonth($0) })
-        #expect(months.map(\.amount) == [10, 40, 160])
+        #expect(months.map(\.month) == [date(2026, 11, 1), date(2026, 12, 1)].map { calendar.startOfMonth($0) })
+        #expect(months.map(\.amount) == [40, 160])
+    }
+
+    @Test func fillsMonthsWithoutPaymentsWithZero() throws {
+        let context = try makeContext()
+        let records = [
+            record(on: date(2026, 9, 10), paid: 30, in: context),
+            record(on: date(2026, 12, 1), paid: 90, in: context),
+        ]
+
+        let months = DashboardStats.monthlyEarnings(records, calendar: calendar)
+
+        #expect(months.map(\.amount) == [30, 0, 0, 90])
+        #expect(DashboardStats.averageEarnings(of: months) == 30)
+    }
+
+    @Test func showsOnlyTheLatestMonthsUpToTheLimit() throws {
+        let context = try makeContext()
+        let records = [
+            record(on: date(2025, 1, 10), paid: 5, in: context),
+            record(on: date(2026, 12, 10), paid: 50, in: context),
+        ]
+
+        let months = DashboardStats.monthlyEarnings(records, calendar: calendar, limit: 12)
+
+        #expect(months.count == 12)
+        #expect(months.first?.month == calendar.startOfMonth(date(2026, 1, 1)))
+        #expect(months.last?.amount == 50)
+    }
+
+    @Test func monthBoundariesFollowTheCalendarTimeZone() throws {
+        let context = try makeContext()
+        // 23:30 UTC on 30 Nov is already 1 Dec in Jerusalem (UTC+2).
+        let lateNight = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 23, minute: 30))!
+        let records = [record(on: lateNight, paid: 70, in: context)]
+        var jerusalem = calendar
+        jerusalem.timeZone = TimeZone(identifier: "Asia/Jerusalem")!
+
+        #expect(DashboardStats.monthlyEarnings(records, calendar: jerusalem).first?.month == jerusalem.dateInterval(of: .month, for: lateNight)!.start)
+        #expect(jerusalem.component(.month, from: DashboardStats.monthlyEarnings(records, calendar: jerusalem)[0].month) == 12)
     }
 
     @Test func countsPaymentsWithoutASessionInTheCurrentMonth() throws {
@@ -90,12 +128,27 @@ struct DashboardStatsTests {
 
         let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: "No subject")
 
-        #expect(stats == [
-            SubjectSessionCount(name: "Java", count: 3),
-            SubjectSessionCount(name: "Math", count: 2),
-            SubjectSessionCount(name: "Art", count: 1),
-            SubjectSessionCount(name: "No subject", count: 1),
-        ])
+        #expect(stats.map(\.name) == ["Java", "Math", "Art", "No subject"])
+        #expect(stats.map(\.count) == [3, 2, 1, 1])
+        #expect(stats.last?.id == nil)
+    }
+
+    @Test func keepsSubjectsWithTheSameNameApart() throws {
+        let context = try makeContext()
+        let schoolMath = Subject(name: "Math", isUniversity: false)
+        let uniMath = Subject(name: "Math", isUniversity: true)
+        [schoolMath, uniMath].forEach(context.insert)
+        let sessions = [schoolMath, uniMath, uniMath].map { subject in
+            let session = Session()
+            session.subject = subject
+            context.insert(session)
+            return session
+        }
+
+        let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: "No subject")
+
+        #expect(stats.map(\.count) == [2, 1])
+        #expect(stats.first?.id == uniMath.persistentModelID)
     }
 
     @Test func noSessionsMeansNoSubjects() {
