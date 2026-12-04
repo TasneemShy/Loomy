@@ -12,7 +12,7 @@ import SwiftData
 struct MonthlyEarning: Identifiable, Equatable {
     /// The first moment of the month.
     let month: Date
-    let amount: Double
+    let amount: Decimal
 
     var id: Date { month }
 
@@ -29,14 +29,13 @@ struct SubjectSessionCount: Identifiable, Equatable {
 }
 
 enum DashboardStats {
-    /// Paid amounts per month, oldest first, for the last `limit` months up to the latest month with data.
-    /// Months in between with nothing paid are included as 0 so the axis has no gaps and the average is honest.
-    /// A payment whose session was deleted has no date; it is counted in the month of `now` so totals still add up.
-    static func monthlyEarnings(_ records: [Attendance], calendar: Calendar = .current, now: Date = .now, limit: Int = 12) -> [MonthlyEarning] {
+    /// Money received per month (by payment date), oldest first, for the last `limit` months up to the latest
+    /// month with a payment. Months in between with nothing received are 0 so the axis has no gaps.
+    static func monthlyEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .current, limit: Int = 12) -> [MonthlyEarning] {
         func startOfMonth(_ date: Date) -> Date { calendar.dateInterval(of: .month, for: date)?.start ?? date }
 
-        let totals = Dictionary(grouping: records) { startOfMonth($0.session?.date ?? now) }
-            .mapValues { $0.reduce(0) { $0 + $1.amountPaid } }
+        let totals = Dictionary(grouping: payments) { startOfMonth($0.date) }
+            .mapValues { $0.reduce(Decimal(0)) { $0 + $1.amount } }
         guard let first = totals.keys.min(), let last = totals.keys.max(), limit > 0 else { return [] }
 
         var months: [MonthlyEarning] = []
@@ -50,9 +49,9 @@ enum DashboardStats {
     }
 
     /// Mean over the months shown (empty months count as 0), or nil when there are none.
-    static func averageEarnings(of months: [MonthlyEarning]) -> Double? {
+    static func averageEarnings(of months: [MonthlyEarning]) -> Decimal? {
         guard !months.isEmpty else { return nil }
-        return months.reduce(0) { $0 + $1.amount } / Double(months.count)
+        return Money.rounded(months.reduce(Decimal(0)) { $0 + $1.amount } / Decimal(months.count))
     }
 
     /// Sessions per subject, most taught first; ties in name order so the chart is stable.

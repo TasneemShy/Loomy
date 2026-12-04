@@ -33,7 +33,7 @@ struct StudentListView: View {
             result.sort { $0.name < $1.name }
         case .debt:
             // المدينون (الرصيد السالب الأقل) أولاً
-            result.sort { $0.totalBalance < $1.totalBalance }
+            result.sort { $0.balance < $1.balance }
         case .recent:
             // الأحدث تاريخاً في الحصص يظهر أولاً
             result.sort { (s1, s2) -> Bool in
@@ -215,16 +215,15 @@ struct StudentRow: View {
     /// ملخص الرصيد المالي وحالة الدفع
     private var financialSummaryView: some View {
         VStack(alignment: .trailing) {
-            Text("\(student.totalBalance, specifier: "%.0f") \(selectedCurrency.rawValue)")
+            Text(student.balance.formatted(currency: selectedCurrency))
                 .font(.subheadline)
                 .bold()
-                .foregroundColor(student.totalBalance >= 0 ? theme.success : theme.danger)
+                .foregroundStyle(student.balance >= 0 ? theme.success : theme.danger)
             
             HStack(spacing: 4) {
-                Text("\(student.totalPaid, specifier: "%.0f")")
+                Text(student.totalPaid.formatted(currency: selectedCurrency))
                 Text("/")
-                Text("\(student.totalAgreed, specifier: "%.0f")")
-                Text("\(selectedCurrency.rawValue)")
+                Text(student.totalAgreed.formatted(currency: selectedCurrency))
             }
             .font(.caption)
             .foregroundStyle(theme.secondaryText)

@@ -73,7 +73,7 @@ struct V1ToV2MigrationTests {
         let sara = try #require(students.first)
         #expect(sara.totalAgreed == 260)
         #expect(sara.totalPaid == 240)
-        #expect(sara.totalBalance == -20)
+        #expect(sara.balance == -20)
         #expect(sara.onlineHours == 2)
         #expect(sara.offlineHours == 1)
     }
@@ -153,7 +153,7 @@ struct V1ToV2MigrationTests {
         #expect(sessions.map { $0.subject?.name } == ["Java", nil, nil, nil, nil])
     }
 
-    @Test func newStoreStartsAtV2() throws {
+    @Test func newStoreStartsAtTheLatestVersion() throws {
         let url = makeStoreURL()
         defer { removeStore(at: url) }
 
@@ -167,5 +167,6 @@ struct V1ToV2MigrationTests {
         try context.save()
 
         #expect(subject.sessions.count == 1)
+        #expect(try context.fetchCount(FetchDescriptor<PaymentMethod>()) == PaymentMethodDefaults.seeds.count)
     }
 }

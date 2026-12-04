@@ -8,19 +8,31 @@
 import Foundation
 import SwiftData
 
-/// The current schema's Attendance. Stored properties live in `LoomySchemaV2`.
-typealias Attendance = LoomySchemaV2.Attendance
+/// The current schema's Attendance: one student in one session and what they owe for it.
+/// Stored properties live in `LoomySchemaV3`.
+typealias Attendance = LoomySchemaV3.Attendance
 
 extension Attendance {
-    // MARK: - Computed Properties
-    /// الحسبة الصحيحة للرصيد في هذه الحصة
-    /// (سالب) يعني الطالب مديون | (موجب) يعني دافع زيادة
-    var balance: Double {
-        amountPaid - agreedRate
+    /// How much of this session is covered, after the student's payments are allocated (see `PaymentAllocator`).
+    var paidAmount: Decimal {
+        student?.allocation.paid(for: persistentModelID) ?? 0
     }
-    
-    /// لمعرفة إذا الحصة مدفوعة بالكامل أم لا
-    var isFullyPaid: Bool {
-        amountPaid >= agreedRate
+
+    var paymentStatus: PaymentStatus {
+        guard let student else { return agreedAmount > 0 ? .unpaid : .paid }
+        return student.allocation.status(for: persistentModelID)
+    }
+
+    var isFullyPaid: Bool { paymentStatus == .paid }
+
+    /// The default price for this student today, from the subject's rates; nil without a subject.
+    var standardPrice: Decimal? {
+        guard let session, let subject = session.subject else { return nil }
+        return PricingCalculator.sessionPrice(
+            for: subject.rates,
+            isOnline: session.isOnline,
+            studentCount: session.attendanceRecords.count,
+            hours: session.hours
+        )
     }
 }

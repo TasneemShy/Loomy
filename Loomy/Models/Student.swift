@@ -8,45 +8,48 @@
 import Foundation
 import SwiftData
 
-/// The current schema's Student. Stored properties live in `LoomySchemaV2`.
-typealias Student = LoomySchemaV2.Student
+/// The current schema's Student. Stored properties live in `LoomySchemaV3`.
+typealias Student = LoomySchemaV3.Student
 
 extension Student {
-    // MARK: - Financial Computed Properties
-    /// إجمالي المبلغ المتفق عليه (مجموع كل الحصص)
-    var totalAgreed: Double {
-        attendanceRecords.reduce(0) { $0 + $1.agreedRate }
+    // MARK: - Money
+
+    /// What the student owes for all their sessions.
+    var totalAgreed: Decimal {
+        attendanceRecords.reduce(0) { $0 + $1.agreedAmount }
     }
-    
-    /// إجمالي المبلغ المدفوع فعلياً
-    var totalPaid: Double {
-        attendanceRecords.reduce(0) { $0 + $1.amountPaid }
+
+    /// Everything the student has paid.
+    var totalPaid: Decimal {
+        payments.reduce(0) { $0 + $1.amount }
     }
-    
-    /// إجمالي الرصيد (موجب يعني إكسترا، سالب يعني نيد)
-    var totalBalance: Double {
-        attendanceRecords.reduce(0) { $0 + $1.balance }
-    }
-    
-    /// نسخة ثانية من الرصيد (للتوافق مع الأكواد القديمة)
-    var balance: Double {
+
+    /// Positive: in credit. Negative: owes this much.
+    var balance: Decimal {
         totalPaid - totalAgreed
     }
-    
-    // MARK: - Time Computed Properties
-    /// الساعات الأونلاين
+
+    /// The student's payments spread over their sessions.
+    var allocation: PaymentAllocation<PersistentIdentifier> {
+        PaymentAllocator.allocate(
+            charges: attendanceRecords.map { (id: $0.persistentModelID, amount: $0.agreedAmount, date: $0.session?.date ?? .distantFuture) },
+            payments: payments.map { (amount: $0.amount, date: $0.date, linkedCharges: $0.attendances.map(\.persistentModelID)) }
+        )
+    }
+
+    // MARK: - Time
+
     var onlineHours: Double {
         attendanceRecords.filter { $0.session?.isOnline == true }
             .reduce(0) { $0 + ($1.session?.hours ?? 0) }
     }
 
-    /// الساعات الوجاهية (Offline)
+    /// In-person hours.
     var offlineHours: Double {
         attendanceRecords.filter { $0.session?.isOnline == false }
             .reduce(0) { $0 + ($1.session?.hours ?? 0) }
     }
 
-    /// إجمالي الساعات (أونلاين + أوفلاين)
     var totalHours: Double {
         onlineHours + offlineHours
     }

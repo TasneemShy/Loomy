@@ -9,9 +9,10 @@ Users' data exists only on their phone. A broken migration loses it for good, so
 
 ## Steps
 
-Current state: `LoomySchemaV1` (frozen, pre-versioning) and `LoomySchemaV2` (current) in `Loomy/Persistence/Schemas/`,
-`LoomyMigrationPlan` and `LoomyStore.makeContainer` in `Loomy/Persistence/`, tests in `LoomyTests/Migration/`.
-The next change adds `LoomySchemaV3`: copy V2 to V3, freeze V2 (no more edits), point the typealiases in `Loomy/Models` at V3.
+Current state: `LoomySchemaV1`, `LoomySchemaV2` and `LoomySchemaV3Staging` (frozen) and `LoomySchemaV3` (current) in
+`Loomy/Persistence/Schemas/`, `LoomyMigrationPlan` and `LoomyStore.makeContainer` in `Loomy/Persistence/`, tests in `LoomyTests/Migration/`.
+The next change adds `LoomySchemaV4`: copy V3 to V4, freeze V3 (no more edits), point the typealiases in `Loomy/Models` at V4.
+V2 → V3 is the worked example of moving data between properties (step 5): a staging schema plus a lightweight stage.
 Inside a stage, refer to version types explicitly (`LoomySchemaV2.Session`), never the typealiases, which move with each version.
 
 1. **Freeze the current schema** (done for V1; the pattern for every later version) in `Loomy/Persistence/Schemas/LoomySchemaV<n>.swift`:

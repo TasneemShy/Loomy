@@ -56,13 +56,14 @@ extension SessionDetailView {
             Toggle(isOn: $session.isOnline) {
                 Label("Online Session", systemImage: "globe")
             }
-            .onChange(of: session.isOnline) { recalculateAttendanceRates() }
+            .onChange(of: session.isOnline) { repriceAttendances(previousHours: session.hours) }
             
             DatePicker("Date", selection: $session.date, displayedComponents: .date)
+                .onChange(of: session.date) { SessionPayments.sessionDateChanged(session) }
             
             Stepper("Duration: \(session.hours.formatted(.number.precision(.fractionLength(0...1))))h",
                     value: $session.hours, in: 0.5...10, step: 0.5)
-            .onChange(of: session.hours) { recalculateAttendanceRates() }
+            .onChange(of: session.hours) { oldHours, _ in repriceAttendances(previousHours: oldHours) }
         }.listRowBackground(theme.surface)
     }
     
@@ -83,7 +84,12 @@ extension SessionDetailView {
     
     /// تصميم سطر الطالب داخل القائمة
     private func attendanceRow(for record: Attendance) -> some View {
-        Button {
+        // One allocation per row instead of one per value shown.
+        let allocation = record.student?.allocation
+        let id = record.persistentModelID
+        let status = allocation?.status(for: id) ?? (record.agreedAmount > 0 ? .unpaid : .paid)
+        let paid = allocation?.paid(for: id) ?? 0
+        return Button {
             selectedAttendance = record
         } label: {
             HStack {
@@ -91,15 +97,15 @@ extension SessionDetailView {
                     Text(record.student?.name ?? "Unknown Student")
                         .font(.headline)
                     
-                    Text(record.amountPaid >= record.agreedRate ? "Paid in Full" : "Pending: \(record.agreedRate - record.amountPaid, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                    statusText(status, agreed: record.agreedAmount)
                         .font(.caption2)
-                        .foregroundStyle(record.amountPaid >= record.agreedRate ? theme.success : theme.danger)
+                        .foregroundStyle(status == .paid ? theme.success : theme.danger)
                 }
                 
                 Spacer()
                 
                 VStack(alignment: .trailing) {
-                    Text("\(record.amountPaid, specifier: "%.0f") / \(record.agreedRate, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                    Text("\(paid.formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
                         .font(.subheadline)
                     Image(systemName: "chevron.right")
                         .font(.caption2)
@@ -114,17 +120,16 @@ extension SessionDetailView {
 // MARK: - Logic & Helpers
 extension SessionDetailView {
     
-    /// تحديث المبالغ المستحقة لجميع الطلاب عند تغيير إعدادات الحصة
-    private func recalculateAttendanceRates() {
-        guard let subject = session.subject else { return }
-
-        for record in session.attendanceRecords {
-            record.agreedRate = PricingCalculator.sessionPrice(
-                for: subject.rates,
-                isOnline: session.isOnline,
-                studentCount: session.attendanceRecords.count,
-                hours: session.hours
-            )
+    private func statusText(_ status: PaymentStatus, agreed: Decimal) -> Text {
+        switch status {
+        case .paid: Text("Paid in Full")
+        case .partial(let remaining): Text("Pending: \(remaining.formatted(currency: selectedCurrency))")
+        case .unpaid: Text("Unpaid: \(agreed.formatted(currency: selectedCurrency))")
         }
+    }
+
+    /// Re-prices everyone after the session's hours or type changed; custom prices keep their own rate.
+    private func repriceAttendances(previousHours: Double) {
+        SessionPayments.repriceAttendances(of: session, previousHours: previousHours)
     }
 }

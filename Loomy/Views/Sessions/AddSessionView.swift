@@ -30,6 +30,7 @@ struct AddSessionView: View {
     @State private var isShowingAddStudent = false
     @State private var selectedStudentIDs = Set<PersistentIdentifier>()
     @State private var studentDetails: [PersistentIdentifier: (rate: String, paid: String)] = [:]
+    @State private var saveError: String?
     
     var preSelectedStudent: Student? = nil
 
@@ -50,6 +51,11 @@ struct AddSessionView: View {
             .navigationTitle("New Session")
             .onAppear(perform: setupInitialData)
             .sheet(isPresented: $isShowingAddStudent) { AddStudentView() }
+            .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(saveError ?? "")
+            }
             .toolbar { toolbarContent }
             .applyLoomyTheme()
         }
@@ -176,9 +182,9 @@ extension AddSessionView {
                 studentCount: selectedStudentIDs.count,
                 hours: hours
             )
-            let currentPaid = studentDetails[id]?.paid ?? "0"
+            let currentPaid = studentDetails[id]?.paid ?? ""
             
-            studentDetails[id] = (rate: String(format: "%.0f", totalExpectedRate), paid: currentPaid)
+            studentDetails[id] = (rate: Money.editingText(totalExpectedRate), paid: currentPaid)
         }
     }
     
@@ -190,7 +196,7 @@ extension AddSessionView {
                 type == .rate ? (studentDetails[id]?.rate ?? "") : (studentDetails[id]?.paid ?? "")
             },
             set: { newValue in
-                var current = studentDetails[id] ?? (rate: "0", paid: "0")
+                var current = studentDetails[id] ?? (rate: "", paid: "")
                 if type == .rate { current.rate = newValue }
                 else { current.paid = newValue }
                 studentDetails[id] = current
@@ -199,27 +205,40 @@ extension AddSessionView {
     }
 
     private func saveSession() {
+        guard let subject = selectedSubject else { return }
+        let chosen = allStudents.filter { selectedStudentIDs.contains($0.id) }
+        let standardPrice = PricingCalculator.sessionPrice(
+            for: subject.rates, isOnline: isOnline, studentCount: chosen.count, hours: hours
+        )
+
+        // Check every amount before inserting anything.
+        var amounts: [(student: Student, price: Decimal, paid: Decimal)] = []
+        for student in chosen {
+            let details = studentDetails[student.id] ?? (rate: "", paid: "")
+            let price = details.rate.isEmpty ? standardPrice : Money.parse(details.rate)
+            let paid = details.paid.isEmpty ? 0 : Money.parse(details.paid)
+            guard let price, let paid, price >= 0, paid >= 0 else {
+                saveError = String(localized: "Check the amounts for \(student.name): enter numbers, for example 62.5.")
+                return
+            }
+            amounts.append((student, Money.rounded(price), paid))
+        }
+
         let newSession = Session(date: date, hours: hours, isOnline: isOnline)
-        newSession.subject = selectedSubject
+        newSession.subject = subject
         modelContext.insert(newSession)
 
-        for studentID in selectedStudentIDs {
-            if let student = allStudents.first(where: { $0.id == studentID }) {
-                let details = studentDetails[studentID] ?? (rate: "0", paid: "0")
-                let manualRate = Double(details.rate) ?? 0
-                let amountPaid = Double(details.paid) ?? 0
-                
-                let attendance = Attendance(
-                    student: student,
-                    session: newSession,
-                    agreedRate: manualRate,
-                    amountPaid: amountPaid
-                )
-                modelContext.insert(attendance)
-            }
+        for (student, price, paid) in amounts {
+            let attendance = Attendance(student: student, session: newSession, agreedAmount: price, isCustomPrice: price != standardPrice)
+            modelContext.insert(attendance)
+            SessionPayments.setRecordedAmount(paid, for: attendance, in: modelContext)
         }
-        
-        try? modelContext.save()
-        dismiss()
+
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            saveError = error.localizedDescription
+        }
     }
 }

@@ -49,7 +49,7 @@ extension StudentDetailView {
                 Text("Current Balance")
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(student.totalPaid, specifier: "%.0f") / \(student.totalAgreed, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                    Text("\(student.totalPaid.formatted(currency: selectedCurrency)) / \(student.totalAgreed.formatted(currency: selectedCurrency))")
                         .font(.subheadline)
                         .bold()
                     
@@ -95,10 +95,10 @@ extension StudentDetailView {
     private var balanceBadge: some View {
         Group {
             if student.balance < 0 {
-                Text("Need: \(abs(student.balance), specifier: "%.0f") \(selectedCurrency.rawValue)")
+                Text("Need: \((-student.balance).formatted(currency: selectedCurrency))")
                     .foregroundStyle(theme.danger)
             } else if student.balance > 0 {
-                Text("Extra: \(student.balance, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                Text("Extra: \(student.balance.formatted(currency: selectedCurrency))")
                     .foregroundStyle(theme.success)
             } else {
                 Text("Settled")
@@ -146,12 +146,14 @@ extension StudentDetailView {
                 let sortedRecords = student.attendanceRecords.sorted(by: {
                     ($0.session?.date ?? Date()) > ($1.session?.date ?? Date())
                 })
+                // One allocation for the whole list, not one per row.
+                let allocation = student.allocation
                 
                 ForEach(sortedRecords) { record in
                     Button {
                         selectedAttendance = record
                     } label: {
-                        historyRow(for: record)
+                        historyRow(for: record, allocation: allocation)
                     }
                     .buttonStyle(.plain)
                 }
@@ -160,7 +162,7 @@ extension StudentDetailView {
     }
     
     // سطر الحصة الواحدة في السجل
-    private func historyRow(for record: Attendance) -> some View {
+    private func historyRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(record.session?.subject?.name ?? "Unknown")
@@ -194,7 +196,7 @@ extension StudentDetailView {
                     }
                 }
             }
-            financialDetailRow(for: record)
+            financialDetailRow(for: record, allocation: allocation)
         }
         .padding(.vertical, 4)
     }
@@ -214,17 +216,19 @@ extension StudentDetailView {
     }
     
     // تفاصيل المبلغ والتوقيت أسفل الحصة
-    private func financialDetailRow(for record: Attendance) -> some View {
+    private func financialDetailRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
+        let id = record.persistentModelID
+        return
         HStack {
             Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
             Text("•")
             Text("\(record.session?.hours.formatted() ?? "0")h")
             Spacer()
-            Text("Paid: \(record.amountPaid, specifier: "%.0f")")
+            Text("Paid: \(allocation.paid(for: id).formatted(currency: selectedCurrency))")
                 .bold()
-                .foregroundColor(record.amountPaid >= record.agreedRate ? theme.success : theme.danger)
+                .foregroundStyle(allocation.status(for: id) == .paid ? theme.success : theme.danger)
             Text("/")
-            Text("\(record.agreedRate, specifier: "%.0f") \(selectedCurrency.rawValue)").bold()
+            Text(record.agreedAmount.formatted(currency: selectedCurrency)).bold()
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)

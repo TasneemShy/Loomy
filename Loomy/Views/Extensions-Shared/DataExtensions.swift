@@ -7,33 +7,28 @@
 
 import Foundation
 
-// MARK: - Student Array Extensions
 extension Array where Element == Student {
-    
-    /// إجمالي الديون الكلية على جميع الطلاب
-    /// تجمع فقط القيم السالبة (المبالغ التي لم تُدفع بعد)
-    var totalGlobalDebt: Double {
-        self.reduce(0) { $0 + ($1.totalBalance < 0 ? abs($1.totalBalance) : 0) }
+    /// Everything students still owe, summed over students who owe (credit does not cancel another's debt).
+    var totalGlobalDebt: Decimal {
+        reduce(0) { $0 + ($1.balance < 0 ? -$1.balance : 0) }
     }
-    
-    /// إجمالي المبالغ الزائدة (الطلاب الذين دفعوا مقدماً)
-    /// تجمع فقط القيم الموجبة
-    var totalGlobalExtra: Double {
-        self.reduce(0) { $0 + ($1.totalBalance > 0 ? $1.totalBalance : 0) }
+
+    /// Money paid in advance, summed over students in credit.
+    var totalGlobalExtra: Decimal {
+        reduce(0) { $0 + ($1.balance > 0 ? $1.balance : 0) }
     }
 }
 
-// MARK: - Attendance Array Extensions
 extension Array where Element == Attendance {
-    
-    /// إجمالي الأرباح الفعلية
-    /// يمثل كل قرش دخل جيبك فعلياً من جميع الحصص
-    var totalActualEarnings: Double {
-        self.reduce(0) { $0 + $1.amountPaid }
+    /// What would have been received if everyone paid everything.
+    var totalExpectedEarnings: Decimal {
+        reduce(0) { $0 + $1.agreedAmount }
     }
-    
-    // المبلغ الإجمالي المفترض (لو الكل دفع)
-        var totalExpectedEarnings: Double {
-            self.reduce(0) { $0 + $1.agreedRate }
-        }
+}
+
+extension Array where Element == Payment {
+    /// Money actually received.
+    var totalReceived: Decimal {
+        reduce(0) { $0 + $1.amount }
+    }
 }

@@ -7,5 +7,5 @@
 
 import SwiftData
 
-/// The current schema's Session. Stored properties live in `LoomySchemaV2`.
-typealias Session = LoomySchemaV2.Session
+/// The current schema's Session. Stored properties live in `LoomySchemaV3`.
+typealias Session = LoomySchemaV3.Session

@@ -37,18 +37,23 @@ Payment  * ── 0..1 PaymentMethod (name, systemImage, kind, sortOrder, isArch
 Payment  * ── * Attendance (optional explicit links)
 ```
 
-- `PaymentMethod` becomes a `@Model` (user-editable list); the old enum is removed. `kind` (cash, bank, wallet, card, other) drives grouping on the dashboard.
-- Deleting a method is not allowed while payments use it; it is archived instead. Deleting a student cascades to payments.
-- **Allocation** is computed, not stored: a pure `PaymentAllocator` applies a student's payments to their attendances, explicitly linked ones first, then oldest-unpaid-first. Output per attendance: `paid`, `partial(remaining)`, `unpaid`; per student: `balance = Σ payments − Σ agreed`. Fully unit-tested.
-- **Money**: `Decimal` for all new fields; `Attendance.agreedRate: Double` is migrated to `agreedAmount: Decimal`.
+As built in T6 (`LoomySchemaV3`):
+
+- `Attendance.agreedAmount: Decimal` is what the student owes for the session; `isCustomPrice` marks prices set by hand. Changing a session's hours or type re-prices standard prices from the subject's rates and scales custom ones by hours (`SessionPayments.repriceAttendances`). Subject rates stay `Double` (they are inputs; every computed amount is rounded to cents as `Decimal`).
+- `Payment(amount: Decimal, date, note, student, method?, attendances)`. `attendances` are the sessions it was paid for (many-to-many, nullify both ways); empty means general credit. `method == nil` means "not recorded" (all migrated payments).
+- `PaymentMethod(name, systemImage, kindRaw, sortOrder, isArchived)`, seeded with Cash, Bank transfer, Bit, PayBox, PayPal when a store has none (`PaymentMethodDefaults`). Deleting one nullifies its payments; the UI (T7) archives instead.
+- Delete rules: student → attendance and payments cascade; session → attendance cascade; payment ↔ attendance nullify. The app deletes sessions through `SessionPayments.delete`, which also removes payments made only for that session (a session entered by mistake takes its money along, as in V2); payments that also cover other sessions stay as credit. Changing a session's date moves its own payments with it.
+- **Allocation** is computed, never stored: `PaymentAllocator` applies each payment to its linked sessions oldest first, pools the rest as credit, and covers the remaining sessions oldest first. `Student.allocation` feeds `Attendance.paidAmount` / `paymentStatus`. `Student.balance = Σ payments − Σ agreedAmount`.
+- Until T7's payment screens, the per-session "Paid" field edits the payments linked to that session only (`SessionPayments.setRecordedAmount`); payments shared with other sessions are read-only there.
+- Amounts are shown with `Decimal.formatted(currency:)` (`FormatStyle.Currency`, cents only when present) and parsed strictly in the user's locale (`Money.parse`).
 
 ### Migration V2 → V3
 
-`LoomySchemaV2` (frozen once T6 starts) → `LoomySchemaV3` with a custom `MigrationStage`. (V1 → V2 is T2a: the `Subject.sessions` inverse and the dangling-subject repair.)
-1. Create seed `PaymentMethod`s; add "Cash (migrated)".
-2. For every `Attendance` with `amountPaid > 0`: create a `Payment(amount, date: session.date ?? now, method: Cash (migrated), student)` linked to that attendance.
-3. Copy `agreedRate` into `agreedAmount`.
-Invariant checked by a test: every student's balance is identical before and after.
+V2 is frozen. Two stages, because `didMigrate` only sees the new types and the old Double fields must still exist there:
+1. `v2ToV3Staging` (custom): to `LoomySchemaV3Staging` = V3 + the V2 `agreedRate`/`amountPaid`. `didMigrate` (`PaymentMigration.moveAmountsToPayments`) copies `agreedRate` into `agreedAmount` (rounded to cents), sets `isCustomPrice` when the price differs from the subject's standard (or there is no subject), and turns each `amountPaid > 0` into a Payment dated on its session, linked to it, method unrecorded.
+2. `v3StagingToV3` (lightweight): drops the two V2 fields.
+
+Old prices that equal the standard price rounded to a whole number (how V2 saved prefilled prices) count as standard. Invariant, tested in `V2ToV3MigrationTests` and checked on a real upgraded store: every student's agreed total, paid total and balance are unchanged. Per-session status can differ where a session was overpaid: the excess is now credit for the student's other unpaid sessions.
 
 ## D3 Reliability (R3.4)
 

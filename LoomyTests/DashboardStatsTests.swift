@@ -16,94 +16,59 @@ struct DashboardStatsTests {
     }
 
     private func makeContext() throws -> ModelContext {
-        ModelContext(try LoomyStore.makeContainer(inMemory: true))
+        ModelContext(try LoomyStore.makeContainer(inMemory: true, seedDefaults: false))
     }
 
-    @discardableResult
-    private func record(on day: Date?, paid: Double, subject: Subject? = nil, in context: ModelContext) -> Attendance {
-        var session: Session?
-        if let day {
-            let newSession = Session(date: day)
-            newSession.subject = subject
-            context.insert(newSession)
-            session = newSession
-        }
-        let attendance = Attendance(session: session, agreedRate: paid, amountPaid: paid)
-        context.insert(attendance)
-        return attendance
+    private func paid(_ amount: Decimal, on day: Date) -> (date: Date, amount: Decimal) {
+        (date: day, amount: amount)
     }
 
-    @Test func groupsPaymentsByMonthOldestFirst() throws {
-        let context = try makeContext()
-        let records = [
-            record(on: date(2026, 12, 3), paid: 100, in: context),
-            record(on: date(2026, 11, 30), paid: 40, in: context),
-            record(on: date(2026, 12, 28), paid: 60, in: context),
+    @Test func groupsPaymentsByMonthOldestFirst() {
+        let payments = [
+            paid(100, on: date(2026, 12, 3)),
+            paid(40, on: date(2026, 11, 30)),
+            paid(60, on: date(2026, 12, 28)),
         ]
 
-        let months = DashboardStats.monthlyEarnings(records, calendar: calendar)
+        let months = DashboardStats.monthlyEarnings(payments, calendar: calendar)
 
         #expect(months.map(\.month) == [date(2026, 11, 1), date(2026, 12, 1)].map { calendar.startOfMonth($0) })
         #expect(months.map(\.amount) == [40, 160])
     }
 
-    @Test func fillsMonthsWithoutPaymentsWithZero() throws {
-        let context = try makeContext()
-        let records = [
-            record(on: date(2026, 9, 10), paid: 30, in: context),
-            record(on: date(2026, 12, 1), paid: 90, in: context),
-        ]
+    @Test func fillsMonthsWithoutPaymentsWithZero() {
+        let payments = [paid(30, on: date(2026, 9, 10)), paid(90, on: date(2026, 12, 1))]
 
-        let months = DashboardStats.monthlyEarnings(records, calendar: calendar)
+        let months = DashboardStats.monthlyEarnings(payments, calendar: calendar)
 
         #expect(months.map(\.amount) == [30, 0, 0, 90])
         #expect(DashboardStats.averageEarnings(of: months) == 30)
     }
 
-    @Test func showsOnlyTheLatestMonthsUpToTheLimit() throws {
-        let context = try makeContext()
-        let records = [
-            record(on: date(2025, 1, 10), paid: 5, in: context),
-            record(on: date(2026, 12, 10), paid: 50, in: context),
-        ]
+    @Test func showsOnlyTheLatestMonthsUpToTheLimit() {
+        let payments = [paid(5, on: date(2025, 1, 10)), paid(50, on: date(2026, 12, 10))]
 
-        let months = DashboardStats.monthlyEarnings(records, calendar: calendar, limit: 12)
+        let months = DashboardStats.monthlyEarnings(payments, calendar: calendar, limit: 12)
 
         #expect(months.count == 12)
         #expect(months.first?.month == calendar.startOfMonth(date(2026, 1, 1)))
         #expect(months.last?.amount == 50)
     }
 
-    @Test func monthBoundariesFollowTheCalendarTimeZone() throws {
-        let context = try makeContext()
+    @Test func monthBoundariesFollowTheCalendarTimeZone() {
         // 23:30 UTC on 30 Nov is already 1 Dec in Jerusalem (UTC+2).
         let lateNight = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 23, minute: 30))!
-        let records = [record(on: lateNight, paid: 70, in: context)]
         var jerusalem = calendar
         jerusalem.timeZone = TimeZone(identifier: "Asia/Jerusalem")!
 
-        #expect(DashboardStats.monthlyEarnings(records, calendar: jerusalem).first?.month == jerusalem.dateInterval(of: .month, for: lateNight)!.start)
-        #expect(jerusalem.component(.month, from: DashboardStats.monthlyEarnings(records, calendar: jerusalem)[0].month) == 12)
+        let months = DashboardStats.monthlyEarnings([paid(70, on: lateNight)], calendar: jerusalem)
+        #expect(jerusalem.component(.month, from: months[0].month) == 12)
+        #expect(calendar.component(.month, from: DashboardStats.monthlyEarnings([paid(70, on: lateNight)], calendar: calendar)[0].month) == 11)
     }
 
-    @Test func countsPaymentsWithoutASessionInTheCurrentMonth() throws {
-        let context = try makeContext()
-        let records = [
-            record(on: date(2026, 12, 3), paid: 100, in: context),
-            record(on: nil, paid: 25, in: context),
-        ]
-
-        let months = DashboardStats.monthlyEarnings(records, calendar: calendar, now: date(2026, 12, 20))
-
-        #expect(months.count == 1)
-        #expect(months.first?.amount == 125)
-    }
-
-    @Test func monthsWithOnlyUnpaidSessionsShowZero() throws {
-        let context = try makeContext()
-        let records = [record(on: date(2026, 10, 3), paid: 0, in: context)]
-
-        #expect(DashboardStats.monthlyEarnings(records, calendar: calendar).map(\.amount) == [0])
+    @Test func averageIsRoundedToCents() {
+        let months = (1...3).map { MonthlyEarning(month: date(2026, $0, 1), amount: $0 == 1 ? 100 : 0) }
+        #expect(DashboardStats.averageEarnings(of: months) == Decimal(string: "33.33"))
     }
 
     @Test func averageIsNilWithoutDataAndTheMeanOfMonthsOtherwise() {
