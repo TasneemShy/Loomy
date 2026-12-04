@@ -88,7 +88,8 @@ enum PaymentMigration {
         return created
     }
 
-    /// A price is custom unless it equals what the subject's rates give for this session today.
+    /// A price is custom unless it equals what the subject's rates give for this session today
+    /// (V2 saved prefilled prices rounded to whole numbers, so that counts as standard too).
     private static func isCustom(_ attendance: LoomySchemaV3Staging.Attendance) -> Bool {
         guard let session = attendance.session, let subject = session.subject else { return true }
         let rates = SubjectRates(
@@ -98,6 +99,6 @@ enum PaymentMigration {
         let standard = PricingCalculator.sessionPrice(
             for: rates, isOnline: session.isOnline, studentCount: session.attendanceRecords.count, hours: session.hours
         )
-        return Money.decimal(attendance.agreedRate) != standard
+        return SessionPayments.isCustom(Money.decimal(attendance.agreedRate), standard: standard)
     }
 }

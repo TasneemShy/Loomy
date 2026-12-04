@@ -57,10 +57,10 @@ extension EditPaymentView {
                     value: $tempHours,
                     in: 0.5...10,
                     step: 0.5)
-            .onChange(of: tempHours) {
-                if !priceEditedByHand {
-                    priceText = Money.editingText(price(forHours: tempHours))
-                }
+            .onChange(of: tempHours) { oldHours, newHours in
+                // oldHours is 0 only when the form is first filled; the stored price must show then.
+                guard oldHours > 0, !priceEditedByHand else { return }
+                priceText = Money.editingText(SessionPayments.price(of: attendance, forHours: newHours))
             }
         }
     }
@@ -117,18 +117,6 @@ extension EditPaymentView {
         priceEditedByHand = false
     }
 
-    /// The price this student would pay for `hours`: custom prices keep their own hourly rate,
-    /// standard ones follow the subject's rates.
-    private func price(forHours hours: Double) -> Decimal {
-        let currentHours = attendance.session?.hours ?? hours
-        guard !attendance.isCustomPrice, let session = attendance.session, let subject = session.subject else {
-            return PricingCalculator.rescaledCustomPrice(attendance.agreedAmount, fromHours: currentHours, toHours: hours)
-        }
-        return PricingCalculator.sessionPrice(
-            for: subject.rates, isOnline: session.isOnline, studentCount: session.attendanceRecords.count, hours: hours
-        )
-    }
-
     /// Saves hours (re-pricing the other students), this student's price and what they paid.
     private func saveChanges() {
         guard let session = attendance.session else { return }
@@ -146,7 +134,7 @@ extension EditPaymentView {
 
         if priceEditedByHand {
             attendance.agreedAmount = Money.rounded(price)
-            attendance.isCustomPrice = attendance.standardPrice != attendance.agreedAmount
+            attendance.isCustomPrice = SessionPayments.isCustom(attendance.agreedAmount, standard: attendance.standardPrice)
         }
         SessionPayments.setRecordedAmount(paid, for: attendance, in: modelContext)
 

@@ -59,6 +59,7 @@ extension SessionDetailView {
             .onChange(of: session.isOnline) { repriceAttendances(previousHours: session.hours) }
             
             DatePicker("Date", selection: $session.date, displayedComponents: .date)
+                .onChange(of: session.date) { SessionPayments.sessionDateChanged(session) }
             
             Stepper("Duration: \(session.hours.formatted(.number.precision(.fractionLength(0...1))))h",
                     value: $session.hours, in: 0.5...10, step: 0.5)
@@ -83,7 +84,12 @@ extension SessionDetailView {
     
     /// تصميم سطر الطالب داخل القائمة
     private func attendanceRow(for record: Attendance) -> some View {
-        Button {
+        // One allocation per row instead of one per value shown.
+        let allocation = record.student?.allocation
+        let id = record.persistentModelID
+        let status = allocation?.status(for: id) ?? (record.agreedAmount > 0 ? .unpaid : .paid)
+        let paid = allocation?.paid(for: id) ?? 0
+        return Button {
             selectedAttendance = record
         } label: {
             HStack {
@@ -91,15 +97,15 @@ extension SessionDetailView {
                     Text(record.student?.name ?? "Unknown Student")
                         .font(.headline)
                     
-                    statusText(for: record)
+                    statusText(status, agreed: record.agreedAmount)
                         .font(.caption2)
-                        .foregroundStyle(record.isFullyPaid ? theme.success : theme.danger)
+                        .foregroundStyle(status == .paid ? theme.success : theme.danger)
                 }
                 
                 Spacer()
                 
                 VStack(alignment: .trailing) {
-                    Text("\(record.paidAmount.formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
+                    Text("\(paid.formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
                         .font(.subheadline)
                     Image(systemName: "chevron.right")
                         .font(.caption2)
@@ -114,11 +120,11 @@ extension SessionDetailView {
 // MARK: - Logic & Helpers
 extension SessionDetailView {
     
-    private func statusText(for record: Attendance) -> Text {
-        switch record.paymentStatus {
+    private func statusText(_ status: PaymentStatus, agreed: Decimal) -> Text {
+        switch status {
         case .paid: Text("Paid in Full")
         case .partial(let remaining): Text("Pending: \(remaining.formatted(currency: selectedCurrency))")
-        case .unpaid: Text("Unpaid: \(record.agreedAmount.formatted(currency: selectedCurrency))")
+        case .unpaid: Text("Unpaid: \(agreed.formatted(currency: selectedCurrency))")
         }
     }
 

@@ -142,7 +142,7 @@ extension SessionsListView {
     
     private func deleteSessions(offsets: IndexSet) {
         for index in offsets {
-            modelContext.delete(sessions[index])
+            SessionPayments.delete(sessions[index], in: modelContext)
         }
     }
 }

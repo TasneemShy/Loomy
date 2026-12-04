@@ -58,7 +58,7 @@ nonisolated enum PaymentAllocator {
             amount -= used
         }
 
-        for payment in payments.sorted(by: { $0.date < $1.date }) {
+        for payment in payments.sorted(by: { $0.date != $1.date ? $0.date < $1.date : $0.amount > $1.amount }) {
             var left = max(payment.amount, 0)
             let linked = Set(payment.linkedCharges).filter { rank[$0] != nil }.sorted { rank[$0]! < rank[$1]! }
             for id in linked { apply(&left, to: id) }

@@ -146,12 +146,14 @@ extension StudentDetailView {
                 let sortedRecords = student.attendanceRecords.sorted(by: {
                     ($0.session?.date ?? Date()) > ($1.session?.date ?? Date())
                 })
+                // One allocation for the whole list, not one per row.
+                let allocation = student.allocation
                 
                 ForEach(sortedRecords) { record in
                     Button {
                         selectedAttendance = record
                     } label: {
-                        historyRow(for: record)
+                        historyRow(for: record, allocation: allocation)
                     }
                     .buttonStyle(.plain)
                 }
@@ -160,7 +162,7 @@ extension StudentDetailView {
     }
     
     // سطر الحصة الواحدة في السجل
-    private func historyRow(for record: Attendance) -> some View {
+    private func historyRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(record.session?.subject?.name ?? "Unknown")
@@ -194,7 +196,7 @@ extension StudentDetailView {
                     }
                 }
             }
-            financialDetailRow(for: record)
+            financialDetailRow(for: record, allocation: allocation)
         }
         .padding(.vertical, 4)
     }
@@ -214,15 +216,17 @@ extension StudentDetailView {
     }
     
     // تفاصيل المبلغ والتوقيت أسفل الحصة
-    private func financialDetailRow(for record: Attendance) -> some View {
+    private func financialDetailRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
+        let id = record.persistentModelID
+        return
         HStack {
             Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
             Text("•")
             Text("\(record.session?.hours.formatted() ?? "0")h")
             Spacer()
-            Text("Paid: \(record.paidAmount.formatted(currency: selectedCurrency))")
+            Text("Paid: \(allocation.paid(for: id).formatted(currency: selectedCurrency))")
                 .bold()
-                .foregroundStyle(record.isFullyPaid ? theme.success : theme.danger)
+                .foregroundStyle(allocation.status(for: id) == .paid ? theme.success : theme.danger)
             Text("/")
             Text(record.agreedAmount.formatted(currency: selectedCurrency)).bold()
         }

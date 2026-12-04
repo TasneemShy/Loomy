@@ -50,6 +50,47 @@ enum SessionPayments {
         return true
     }
 
+    /// Deletes a session with the payments made only for it, so a session entered by mistake takes its money
+    /// with it (as before payments existed). Payments that also cover other sessions stay, as credit.
+    static func delete(_ session: Session, in context: ModelContext) {
+        let records = Set(session.attendanceRecords.map(\.persistentModelID))
+        let ownPayments = session.attendanceRecords.flatMap(\.payments).filter { payment in
+            !payment.attendances.isEmpty && payment.attendances.allSatisfy { records.contains($0.persistentModelID) }
+        }
+        var seen = Set<PersistentIdentifier>()
+        for payment in ownPayments where seen.insert(payment.persistentModelID).inserted {
+            context.delete(payment)
+        }
+        context.delete(session)
+    }
+
+    /// Keeps payments made for this session on the session's date when the date changes.
+    static func sessionDateChanged(_ session: Session) {
+        for record in session.attendanceRecords {
+            for payment in ownPayments(of: record) {
+                payment.date = session.date
+            }
+        }
+    }
+
+    /// The price `attendance` would have for `hours`: custom prices keep their own hourly rate,
+    /// standard ones follow the subject's rates for the session as it is now.
+    static func price(of attendance: Attendance, forHours hours: Double) -> Decimal {
+        let currentHours = attendance.session?.hours ?? hours
+        guard !attendance.isCustomPrice, let session = attendance.session, let subject = session.subject else {
+            return PricingCalculator.rescaledCustomPrice(attendance.agreedAmount, fromHours: currentHours, toHours: hours)
+        }
+        return PricingCalculator.sessionPrice(
+            for: subject.rates, isOnline: session.isOnline, studentCount: session.attendanceRecords.count, hours: hours
+        )
+    }
+
+    /// A price counts as custom only if it differs from the standard price, also after V2's whole-number rounding.
+    static func isCustom(_ price: Decimal, standard: Decimal?) -> Bool {
+        guard let standard else { return true }
+        return price != standard && price != Money.rounded(standard, scale: 0)
+    }
+
     /// Re-prices every student in the session after its hours, type or size changed.
     /// Standard prices follow the subject's rates; custom prices keep their own hourly rate.
     static func repriceAttendances(of session: Session, previousHours: Double) {

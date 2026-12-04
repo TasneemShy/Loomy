@@ -30,8 +30,17 @@ nonisolated enum Money {
     /// Parses what the user typed ("62.5", "62,5", "1,250.75" in their locale, Arabic-Indic digits too).
     /// The whole text must be a number: "12abc" is nil, not 12.
     static func parse(_ text: String, locale: Locale = .current) -> Decimal? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        var trimmed = text.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return nil }
+        // "62,5" in a locale that groups with "," is a decimal typed the other way, not 625:
+        // a grouping separator must be followed by exactly three digits.
+        if let grouping = locale.groupingSeparator, let decimal = locale.decimalSeparator, !grouping.isEmpty,
+           trimmed.contains(grouping), !trimmed.contains(decimal) {
+            let groups = trimmed.components(separatedBy: grouping).dropFirst()
+            if groups.count == 1, let last = groups.first, last.count != 3 {
+                trimmed = trimmed.replacingOccurrences(of: grouping, with: decimal)
+            }
+        }
         for candidate in [locale, Locale(identifier: "en_US_POSIX")] {
             let formatter = NumberFormatter()
             formatter.locale = candidate

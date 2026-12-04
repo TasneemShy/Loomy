@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import OSLog
 import SwiftData
 
 enum LoomyStore {
@@ -24,7 +25,12 @@ enum LoomyStore {
         }
         let container = try ModelContainer(for: schema, migrationPlan: LoomyMigrationPlan.self, configurations: configuration)
         if seedDefaults {
-            try PaymentMethodDefaults.seedIfNeeded(in: ModelContext(container))
+            // The data opened fine; missing default methods must not stop the app. They are retried next launch.
+            do {
+                try PaymentMethodDefaults.seedIfNeeded(in: ModelContext(container))
+            } catch {
+                Logger(subsystem: "com.TasneemShy.Loomy", category: "store").error("Seeding payment methods failed: \(error)")
+            }
         }
         return container
     }

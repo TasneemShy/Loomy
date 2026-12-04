@@ -208,20 +208,71 @@ struct BalanceTests {
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 1)
     }
 
-    /// Money received stays received: deleting the session turns its payment into credit.
-    @Test func deletingASessionKeepsItsPaymentAsCredit() throws {
+    /// A session deleted by mistake takes the money recorded for it along, as before payments existed.
+    @Test func deletingASessionDeletesThePaymentsMadeOnlyForIt() throws {
         let rami = student("Rami")
         let record = attend(rami, agreed: 100, paid: 40)
         try context.save()
 
-        context.delete(try #require(record.session))
+        SessionPayments.delete(try #require(record.session), in: context)
         try context.save()
 
         #expect(try context.fetchCount(FetchDescriptor<Attendance>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Payment>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<Student>()) == 1)
-        let payment = try #require(try context.fetch(FetchDescriptor<Payment>()).first)
-        #expect(payment.attendances.isEmpty)
-        #expect(rami.balance == 40)
+        #expect(rami.balance == 0)
+    }
+
+    @Test func deletingASessionKeepsPaymentsThatAlsoCoverOtherSessionsAndGeneralCredit() throws {
+        let rami = student("Rami")
+        let deleted = attend(rami, agreed: 100)
+        let kept = attend(rami, agreed: 100)
+        let shared = pay(rami, 150)
+        shared.attendances = [deleted, kept]
+        pay(rami, 20) // general credit, not linked
+        try context.save()
+
+        SessionPayments.delete(try #require(deleted.session), in: context)
+        try context.save()
+
+        #expect(try context.fetchCount(FetchDescriptor<Payment>()) == 2)
+        #expect(shared.attendances.count == 1)
+        #expect(rami.balance == 70)
+    }
+
+    @Test func changingASessionDateMovesItsOwnPayments() throws {
+        let rami = student("Rami")
+        let record = attend(rami, agreed: 100, paid: 40, daysAgo: 30)
+        try context.save()
+        let session = try #require(record.session)
+
+        session.date = .now
+        SessionPayments.sessionDateChanged(session)
+
+        #expect(record.payments.first?.date == session.date)
+    }
+
+    @Test("Custom price detection tolerates V2's whole-number rounding", arguments: [
+        ("62.55", "62.55", false), ("63", "62.55", false), ("62", "62.55", true), ("90", "100", true),
+    ])
+    func customPriceDetection(price: String, standard: String, custom: Bool) {
+        #expect(SessionPayments.isCustom(Decimal(string: price)!, standard: Decimal(string: standard)!) == custom)
+        #expect(SessionPayments.isCustom(Decimal(string: price)!, standard: nil))
+    }
+
+    @Test func priceForNewHoursFollowsRatesOrKeepsTheCustomRate() throws {
+        let java = Subject(name: "Java", offlineSolo: 100, onlineSolo: 80, offlineGroup: 60, onlineGroup: 50)
+        context.insert(java)
+        let session = Session(hours: 2, isOnline: false)
+        session.subject = java
+        context.insert(session)
+        let record = Attendance(student: student("A"), session: session, agreedAmount: 200)
+        context.insert(record)
+
+        #expect(SessionPayments.price(of: record, forHours: 3) == 300)
+        record.isCustomPrice = true
+        record.agreedAmount = 150
+        #expect(SessionPayments.price(of: record, forHours: 3) == 225)
     }
 
     @Test func deletingAPaymentMethodKeepsItsPayments() throws {

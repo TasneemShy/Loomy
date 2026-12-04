@@ -60,12 +60,15 @@ struct V2ToV3MigrationTests {
         // Cents from a fractional rate: 41.7 × 1.5 = 62.55.
         let s4 = session(odd, hours: 1.5, online: false, day: 4)
         context.insert(V2.Attendance(student: lina, session: s4, agreedRate: 41.7 * 1.5, amountPaid: 20.25))
+        // V2's Add Session screen saved the same standard price rounded to a whole number.
+        let s5 = session(odd, hours: 1.5, online: false, day: 5)
+        context.insert(V2.Attendance(student: lina, session: s5, agreedRate: 63, amountPaid: 0))
         try context.save()
 
         return [
             "Sara": Totals(agreed: 200, paid: 140),
             "Omar": Totals(agreed: 160, paid: 150),
-            "Lina": Totals(agreed: Decimal(string: "62.55")!, paid: Decimal(string: "20.25")!),
+            "Lina": Totals(agreed: Decimal(string: "125.55")!, paid: Decimal(string: "20.25")!),
         ]
     }
 
@@ -93,7 +96,7 @@ struct V2ToV3MigrationTests {
         let context = ModelContext(try LoomyStore.makeContainer(url: url))
         let payments = try context.fetch(FetchDescriptor<Payment>(sortBy: [SortDescriptor(\.date)]))
 
-        // Four of the five attendances had something paid.
+        // Four of the six attendances had something paid.
         #expect(payments.count == 4)
         for payment in payments {
             let attendance = try #require(payment.attendances.first)
@@ -102,7 +105,7 @@ struct V2ToV3MigrationTests {
             #expect(payment.date == attendance.session?.date)
             #expect(payment.method == nil) // V2 never recorded how money was paid
         }
-        #expect(payments.map(\.amount) == [100, 40, 150, Decimal(string: "20.25")!])
+        #expect(payments.map(\.amount).sorted() == [Decimal(string: "20.25")!, 40, 100, 150]) // two share a date, so compare as a set
     }
 
     @Test func pricesBecomeExactDecimalsAndCustomPricesAreMarked() throws {
@@ -121,6 +124,7 @@ struct V2ToV3MigrationTests {
         #expect(try record("Omar", 90).isCustomPrice == true)          // standard would be 100
         #expect(try record("Omar", 70).isCustomPrice == true)          // no subject: never re-priced
         #expect(try record("Lina", Decimal(string: "62.55")!).isCustomPrice == false)
+        #expect(try record("Lina", 63).isCustomPrice == false)                  // V2 rounding, still standard
     }
 
     @Test func sessionStatusFollowsWhatWasPaidForIt() throws {
@@ -148,7 +152,7 @@ struct V2ToV3MigrationTests {
         let methods = try context.fetch(FetchDescriptor<PaymentMethod>(sortBy: [SortDescriptor(\.sortOrder)]))
         #expect(methods.map(\.name) == PaymentMethodDefaults.seeds.map(\.name))
         #expect(try context.fetchCount(FetchDescriptor<Payment>()) == 4)
-        #expect(try context.fetchCount(FetchDescriptor<Attendance>()) == 5)
+        #expect(try context.fetchCount(FetchDescriptor<Attendance>()) == 6)
     }
 
     @Test func migratesAnEmptyV2Store() throws {
