@@ -1,0 +1,52 @@
+# Loomy: Requirements
+
+Status: draft, owner-approved direction on 2026-12-04. IDs are referenced from `design.md`, `tasks.md` and PRs.
+
+## Users
+
+A private tutor (one person, one or more iPhones) teaching school and university students one-to-one and in groups,
+online and in person, paid per session, in advance or late, by different payment methods.
+
+## R1 Themes and color
+
+- R1.1 Every theme defines the same semantic tokens: background, surface, text, secondary text, accent, success, danger, plus the category colors (online/offline, solo/group, school/university).
+- R1.2 Every theme has a light and a dark variant. The app follows the system appearance unless the theme forces one.
+- R1.3 Text/background, text/surface and secondary-text/background pairs reach WCAG AA 4.5:1; accent, icons and chart marks reach 3:1 against their background. A unit test enforces this for every theme.
+- R1.4 Changing the theme in Settings updates every visible screen immediately, without restarting.
+- R1.5 Views contain no hardcoded colors; all color comes from the theme.
+- R1.6 Ship a curated set of about 6 themes (built from `docs/design/palettes.md`) instead of 16 unfinished ones.
+
+## R2 Payments
+
+- R2.1 A payment is its own record: amount, date, payment method, optional note, the student who paid.
+- R2.2 Payment methods are a user-editable list (add, rename, reorder, archive), seeded with Cash, Bank transfer, Bit, PayBox, PayPal. Archived methods stay on old payments.
+- R2.3 A payment may be linked to specific sessions; unlinked amounts are credit that covers the oldest unpaid sessions first.
+- R2.4 Each student shows a balance (owed / in credit) and a payment history.
+- R2.5 Session detail shows per-student paid / partly paid / unpaid status derived from payments.
+- R2.6 Existing data (`Attendance.amountPaid`) migrates to payments with no change to any balance.
+- R2.7 Money is stored as `Decimal` and shown in the selected currency's format.
+
+## R3 Reporting and data safety
+
+- R3.1 Dashboard shows earned vs collected per month, by subject and by payment method.
+- R3.2 Export students, sessions and payments as CSV, and a per-student statement as PDF.
+- R3.3 Backup and restore of all data to a file (Files app / iCloud Drive).
+- R3.4 A failed save is shown to the user; data is never silently dropped.
+
+## R4 Security and privacy
+
+- R4.1 Optional app lock with Face ID / Touch ID and device-passcode fallback; the user can never be locked out.
+- R4.2 The app locks again after going to the background and hides its content in the app switcher.
+- R4.3 No data leaves the device except through the user's own export/backup. Privacy manifest declares this.
+
+## R5 Quality
+
+- R5.1 Unit tests for pricing, balances, payment allocation, migration and theme contrast.
+- R5.2 CI builds and tests every PR.
+- R5.3 Supports Dynamic Type, VoiceOver labels on charts and custom controls, and right-to-left layout.
+
+## Open questions
+
+- Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout?
+- Q2 iCloud sync between devices: v1 or later?
+- Q3 Should a payment be editable/deletable after a month is "closed", or always?
