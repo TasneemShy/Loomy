@@ -116,18 +116,14 @@ extension SessionDetailView {
     /// تحديث المبالغ المستحقة لجميع الطلاب عند تغيير إعدادات الحصة
     private func recalculateAttendanceRates() {
         guard let subject = session.subject else { return }
-        let isGroup = session.attendanceRecords.count > 1
-        
+
         for record in session.attendanceRecords {
-            let hourlyRate: Double
-            
-            if session.isOnline {
-                hourlyRate = isGroup ? subject.onlineGroupRate : subject.onlineSoloRate
-            } else {
-                hourlyRate = isGroup ? subject.offlineGroupRate : subject.offlineSoloRate
-            }
-            
-            record.agreedRate = hourlyRate * session.hours
+            record.agreedRate = PricingCalculator.sessionPrice(
+                for: subject.rates,
+                isOnline: session.isOnline,
+                studentCount: session.attendanceRecords.count,
+                hours: session.hours
+            )
         }
     }
 }
