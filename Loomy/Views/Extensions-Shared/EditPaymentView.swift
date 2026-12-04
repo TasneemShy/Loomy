@@ -26,8 +26,11 @@ struct EditPaymentView: View {
         NavigationStack {
             Form {
                 sessionTimeSection
+                    .listRowBackground(theme.surface)
                 financialDetailsSection
+                    .listRowBackground(theme.surface)
             }
+            .applyLoomyTheme()
             .navigationTitle("Edit Info")
             .onAppear(perform: setupInitialData)
             .toolbar { toolbarContent }

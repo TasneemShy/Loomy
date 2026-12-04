@@ -229,7 +229,8 @@ private struct ResolvedTheme<Content: View>: View {
     }
 }
 
-/// Screen-level styling for lists and forms: themed background and rows.
+/// Screen-level styling for lists and forms: themed background behind the rows.
+/// Row color is per row: give each Section `.listRowBackground(theme.surface)`.
 private struct LoomyScreenModifier: ViewModifier {
     @Environment(\.theme) private var theme
 
@@ -237,7 +238,6 @@ private struct LoomyScreenModifier: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .background(theme.background)
-            .listRowBackground(theme.surface)
     }
 }
 

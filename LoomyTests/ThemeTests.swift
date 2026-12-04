@@ -6,7 +6,7 @@ import Testing
 struct ThemeContrastTests {
     static let cases: [(ThemePalette, Bool)] = ThemePalette.allCases.flatMap { [($0, false), ($0, true)] }
 
-    /// Text on either backdrop: 4.5:1.
+    /// Every text-capable token on either backdrop and on its own badge fill: 4.5:1.
     @Test(arguments: cases)
     func textIsReadable(palette: ThemePalette, isDark: Bool) {
         let colors = palette.colors(isDark: isDark)
@@ -17,11 +17,10 @@ struct ThemeContrastTests {
             ("group", colors.group), ("school", colors.school), ("university", colors.university),
         ]
         for (name, token) in textTokens {
-            // Status and category colors appear as text on cards; on the bare background they are icons and chart marks.
-            let onBackground = ["text", "secondaryText", "accent"].contains(name) ? 4.5 : 3.0
             #expect(token.contrast(with: colors.surface) >= 4.5, "\(name) on surface, \(palette) \(isDark ? "dark" : "light")")
-            #expect(token.contrast(with: colors.background) >= onBackground, "\(name) on background, \(palette) \(isDark ? "dark" : "light")")
-            if !["text", "secondaryText", "accent"].contains(name) {
+            #expect(token.contrast(with: colors.background) >= 4.5, "\(name) on background, \(palette) \(isDark ? "dark" : "light")")
+            // Badges ("Settled", "Need", category chips) draw text on a fill of the same color.
+            if !["text", "accent"].contains(name) {
                 let badge = colors.surface.overlaid(with: token, opacity: ThemeColors.badgeFillOpacity)
                 #expect(token.contrast(with: badge) >= 4.5, "\(name) on its badge fill, \(palette) \(isDark ? "dark" : "light")")
             }

@@ -20,10 +20,10 @@ Palette and appearance are separate settings: any palette works in light and dar
 | `background` | screen background | - |
 | `surface` | cards, list rows, sheets | differs from background |
 | `text` | primary text | 4.5:1 on background and surface |
-| `secondaryText` | captions, labels, placeholders | 4.5:1 on background and surface |
+| `secondaryText` | captions, labels, placeholders | 4.5:1 on background, surface and its own badge fill |
 | `accent` | tint: buttons, toggles, selection, chart marks | 4.5:1 on background and surface (tinted buttons are text) |
 | `onAccent` | text/icons on a filled accent shape | 4.5:1 on accent |
-| `success` / `danger` / `info` | paid, credit / owed, destructive / neutral stats | 4.5:1 on surface and on its own badge fill, 3:1 on background |
+| `success` / `danger` / `info` | paid, credit / owed, destructive / neutral stats | 4.5:1 on background, surface and its own badge fill |
 | `online` `offline` `solo` `group` `school` `university` | categories | same as success |
 
 Badges fill with `theme.badgeFill(color)` (the color at 15%); the generator and the test guarantee text in that color stays at 4.5:1 on it. Do not use other opacities behind colored text.

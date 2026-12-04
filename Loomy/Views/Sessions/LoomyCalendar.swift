@@ -32,12 +32,15 @@ struct LoomyCalendar: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.parent = self
         let accent = UIColor(context.environment.theme.accent)
-        guard accent != coordinator.accent else { return }
-        // The theme changed: recolor the selection and redraw the session dots.
-        coordinator.accent = accent
-        uiView.tintColor = accent
         let days = Set(sessions.map { Calendar.current.dateComponents([.year, .month, .day], from: $0.date) })
-        uiView.reloadDecorations(forDateComponents: Array(days), animated: false)
+        let accentChanged = accent != coordinator.accent
+        guard accentChanged || days != coordinator.sessionDays else { return }
+        // Redraw the dots that appeared or disappeared, or all of them when the theme changed.
+        let changed = accentChanged ? days.union(coordinator.sessionDays) : days.symmetricDifference(coordinator.sessionDays)
+        coordinator.accent = accent
+        coordinator.sessionDays = days
+        uiView.tintColor = accent
+        uiView.reloadDecorations(forDateComponents: Array(changed), animated: false)
     }
     
     func makeCoordinator() -> Coordinator {
@@ -48,6 +51,8 @@ struct LoomyCalendar: UIViewRepresentable {
         var parent: LoomyCalendar
         /// Theme accent for the selection and session dots; set from the environment in updateUIView.
         var accent: UIColor = .tintColor
+        /// Days that had a dot at the last update, to redraw only what changed.
+        var sessionDays: Set<DateComponents> = []
         
         init(parent: LoomyCalendar) {
             self.parent = parent

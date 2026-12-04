@@ -53,17 +53,16 @@ for tid,name,tint,al,ad in THEMES:
             bg=mix(WHITE,t,0.9 if light_tint else 0.22); surface=WHITE if light_tint else mix(WHITE,t,0.07)
             text=mix(BLACK,t,0.12); darker=True; aseed=h2rgb(al)
             bg,surface,text=(h2rgb(rgb2h(c)) for c in (bg,surface,text))  # use the shipped 8-bit values
-            sec=adjust(mix((0.40,0.40,0.40),t,0.25),[bg,surface],4.5,True)
+            sec=adjust(mix((0.40,0.40,0.40),t,0.25),[bg,surface],4.5,True,badge_on=surface)
         else:
             bg=mix(BLACK,t,0.09); surface=mix(BLACK,t,0.17)
             text=mix(WHITE,t,0.08); darker=False; aseed=h2rgb(ad)
             bg,surface,text=(h2rgb(rgb2h(c)) for c in (bg,surface,text))  # use the shipped 8-bit values
-            sec=adjust(mix((0.62,0.62,0.62),t,0.25),[bg,surface],4.5,False)
+            sec=adjust(mix((0.62,0.62,0.62),t,0.25),[bg,surface],4.5,False,badge_on=surface)
         tok={'background':bg,'surface':surface,'text':text,'secondaryText':sec,
              'accent':adjust(aseed,[bg,surface],4.5,darker)}  # tinted buttons are text
         for k,v in SEEDS.items():
-            tok[k]=adjust(h2rgb(v),[surface],4.5,darker,badge_on=surface)
-            tok[k]=adjust(tok[k],[bg],3.0,darker)
+            tok[k]=adjust(h2rgb(v),[surface,bg],4.5,darker,badge_on=surface)  # also drawn as text on the background (lock screen)
         # text on a filled accent (buttons): whichever of black/white reads better
         tok['onAccent']=WHITE if cr(WHITE,tok['accent'])>=cr(BLACK,tok['accent']) else BLACK
         res[mode]={k:rgb2h(v) for k,v in tok.items()}
