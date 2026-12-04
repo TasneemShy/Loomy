@@ -22,13 +22,22 @@ struct LoomyCalendar: UIViewRepresentable {
         let selection = UICalendarSelectionSingleDate(delegate: context.coordinator)
         
         calendarView.selectionBehavior = selection
-        calendarView.tintColor = UIColor(Color.theme.accent)
+        context.coordinator.accent = UIColor(context.environment.theme.accent)
+        calendarView.tintColor = context.coordinator.accent
         
         return calendarView
     }
     
     func updateUIView(_ uiView: UICalendarView, context: Context) {
-        // تحديث التقويم إذا احتجنا (SwiftUI handle)
+        let coordinator = context.coordinator
+        coordinator.parent = self
+        let accent = UIColor(context.environment.theme.accent)
+        guard accent != coordinator.accent else { return }
+        // The theme changed: recolor the selection and redraw the session dots.
+        coordinator.accent = accent
+        uiView.tintColor = accent
+        let days = Set(sessions.map { Calendar.current.dateComponents([.year, .month, .day], from: $0.date) })
+        uiView.reloadDecorations(forDateComponents: Array(days), animated: false)
     }
     
     func makeCoordinator() -> Coordinator {
@@ -37,6 +46,8 @@ struct LoomyCalendar: UIViewRepresentable {
     
     class Coordinator: NSObject, UICalendarViewDelegate, UICalendarSelectionSingleDateDelegate {
         var parent: LoomyCalendar
+        /// Theme accent for the selection and session dots; set from the environment in updateUIView.
+        var accent: UIColor = .tintColor
         
         init(parent: LoomyCalendar) {
             self.parent = parent
@@ -53,7 +64,7 @@ struct LoomyCalendar: UIViewRepresentable {
             
             if hasSession {
                 // إذا في حصة، حط نقطة بلون التيفاني
-                return .default(color: UIColor(Color.theme.accent), size: .medium)
+                return .default(color: accent, size: .medium)
             }
             
             return nil

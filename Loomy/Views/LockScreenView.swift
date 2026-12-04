@@ -10,6 +10,7 @@ import LocalAuthentication
 
 struct LockScreenView: View {
     // This binding lets the lock screen tell the main app "We are unlocked!"
+    @Environment(\.theme) private var theme
     @Binding var isUnlocked: Bool
     @State private var errorText = ""
 
@@ -17,7 +18,7 @@ struct LockScreenView: View {
         VStack(spacing: 20) {
             Image(systemName: "faceid")
                 .font(.system(size: 60))
-                .foregroundColor(.blue)
+                .foregroundStyle(theme.accent)
             
             Text("Loomy is Locked")
                 .font(.title2).bold()
@@ -26,11 +27,14 @@ struct LockScreenView: View {
                 authenticate()
             }
             .buttonStyle(.borderedProminent)
+            .foregroundStyle(theme.onAccent)
             
             Text(errorText)
-                .foregroundColor(.red)
+                .foregroundStyle(theme.danger)
                 .font(.caption)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background)
         // Automatically try to unlock the moment the screen appears
         .onAppear(perform: authenticate)
     }

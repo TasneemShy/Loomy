@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct SessionsListView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Session.date, order: .reverse) private var sessions: [Session]
@@ -47,7 +48,7 @@ struct SessionsListView: View {
             List {
                 // 1. التقويم الذكي (صار جوا الـ List عشان ينزل ويطلع مع السكرول)
                 LoomyCalendar(selectedDate: $selectedDate)
-                    .background(Color.theme.surface)
+                    .background(theme.surface)
                     .cornerRadius(16)
                 // إخفاء خصائص سطر القائمة عشان يبين كأنه Header مستقل
                     .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 0, trailing: 16))
@@ -69,13 +70,13 @@ struct SessionsListView: View {
                             }
                         }
                         .onDelete(perform: deleteSessions) // الحذف رح يضل شغال 100%
-                        .listRowBackground(Color.theme.surface)
+                        .listRowBackground(theme.surface)
                     }
                 }
             }
             .applyLoomyTheme() // تطبيق الثيم الموحد
             .navigationTitle("Schedule")
-            .background(Color.theme.background) // خلفية الصفحة كاملة
+            .background(theme.background) // خلفية الصفحة كاملة
             .toolbar { toolbarContent }
             .sheet(isPresented: $isShowingAddSheet) { AddSessionView(initialDate: selectedDate) }
         }
@@ -128,12 +129,12 @@ extension SessionsListView {
         VStack(spacing: 12) {
             Image(systemName: "calendar.badge.exclamationmark")
                 .font(.largeTitle)
-                .foregroundStyle(Color.theme.accent)
+                .foregroundStyle(theme.accent)
             Text("No Sessions Today")
                 .font(.headline)
             Text("Tap another date or add a new session.")
                 .font(.subheadline)
-                .foregroundStyle(Color.theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
         }
         .frame(maxWidth: .infinity, minHeight: 200)
         .listRowBackground(Color.clear)
@@ -155,6 +156,7 @@ enum SessionSortOption: String, CaseIterable {
 
 // MARK: - SessionRow Component
 struct SessionRow: View {
+    @Environment(\.theme) private var theme
     let session: Session
     
     var body: some View {
@@ -170,7 +172,7 @@ struct SessionRow: View {
                 
                 Text(session.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
-                    .foregroundStyle(Color.theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
             
             // السطر الثاني: أسماء الطلاب وحالة الحصة
@@ -178,7 +180,7 @@ struct SessionRow: View {
                 if !session.attendanceRecords.isEmpty {
                     Text(session.attendanceRecords.compactMap { $0.student?.name }.joined(separator: ", "))
                         .font(.caption)
-                        .foregroundStyle(Color.theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                         .lineLimit(1)
                 }
                 
@@ -188,14 +190,14 @@ struct SessionRow: View {
                     statusBadge(
                         text: session.isOnline ? "On" : "Off",
                         icon: session.isOnline ? "globe" : "house.fill",
-                        color: session.isOnline ? Color.theme.online : Color.theme.offline
+                        color: session.isOnline ? theme.online : theme.offline
                     )
                     
                     let studentCount = session.attendanceRecords.count
                     statusBadge(
                         text: studentCount > 1 ? "\(studentCount)" : "1",
                         icon: studentCount > 1 ? "person.2.fill" : "person.fill",
-                        color: studentCount > 1 ? Color.theme.group : Color.theme.solo
+                        color: studentCount > 1 ? theme.group : theme.solo
                     )
                 }
             }
@@ -209,8 +211,8 @@ struct SessionRow: View {
             .font(.caption2)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(session.subject?.isUniversity == true ? Color.theme.uni.opacity(0.1) : Color.theme.school.opacity(0.1))
-            .foregroundColor(session.subject?.isUniversity == true ? Color.theme.uni : Color.theme.school)
+            .background(session.subject?.isUniversity == true ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
+            .foregroundColor(session.subject?.isUniversity == true ? theme.university : theme.school)
             .clipShape(Capsule())
     }
     
@@ -223,7 +225,7 @@ struct SessionRow: View {
         .font(.system(size: 9, weight: .bold))
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
-        .background(color.opacity(0.1))
+        .background(theme.badgeFill(color))
         .foregroundColor(color)
         .clipShape(Capsule())
     }

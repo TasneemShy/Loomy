@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct StudentDetailView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     let student: Student
     @Environment(\.modelContext) private var modelContext
@@ -57,15 +58,15 @@ extension StudentDetailView {
             }
             hoursStatsBar
         }
-        .listRowBackground(Color.theme.surface)
+        .listRowBackground(theme.surface)
     }
     
     // شريط إحصائيات الساعات (أفقي)
     private var hoursStatsBar: some View {
         HStack(alignment: .center) {
-            hourStatItem(label: "Offline", value: student.offlineHours, color: Color.theme.offline)
+            hourStatItem(label: "Offline", value: student.offlineHours, color: theme.offline)
             Divider().frame(height: 30)
-            hourStatItem(label: "Online", value: student.onlineHours, color: Color.theme.online)
+            hourStatItem(label: "Online", value: student.onlineHours, color: theme.online)
             Divider().frame(height: 30)
             hourStatItem(label: "Total", value: student.totalHours, color: .primary)
         }
@@ -79,7 +80,7 @@ extension StudentDetailView {
             Text(label)
                 .font(.caption2)
                 .fontWeight(.semibold)
-                .foregroundStyle(Color.theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
                 .textCase(.uppercase)
             
             Text("\(value.formatted())")
@@ -95,13 +96,13 @@ extension StudentDetailView {
         Group {
             if student.balance < 0 {
                 Text("Need: \(abs(student.balance), specifier: "%.0f") \(selectedCurrency.rawValue)")
-                    .foregroundColor(.red)
+                    .foregroundStyle(theme.danger)
             } else if student.balance > 0 {
                 Text("Extra: \(student.balance, specifier: "%.0f") \(selectedCurrency.rawValue)")
-                    .foregroundColor(.green)
+                    .foregroundStyle(theme.success)
             } else {
                 Text("Settled")
-                    .foregroundStyle(Color.theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
         }
         .font(.caption2)
@@ -109,8 +110,8 @@ extension StudentDetailView {
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .background(
-            student.balance == 0 ? Color.gray.opacity(0.1) :
-            (student.balance < 0 ? Color.red.opacity(0.1) : Color.green.opacity(0.1))
+            student.balance == 0 ? theme.badgeFill(theme.secondaryText) :
+            (student.balance < 0 ? theme.badgeFill(theme.danger) : theme.badgeFill(theme.success))
         )
         .clipShape(Capsule())
     }
@@ -125,13 +126,13 @@ extension StudentDetailView {
                     Group {
                         if student.notes.isEmpty {
                             Text("Add study plan, weaknesses, or contact info...")
-                                .foregroundColor(.gray.opacity(0.5))
+                                .foregroundStyle(theme.secondaryText)
                                 .padding(.leading, 4)
                                 .padding(.top, 8)
                         }
                     }, alignment: .topLeading
                 )
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     // 3. قسم سجل الحصص التاريخي
@@ -140,7 +141,7 @@ extension StudentDetailView {
             if student.attendanceRecords.isEmpty {
                 Text("No sessions recorded yet.")
                     .font(.caption)
-                    .foregroundStyle(Color.theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             } else {
                 let sortedRecords = student.attendanceRecords.sorted(by: {
                     ($0.session?.date ?? Date()) > ($1.session?.date ?? Date())
@@ -155,7 +156,7 @@ extension StudentDetailView {
                     .buttonStyle(.plain)
                 }
             }
-        }.listRowBackground(Color.theme.surface)
+        }.listRowBackground(theme.surface)
     }
     
     // سطر الحصة الواحدة في السجل
@@ -171,8 +172,8 @@ extension StudentDetailView {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .font(.system(size: 10, weight: .bold))
-                        .background(isUni ? Color.theme.uni.opacity(0.1) : Color.theme.school.opacity(0.1))
-                        .foregroundColor(isUni ? Color.theme.uni : Color.theme.school)
+                        .background(isUni ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
+                        .foregroundColor(isUni ? theme.university : theme.school)
                         .clipShape(Capsule())
                     
                 }
@@ -183,13 +184,13 @@ extension StudentDetailView {
                     if let isOnline = record.session?.isOnline {
                         statusBadge(text: isOnline ? "On" : "Off",
                                     icon: isOnline ? "globe" : "house.fill",
-                                    color: isOnline ? Color.theme.online : Color.theme.offline)
+                                    color: isOnline ? theme.online : theme.offline)
                     }
                     
                     if let studentCount = record.session?.attendanceRecords.count {
                         statusBadge(text: studentCount > 1 ? "\(studentCount)" : "1",
                                     icon: studentCount > 1 ? "person.2.fill" : "person.fill",
-                                    color: studentCount > 1 ? Color.theme.group : Color.theme.solo)
+                                    color: studentCount > 1 ? theme.group : theme.solo)
                     }
                 }
             }
@@ -207,7 +208,7 @@ extension StudentDetailView {
         .font(.system(size: 10, weight: .bold))
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
-        .background(color.opacity(0.1))
+        .background(theme.badgeFill(color))
         .foregroundColor(color)
         .clipShape(Capsule())
     }
@@ -221,12 +222,12 @@ extension StudentDetailView {
             Spacer()
             Text("Paid: \(record.amountPaid, specifier: "%.0f")")
                 .bold()
-                .foregroundColor(record.amountPaid >= record.agreedRate ? Color.theme.profit : Color.theme.debt)
+                .foregroundColor(record.amountPaid >= record.agreedRate ? theme.success : theme.danger)
             Text("/")
             Text("\(record.agreedRate, specifier: "%.0f") \(selectedCurrency.rawValue)").bold()
         }
         .font(.caption)
-        .foregroundStyle(Color.theme.secondaryText)
+        .foregroundStyle(theme.secondaryText)
     }
 
     // محتوى الـ Toolbar

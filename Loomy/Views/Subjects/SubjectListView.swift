@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct SubjectListView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Subject.name) private var subjects: [Subject]
@@ -26,7 +27,7 @@ struct SubjectListView: View {
                     }
                 }
                 .onDelete(perform: deleteSubjects)
-                .listRowBackground(Color.theme.surface)
+                .listRowBackground(theme.surface)
             }
             .navigationTitle("Subjects")
             .toolbar { toolbarContent }
@@ -76,6 +77,7 @@ extension SubjectListView {
 
 // MARK: - SubjectRow Component
 struct SubjectRow: View {
+    @Environment(\.theme) private var theme
     let subject: Subject
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     
@@ -100,8 +102,8 @@ struct SubjectRow: View {
             .fontWeight(.bold)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .background(subject.isUniversity ? Color.theme.uni.opacity(0.1) : Color.theme.school.opacity(0.1))
-            .foregroundColor(subject.isUniversity ? Color.theme.uni : Color.theme.school)
+            .background(subject.isUniversity ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
+            .foregroundColor(subject.isUniversity ? theme.university : theme.school)
             .clipShape(Capsule())
     }
     
@@ -109,7 +111,7 @@ struct SubjectRow: View {
     private var ratesSummaryText: some View {
         Text("Solo (\(subject.offlineSoloRate, specifier: "%.0f")/\(subject.onlineSoloRate, specifier: "%.0f"))  Group (\(subject.offlineGroupRate, specifier: "%.0f")/\(subject.onlineGroupRate, specifier: "%.0f")) \(selectedCurrency.rawValue)")
             .font(.caption2)
-            .foregroundStyle(Color.theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
     }
 }
 

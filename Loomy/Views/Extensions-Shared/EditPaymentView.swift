@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct EditPaymentView: View {
+    @Environment(\.theme) private var theme
     // MARK: - Dependencies
     let attendance: Attendance
     @Environment(\.modelContext) private var modelContext
@@ -61,7 +62,7 @@ extension EditPaymentView {
                 TextField("Paid", value: $tempAmountPaid, format: .number)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
-                    .foregroundColor(.blue)
+                    .foregroundStyle(theme.accent)
             }
             HStack {
                 Text("Price")
