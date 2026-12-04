@@ -17,6 +17,7 @@ struct DashboardView: View {
     @Query private var sessions: [Session]
     @Query private var attendanceRecords: [Attendance]
     @Query private var subjects: [Subject]
+    @State private var selectedMonth: String? = nil
     
     // ربط العملة بالإعدادات
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -26,7 +27,7 @@ struct DashboardView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    // 1. كروت الملخص المالي
+                    //  كروت الملخص المالي
                     mainFinancialCards
                     
                     VStack(alignment: .leading) {
@@ -37,8 +38,10 @@ struct DashboardView: View {
                         overallPerformanceChart
                     }
                     
-                    // 3. إحصائيات سريعة
+                    //  إحصائيات سريعة
                     quickStatsSection
+                    
+                    subjectDistributionChart
                 }
                 .padding()
             }
@@ -136,69 +139,150 @@ extension DashboardView {
     }
     
     private var overallPerformanceChart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Chart {
-                ForEach(totalPerformance) { data in
-                    // استخدمنا BarMark عشان يظل الشكل فخم
-                    BarMark(
-                        x: .value("Month", data.label),
-                        y: .value("Earnings", data.amount)
-                    )
-                    .foregroundStyle(theme.accent.gradient) // تدرج لوني تيفاني
-                    .cornerRadius(5)
+        let months = DashboardStats.monthlyEarnings(attendanceRecords)
+        let average = DashboardStats.averageEarnings(of: months)
+        // 25% headroom above the tallest bar so the selected-month bubble fits.
+        let maxAmount = months.map(\.amount).max() ?? 0
+        let yAxisUpperBound = maxAmount == 0 ? 100 : maxAmount * 1.25
+
+        return Group {
+            if months.isEmpty {
+                Text("No payments yet.")
+                    .foregroundStyle(theme.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            } else {
+                Chart {
+                    ForEach(months) { month in
+                        BarMark(
+                            x: .value("Month", month.label),
+                            y: .value("Earnings", month.amount)
+                        )
+                        .foregroundStyle(theme.accent.gradient)
+                        .cornerRadius(5)
+                        .annotation(position: .top) {
+                            if selectedMonth == month.label {
+                                selectedMonthBubble(amount: month.amount)
+                            }
+                        }
+                    }
+
+                    if let average, months.count > 1 {
+                        RuleMark(y: .value("Average", average))
+                            .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
+                            .foregroundStyle(theme.secondaryText)
+                            .annotation(position: .top, alignment: .leading) {
+                                Text("Avg \(average, specifier: "%.0f")")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(theme.secondaryText)
+                            }
+                            .accessibilityLabel("Monthly average")
+                            .accessibilityValue("\(average, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                    }
                 }
-                // 2. خط المتوسط (اللمسة الاحترافية الحقيقية)
-//                    RuleMark(
-//                        y: .value("Average", calculateAverage()) // دالة بنعملها تحت
-//                    )
-//                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [5])) // خط مقطع (Dashed)
-//                    .foregroundStyle(.secondary) // لون رمادي هادئ عشان ما يغطي على الأعمدة
-//                    .annotation(position: .top, alignment: .leading) {
-//                        Text("Average")
-//                            .font(.caption2)
-//                            .foregroundStyle(.secondary)
-//                    }
-            }
-            .frame(height: 250) // زدنا الطول شوي عشان هيبة الأداء الكلي
-            .padding()
-            .background(theme.surface)
-            .cornerRadius(16)
-            // إضافة خط متوسط الأرباح (لمسة احترافية)
-            .chartYAxis {
-                AxisMarks(position: .leading)
+                .chartYScale(domain: 0...yAxisUpperBound)
+                .chartYAxis { AxisMarks(position: .leading) }
+                .chartXSelection(value: $selectedMonth)
+                .onTapGesture { selectedMonth = nil }
+                .frame(height: 250)
             }
         }
+        .padding()
+        .background(theme.surface)
+        .cornerRadius(16)
     }
-    private func calculateAverage() -> Double {
-        guard !totalPerformance.isEmpty else { return 0 }
-        let total = totalPerformance.reduce(0) { $0 + $1.amount }
-        return total / Double(totalPerformance.count)
+
+    /// Amount shown above the bar the user is touching.
+    private func selectedMonthBubble(amount: Double) -> some View {
+        VStack(spacing: 2) {
+            Text("\(amount, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                .font(.caption.bold())
+                .foregroundStyle(theme.text)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(theme.background)
+                .cornerRadius(8)
+                .shadow(color: theme.text.opacity(0.15), radius: 3, x: 0, y: 2)
+
+            Image(systemName: "arrowtriangle.down.fill")
+                .font(.system(size: 8))
+                .foregroundStyle(theme.background)
+                .offset(y: -3)
+                .accessibilityHidden(true)
+        }
+        .padding(.bottom, 2)
+    }
+
+    private var subjectDistributionChart: some View {
+        let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: String(localized: "No subject"))
+        let colors = subjectColors(count: stats.count)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Subjects Breakdown")
+                .font(.headline)
+                .padding(.bottom, 5)
+
+            if stats.isEmpty {
+                Text("No sessions yet.")
+                    .foregroundStyle(theme.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
+            } else {
+                HStack(spacing: 25) {
+                    // Legend: the name and count carry the meaning, the dot only links it to the ring.
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
+                            HStack(spacing: 8) {
+                                Circle()
+                                    .fill(colors[index])
+                                    .frame(width: 12, height: 12)
+                                    .accessibilityHidden(true)
+
+                                Text(stat.name)
+                                    .font(.subheadline.bold())
+
+                                Text("(\(stat.count))")
+                                    .font(.subheadline)
+                                    .foregroundStyle(theme.secondaryText)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+
+                    Spacer()
+
+                    Chart(stats) { stat in
+                        SectorMark(
+                            angle: .value("Sessions", stat.count),
+                            innerRadius: .ratio(0.6),
+                            angularInset: 1.5
+                        )
+                        .cornerRadius(4)
+                        .foregroundStyle(by: .value("Subject", stat.name))
+                    }
+                    .chartForegroundStyleScale(domain: stats.map(\.name), range: colors)
+                    .chartLegend(.hidden)
+                    .frame(width: 160, height: 160)
+                    // The legend next to it already reads out every subject and count.
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.surface)
+        .cornerRadius(16)
+    }
+
+    /// Distinct theme colors for the ring, in order; repeats only after every one is used.
+    private func subjectColors(count: Int) -> [Color] {
+        let palette = [theme.accent, theme.info, theme.school, theme.university, theme.online,
+                       theme.success, theme.offline, theme.group, theme.solo, theme.danger]
+        return (0..<count).map { palette[$0 % palette.count] }
     }
 }
 
 // MARK: - Helper Components
 extension DashboardView {
-    private var totalPerformance: [PerformanceData] {
-        let calendar = Calendar.current
-        
-        // 1. تجميع كل سجلات الحضور حسب الشهر والسنة
-        let groupedByMonth = Dictionary(grouping: attendanceRecords) { record in
-            let date = record.session?.date ?? Date()
-            let components = calendar.dateComponents([.year, .month], from: date)
-            return calendar.date(from: components) ?? date
-        }
-        
-        // 2. تحويل الجروبات لبيانات يفهمها الـ Chart
-        let results = groupedByMonth.map { (date, records) in
-            let monthTotal = records.reduce(0.0) { $0 + $1.amountPaid }
-            let monthName = date.formatted(.dateTime.month(.abbreviated).year(.twoDigits))
-            return PerformanceData(label: monthName, amount: monthTotal, date: date)
-        }
-            
-        // 3. ترتيب الأشهر من الأقدم للأحدث عشان الـ Chart ما يطلع مخربط
-        return results.sorted { $0.date < $1.date }
-    }
-    
     // الكرت الضخم للأرقام الرئيسية
     private func heroCard(title: String, value: Double, icon: String, color: Color) -> some View {
         VStack(alignment: .center, spacing: 8) {
@@ -300,13 +384,4 @@ extension DashboardView {
         }
         .padding()
     }
-}
-
-// MARK: - Data Structure
-
-struct PerformanceData: Identifiable {
-    let id = UUID()
-    let label: String // هاد رح يكون اسم الشهر (مثلاً: Jan 2026)
-    let amount: Double
-    let date: Date // بنحتاجه عشان نرتب الأشهر صح كرونولوجياً
 }
