@@ -41,9 +41,9 @@ Payment  * ── * Attendance (optional explicit links)
 - **Allocation** is computed, not stored: a pure `PaymentAllocator` applies a student's payments to their attendances, explicitly linked ones first, then oldest-unpaid-first. Output per attendance: `paid`, `partial(remaining)`, `unpaid`; per student: `balance = Σ payments − Σ agreed`. Fully unit-tested.
 - **Money**: `Decimal` for all new fields; `Attendance.agreedRate: Double` is migrated to `agreedAmount: Decimal`.
 
-### Migration V1 → V2
+### Migration V2 → V3
 
-`LoomySchemaV1` (current models, frozen) → `LoomySchemaV2` with a custom `MigrationStage`:
+`LoomySchemaV2` (frozen once T6 starts) → `LoomySchemaV3` with a custom `MigrationStage`. (V1 → V2 is T2a: the `Subject.sessions` inverse and the dangling-subject repair.)
 1. Create seed `PaymentMethod`s; add "Cash (migrated)".
 2. For every `Attendance` with `amountPaid > 0`: create a `Payment(amount, date: session.date ?? now, method: Cash (migrated), student)` linked to that attendance.
 3. Copy `agreedRate` into `agreedAmount`.

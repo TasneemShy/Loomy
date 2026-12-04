@@ -9,10 +9,15 @@ Users' data exists only on their phone. A broken migration loses it for good, so
 
 ## Steps
 
-1. **Freeze the current schema** (first time only) in `Loomy/Persistence/Schemas/LoomySchemaV1.swift`:
+Current state: `LoomySchemaV1` (frozen, pre-versioning) and `LoomySchemaV2` (current) in `Loomy/Persistence/Schemas/`,
+`LoomyMigrationPlan` and `LoomyStore.makeContainer` in `Loomy/Persistence/`, tests in `LoomyTests/Migration/`.
+The next change adds `LoomySchemaV3`: copy V2 to V3, freeze V2 (no more edits), point the typealiases in `Loomy/Models` at V3.
+Inside a stage, refer to version types explicitly (`LoomySchemaV2.Session`), never the typealiases, which move with each version.
+
+1. **Freeze the current schema** (done for V1; the pattern for every later version) in `Loomy/Persistence/Schemas/LoomySchemaV<n>.swift`:
    ```swift
    enum LoomySchemaV1: VersionedSchema {
-       static var versionIdentifier = Schema.Version(1, 0, 0)
+       static let versionIdentifier = Schema.Version(1, 0, 0)
        static var models: [any PersistentModel.Type] { [Student.self, Subject.self, Session.self, Attendance.self] }
        @Model final class Student { ... }   // exact copy of today's stored properties and relationships
        // ...
@@ -30,7 +35,7 @@ Users' data exists only on their phone. A broken migration loses it for good, so
    }
    ```
    Use `.lightweight` only for additive changes with defaults (new optional property, new model).
-4. **Container** in `LoomyApp`: `ModelContainer(for: Schema(versionedSchema: LoomySchemaV2.self), migrationPlan: LoomyMigrationPlan.self)`. Handle a thrown error with a visible recovery screen, never `fatalError` on a user's data.
+4. **Container**: `LoomyStore.makeContainer()` builds it from the latest schema and the plan; bump `LoomyStore.schema` to the new version. Handle a thrown error with a visible recovery screen, never `fatalError` on a user's data.
 5. **Moving data between properties** (e.g. `amountPaid` → `Payment` rows): keep the old property in V2 (marked deprecated), create the new rows in `didMigrate`, and drop the old property in a later lightweight V3. `willMigrate` sees only the old types, `didMigrate` only the new ones.
 
 ## Test (required)
