@@ -2,6 +2,8 @@
 # Pre-PR gate: build Loomy, and run unit tests once a test target exists.
 # Usage: scripts/check.sh            (picks the newest iPhone simulator that meets the deployment target)
 #        SIM_ID=<udid> scripts/check.sh
+#        RESULT_BUNDLE=build/Check.xcresult scripts/check.sh   (keep an .xcresult, e.g. for CI artifacts)
+#        scripts/check.sh CODE_SIGNING_ALLOWED=NO              (extra arguments go to xcodebuild)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -32,12 +34,17 @@ fi
 
 DEST="platform=iOS Simulator,id=$SIM_ID"
 DERIVED="${DERIVED_DATA:-build/DerivedData}"
+EXTRA=("$@")
+if [ -n "${RESULT_BUNDLE:-}" ]; then
+  rm -rf "$RESULT_BUNDLE"
+  EXTRA+=(-resultBundlePath "$RESULT_BUNDLE")
+fi
 
 if xcodebuild -list -project "$PROJECT" 2>/dev/null | grep -q 'LoomyTests'; then
   echo "==> build + test on $SIM_ID (iOS >= $MIN_OS)"
-  xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DERIVED" -quiet
+  xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DERIVED" -quiet ${EXTRA[@]+"${EXTRA[@]}"}
 else
   echo "==> build on $SIM_ID (iOS >= $MIN_OS); no LoomyTests target yet, so no tests run"
-  xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DERIVED" -quiet
+  xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DERIVED" -quiet ${EXTRA[@]+"${EXTRA[@]}"}
 fi
 echo "==> check passed"

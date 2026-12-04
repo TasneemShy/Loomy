@@ -1,5 +1,7 @@
 # Loomy
 
+[![CI](https://github.com/TasneemShy/Loomy/actions/workflows/ci.yml/badge.svg)](https://github.com/TasneemShy/Loomy/actions/workflows/ci.yml)
+
 An iOS app for private tutors to manage students, sessions and earnings in one place, built with **SwiftUI**, **SwiftData** and **Swift Charts**.
 
 I built Loomy because I tutor university students in programming, and my classes outgrew the Excel sheet I used to track them: individual and group sessions, online and in-person rates per subject, and students who pay per session, in advance or late.
@@ -71,7 +73,6 @@ Choose an iPhone simulator and press **Run** (⌘R). No configuration or API key
 ## Roadmap
 
 - UI polish across all screens
-- Unit tests for the balance and pricing logic
 - Export reports (PDF / CSV)
 - iCloud sync between devices
 
