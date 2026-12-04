@@ -48,5 +48,5 @@ online and in person, paid per session, in advance or late, by different payment
 ## Open questions
 
 - Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout?
-- Q2 iCloud sync between devices: v1 or later?
+- Q2 iCloud sync between devices: v1 or later? **Decided 2026-12-04: later.** The V3 schema does not need CloudKit constraints; adding sync later needs its own migration.
 - Q3 Should a payment be editable/deletable after a month is "closed", or always?
