@@ -8,30 +8,10 @@
 import Foundation
 import SwiftData
 
-@Model
-class Attendance {
-    // MARK: - Stored Properties
-    /// يمثل (سعر الساعة × عدد الساعات) كلياً للحصة الواحدة
-    var agreedRate: Double
-    var amountPaid: Double
-    
-    // MARK: - Relationships
-    var student: Student?
-    var session: Session?
-    
-    // MARK: - Initializer
-    init(
-        student: Student? = nil,
-        session: Session? = nil,
-        agreedRate: Double = 0,
-        amountPaid: Double = 0
-    ) {
-        self.student = student
-        self.session = session
-        self.agreedRate = agreedRate
-        self.amountPaid = amountPaid
-    }
-    
+/// The current schema's Attendance. Stored properties live in `LoomySchemaV2`.
+typealias Attendance = LoomySchemaV2.Attendance
+
+extension Attendance {
     // MARK: - Computed Properties
     /// الحسبة الصحيحة للرصيد في هذه الحصة
     /// (سالب) يعني الطالب مديون | (موجب) يعني دافع زيادة

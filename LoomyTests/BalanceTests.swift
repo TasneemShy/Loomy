@@ -9,10 +9,7 @@ struct BalanceTests {
     let context: ModelContext
 
     init() throws {
-        container = try ModelContainer(
-            for: Student.self, Subject.self, Session.self, Attendance.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        container = try LoomyStore.makeContainer(inMemory: true)
         context = container.mainContext
     }
 
@@ -154,10 +151,7 @@ struct BalanceTests {
 
         let sessions = try context.fetch(FetchDescriptor<Session>())
         #expect(sessions.count == 1)
-        // Subject declares no inverse to Session, so `.nullify` never runs and the session keeps a dangling
-        // reference; reading its properties crashes. Fixed by T2a (fix/subject-delete-crash): remove this wrapper then.
-        withKnownIssue("Deleting a subject leaves sessions pointing at the deleted subject (T2a)") {
-            #expect(sessions.first?.subject == nil)
-        }
+        #expect(sessions.first?.subject == nil)
+        #expect(try context.fetchCount(FetchDescriptor<Subject>()) == 0)
     }
 }
