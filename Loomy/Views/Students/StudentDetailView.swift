@@ -49,7 +49,7 @@ extension StudentDetailView {
                 Text("Current Balance")
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(student.totalPaid, specifier: "%.0f") / \(student.totalAgreed, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                    Text("\(student.totalPaid.formatted(currency: selectedCurrency)) / \(student.totalAgreed.formatted(currency: selectedCurrency))")
                         .font(.subheadline)
                         .bold()
                     
@@ -95,10 +95,10 @@ extension StudentDetailView {
     private var balanceBadge: some View {
         Group {
             if student.balance < 0 {
-                Text("Need: \(abs(student.balance), specifier: "%.0f") \(selectedCurrency.rawValue)")
+                Text("Need: \((-student.balance).formatted(currency: selectedCurrency))")
                     .foregroundStyle(theme.danger)
             } else if student.balance > 0 {
-                Text("Extra: \(student.balance, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                Text("Extra: \(student.balance.formatted(currency: selectedCurrency))")
                     .foregroundStyle(theme.success)
             } else {
                 Text("Settled")
@@ -220,11 +220,11 @@ extension StudentDetailView {
             Text("•")
             Text("\(record.session?.hours.formatted() ?? "0")h")
             Spacer()
-            Text("Paid: \(record.amountPaid, specifier: "%.0f")")
+            Text("Paid: \(record.paidAmount.formatted(currency: selectedCurrency))")
                 .bold()
-                .foregroundColor(record.amountPaid >= record.agreedRate ? theme.success : theme.danger)
+                .foregroundStyle(record.isFullyPaid ? theme.success : theme.danger)
             Text("/")
-            Text("\(record.agreedRate, specifier: "%.0f") \(selectedCurrency.rawValue)").bold()
+            Text(record.agreedAmount.formatted(currency: selectedCurrency)).bold()
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)

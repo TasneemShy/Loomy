@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Loomy
 
@@ -25,6 +26,21 @@ struct PricingCalculatorTests {
     @Test func sessionPriceIsHourlyRateTimesHours() {
         #expect(PricingCalculator.sessionPrice(for: rates, isOnline: false, studentCount: 1, hours: 1.5) == 150)
         #expect(PricingCalculator.sessionPrice(for: rates, isOnline: true, studentCount: 2, hours: 2) == 100)
+    }
+
+    @Test func sessionPriceKeepsCentsInsteadOfRoundingToWholeNumbers() {
+        let odd = SubjectRates(offlineSolo: 41.7, onlineSolo: 0, offlineGroup: 0, onlineGroup: 0)
+        #expect(PricingCalculator.sessionPrice(for: odd, isOnline: false, studentCount: 1, hours: 1.5) == Decimal(string: "62.55"))
+    }
+
+    @Test("A custom price keeps its own hourly rate when hours change", arguments: [
+        ("100", 2.0, 3.0, "150"),
+        ("90", 1.5, 1.0, "60"),
+        ("100", 3.0, 1.0, "33.33"),
+        ("100", 0.0, 2.0, "100"), // no hours to scale from: unchanged
+    ])
+    func rescaledCustomPrice(price: String, from: Double, to: Double, expected: String) {
+        #expect(PricingCalculator.rescaledCustomPrice(Decimal(string: price)!, fromHours: from, toHours: to) == Decimal(string: expected)!)
     }
 
     @Test func zeroHoursCostsNothing() {

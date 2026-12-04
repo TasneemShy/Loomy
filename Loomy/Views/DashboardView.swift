@@ -16,6 +16,7 @@ struct DashboardView: View {
     @Query private var students: [Student]
     @Query private var sessions: [Session]
     @Query private var attendanceRecords: [Attendance]
+    @Query private var payments: [Payment]
     @Query private var subjects: [Subject]
     @State private var selectedMonth: String? = nil
     
@@ -61,7 +62,7 @@ extension DashboardView {
             HStack(spacing: 12) {
                 heroCard(
                     title: "Current Total",
-                    value: attendanceRecords.totalActualEarnings,
+                    value: payments.totalReceived,
                     icon: "wallet.pass.fill",
                     color: theme.success
                 )
@@ -139,10 +140,10 @@ extension DashboardView {
     }
     
     private var overallPerformanceChart: some View {
-        let months = DashboardStats.monthlyEarnings(attendanceRecords)
+        let months = DashboardStats.monthlyEarnings(payments.map { (date: $0.date, amount: $0.amount) })
         let average = DashboardStats.averageEarnings(of: months)
         // 25% headroom above the tallest bar so the selected-month bubble fits.
-        let maxAmount = months.map(\.amount).max() ?? 0
+        let maxAmount = Money.double(months.map(\.amount).max() ?? 0)
         let yAxisUpperBound = maxAmount == 0 ? 100 : maxAmount * 1.25
 
         return Group {
@@ -155,12 +156,12 @@ extension DashboardView {
                     ForEach(months) { month in
                         BarMark(
                             x: .value("Month", month.label),
-                            y: .value("Earnings", month.amount)
+                            y: .value("Earnings", Money.double(month.amount))
                         )
                         .foregroundStyle(theme.accent.gradient)
                         .cornerRadius(5)
                         .accessibilityLabel(month.month.formatted(.dateTime.month(.wide).year()))
-                        .accessibilityValue("\(month.amount, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                        .accessibilityValue(month.amount.formatted(currency: selectedCurrency))
                         .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                             if selectedMonth == month.label {
                                 selectedMonthBubble(amount: month.amount)
@@ -169,16 +170,16 @@ extension DashboardView {
                     }
 
                     if let average, months.count > 1 {
-                        RuleMark(y: .value("Average", average))
+                        RuleMark(y: .value("Average", Money.double(average)))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
                             .foregroundStyle(theme.secondaryText)
                             .annotation(position: .top, alignment: .leading) {
-                                Text("Avg \(average, specifier: "%.0f")")
+                                Text("Avg \(average.formatted(currency: selectedCurrency))")
                                     .font(.caption2.bold())
                                     .foregroundStyle(theme.secondaryText)
                             }
                             .accessibilityLabel("Monthly average")
-                            .accessibilityValue("\(average, specifier: "%.0f") \(selectedCurrency.rawValue)")
+                            .accessibilityValue(average.formatted(currency: selectedCurrency))
                     }
                 }
                 .chartYScale(domain: 0...yAxisUpperBound)
@@ -193,9 +194,9 @@ extension DashboardView {
     }
 
     /// Amount shown above the bar the user is touching.
-    private func selectedMonthBubble(amount: Double) -> some View {
+    private func selectedMonthBubble(amount: Decimal) -> some View {
         VStack(spacing: 2) {
-            Text("\(amount, specifier: "%.0f") \(selectedCurrency.rawValue)")
+            Text(amount.formatted(currency: selectedCurrency))
                 .font(.caption.bold())
                 .foregroundStyle(theme.text)
                 .padding(.horizontal, 8)
@@ -300,10 +301,10 @@ extension DashboardView {
 // MARK: - Helper Components
 extension DashboardView {
     // الكرت الضخم للأرقام الرئيسية
-    private func heroCard(title: String, value: Double, icon: String, color: Color) -> some View {
+    private func heroCard(title: String, value: Decimal, icon: String, color: Color) -> some View {
         VStack(alignment: .center, spacing: 8) {
             // تم ربط العملة هنا 👇
-            Text("\(value, specifier: "%.0f") \(selectedCurrency.rawValue)")
+            Text(value.formatted(currency: selectedCurrency))
                 .font(.system(size: 32, weight: .black, design: .rounded))
                 .minimumScaleFactor(0.5)
             
@@ -327,7 +328,7 @@ extension DashboardView {
     }
     
     // الكرت الصغير للمعلومات الجانبية
-    private func secondaryCard(title: String, value: Double, icon: String, color: Color) -> some View {
+    private func secondaryCard(title: String, value: Decimal, icon: String, color: Color) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
@@ -341,7 +342,7 @@ extension DashboardView {
             }
             
             // تم ربط العملة هنا 👇
-            Text("\(value, specifier: "%.0f") \(selectedCurrency.rawValue)")
+            Text(value.formatted(currency: selectedCurrency))
                 .font(.system(.title2, design: .rounded))
                 .fontWeight(.bold)
                 .foregroundStyle(color)

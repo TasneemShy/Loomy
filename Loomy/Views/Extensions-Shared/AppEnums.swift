@@ -25,20 +25,3 @@ enum Currency: String, CaseIterable, Codable {
         }
     }
 }
-
-// MARK: - Business Logic Enums
-enum PaymentMethod: String, CaseIterable, Codable {
-    case cash = "Cash"
-    case bank = "Bank Transfer"
-    case payPal = "PayPal"
-    case zainCash = "Zain Cash"
-    
-    var icon: String {
-        switch self {
-        case .cash: return "banknote"
-        case .bank: return "building.columns"
-        case .payPal: return "p.circle"
-        case .zainCash: return "iphone"
-        }
-    }
-}
