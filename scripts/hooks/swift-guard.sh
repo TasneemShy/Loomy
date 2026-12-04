@@ -18,7 +18,7 @@ code=$(echo "$added" | grep -vE '^[[:space:]]*//')
 
 problems=()
 if [[ "$file" == */Loomy/Views/* ]]; then
-  echo "$code" | grep -Eq '(Color\.(red|green|blue|orange|yellow|pink|purple|gray|grey|black|white|cyan|mint|teal|indigo|brown)|\.foreground(Color|Style)\(\.(red|green|blue|orange|yellow|pink|purple|gray|black|white)\)|Color\(red:|Color\(hex|Color\(")' \
+  echo "$code" | grep -Eq '(Color\.(red|green|blue|orange|yellow|pink|purple|gray|grey|black|white|cyan|mint|teal|indigo|brown)|\.(foreground(Color|Style)|tint|fill|stroke)\(\.(red|green|blue|orange|yellow|pink|purple|gray|black|white|brown|indigo)\b|Color\(red:|Color\(hex|Color\(")' \
     && problems+=("hardcoded color in a view: use theme tokens (CLAUDE.md > Colors)")
 fi
 echo "$code" | grep -Eq 'try\?[[:space:]]*[A-Za-z_.]*save\(' \

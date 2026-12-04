@@ -39,7 +39,7 @@ implementer and reviewer agents with the Agent tool (subagents cannot start suba
 
 ## Code rules
 
-- **Colors**: views use only theme tokens (`Color.theme.*`, later the environment theme). No `Color.red`, `.blue`, hex literals or `Color("...")` in views. Every theme pair must pass WCAG AA (4.5:1 text, 3:1 large text/icons) in light and dark.
+- **Colors**: views use only theme tokens from `@Environment(\.theme)` (see the theme-tokens skill). No `Color.red`, `.blue`, hex literals or `Color("...")` in views. Every theme pair must pass WCAG AA (4.5:1 text, 3:1 large text/icons) in light and dark.
 - **Money**: new money fields are `Decimal`, formatted with `FormatStyle.Currency`, never `%.0f`. Balance = payments − agreed amounts; the logic lives in the model/service layer, never in a view.
 - **Persistence**: no `try? modelContext.save()`. Surface save errors to the user. Any change to a `@Model` stored property goes through a `VersionedSchema` + `SchemaMigrationPlan` (`swiftdata-migration` skill), with a migration test.
 - **Logic out of views**: pricing, balances and payment allocation are plain Swift types with unit tests.
