@@ -8,34 +8,10 @@
 import Foundation
 import SwiftData
 
-@Model
-class Student {
-    // MARK: - Stored Properties
-    var name: String
-    var notes: String = ""
-    
-    var phoneNumber: String?
-    var parentName: String?
-    var parentPhoneNumber: String?
-    
-    // MARK: - Relationships
-    /// إذا حذفنا الطالب، كل سجلات حضوره ومستحقاته بتنحذف تلقائياً
-    @Relationship(deleteRule: .cascade, inverse: \Attendance.student)
-    var attendanceRecords: [Attendance] = []
-    
-    // MARK: - Initializer
-    init(name: String,
-         notes: String = "",
-         phoneNumber: String? = nil,
-         parentName: String? = nil,
-         parentPhoneNumber: String? = nil) {
-            self.name = name
-            self.notes = notes
-            self.phoneNumber = phoneNumber
-            self.parentName = parentName
-            self.parentPhoneNumber = parentPhoneNumber
-        }
-    
+/// The current schema's Student. Stored properties live in `LoomySchemaV2`.
+typealias Student = LoomySchemaV2.Student
+
+extension Student {
     // MARK: - Financial Computed Properties
     /// إجمالي المبلغ المتفق عليه (مجموع كل الحصص)
     var totalAgreed: Double {
