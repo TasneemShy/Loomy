@@ -19,11 +19,31 @@ struct StudentDetailView: View {
     // MARK: - State Properties
     @State private var selectedAttendance: Attendance?
     @State private var isShowingAddSession = false
+    @State private var paymentSheet: PaymentSheet?
+    @State private var paymentToDelete: Payment?
+    /// Set by the edit sheet's Delete button; deleted once the sheet has closed.
+    @State private var paymentDeletedFromSheet: Payment?
+    @State private var errorMessage: String?
+    @ScaledMetric(relativeTo: .subheadline) private var paymentIconSize: CGFloat = 32
+
+    /// The record-payment sheet, for a new payment or an existing one.
+    private enum PaymentSheet: Identifiable {
+        case new
+        case edit(Payment)
+
+        var id: PersistentIdentifier? {
+            switch self {
+            case .new: nil
+            case .edit(let payment): payment.persistentModelID
+            }
+        }
+    }
     
     // MARK: - Main Body
     var body: some View {
         List {
             financialSummarySection
+            paymentsSection
             sessionHistorySection
             notesSection
         }
@@ -34,6 +54,32 @@ struct StudentDetailView: View {
         }
         .sheet(isPresented: $isShowingAddSession) {
             AddSessionView(preSelectedStudent: student)
+        }
+        .sheet(item: $paymentSheet, onDismiss: {
+            if let payment = paymentDeletedFromSheet {
+                paymentDeletedFromSheet = nil
+                deletePayment(payment)
+            }
+        }) { sheet in
+            switch sheet {
+            case .new: RecordPaymentView(student: student)
+            case .edit(let payment):
+                RecordPaymentView(student: student, payment: payment) { paymentDeletedFromSheet = $0 }
+            }
+        }
+        .alert("Couldn't delete", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
+        .confirmationDialog("Delete this payment?", isPresented: Binding(
+            get: { paymentToDelete != nil }, set: { if !$0 { paymentToDelete = nil } }
+        ), titleVisibility: .visible, presenting: paymentToDelete) { payment in
+            Button("Delete \(payment.amount.formatted(currency: selectedCurrency))", role: .destructive) {
+                deletePayment(payment)
+            }
+        } message: { _ in
+            Text("\(student.name)'s balance goes back up by this amount.")
         }
         .applyLoomyTheme()
     }
@@ -116,6 +162,90 @@ extension StudentDetailView {
         .clipShape(Capsule())
     }
     
+    /// Payment history, newest first, with the button to record a new one (R2.4).
+    private var paymentsSection: some View {
+        Section("Payments") {
+            Button {
+                paymentSheet = .new
+            } label: {
+                Label("Record Payment", systemImage: "plus.circle.fill")
+                    .font(.headline)
+                    .foregroundStyle(theme.accent)
+            }
+
+            let payments = student.payments.sorted { ($0.date, $0.amount) > ($1.date, $1.amount) }
+            if payments.isEmpty {
+                Text("No payments yet.")
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryText)
+            }
+            ForEach(payments) { payment in
+                Button {
+                    paymentSheet = .edit(payment)
+                } label: {
+                    paymentRow(payment)
+                }
+                .buttonStyle(.plain)
+                .swipeActions {
+                    Button("Delete", systemImage: "trash", role: .destructive) { paymentToDelete = payment }
+                }
+            }
+        }
+        .listRowBackground(theme.surface)
+    }
+
+    private func paymentRow(_ payment: Payment) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: payment.method?.systemImage ?? "questionmark.circle")
+                .font(.callout)
+                .foregroundStyle(theme.success)
+                .frame(width: paymentIconSize, height: paymentIconSize)
+                .background(theme.badgeFill(theme.success), in: Circle())
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(payment.method?.name ?? String(localized: "Method not recorded"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.text)
+                Text(paymentDetails(payment))
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryText)
+            }
+
+            Spacer()
+
+            Text(payment.amount.formatted(currency: selectedCurrency))
+                .font(.subheadline.bold())
+                .foregroundStyle(theme.success)
+                .fixedSize()
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens the payment to edit or delete it")
+    }
+
+    private func deletePayment(_ payment: Payment) {
+        PaymentBook.delete(payment, in: modelContext)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// "1 Dec 2026 · for Java, Math · note". Each subject is named once.
+    private func paymentDetails(_ payment: Payment) -> String {
+        var parts = [payment.date.formatted(date: .abbreviated, time: .omitted)]
+        var seen = Set<String>()
+        let subjects = payment.attendances.compactMap { $0.session?.subject?.name }.filter { seen.insert($0).inserted }
+        if !subjects.isEmpty {
+            parts.append(String(localized: "for \(subjects.formatted(.list(type: .and)))"))
+        }
+        if !payment.note.isEmpty { parts.append(payment.note) }
+        return parts.joined(separator: " · ")
+    }
+
     // 2. قسم الملاحظات
     private var notesSection: some View {
         Section("Student Notes") {

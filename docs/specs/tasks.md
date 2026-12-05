@@ -14,7 +14,7 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Q2 answered (no iCloud in v1), so V3 has no CloudKit constraints.
   - Also fix the pricing bugs found in T2/T4 reviews, since this task moves money to `Decimal`: `EditPaymentView` and `SessionDetailView` overwrite a student's custom price with the subject default; `AddSessionView` rounds prices with `%.0f`; `EditPaymentView` has no hourly rate when hours is 0.
   - Remove the unused `PaymentMethod` enum in `AppEnums.swift` (replaced by the model).
-- [ ] **T7 `feat/payment-ui`**: record-payment sheet, manage payment methods, student payment history, session paid status, dashboard by method; every amount shown with `FormatStyle.Currency` (done in T6 for amounts; subject rates in `SubjectListView`/`AddSubjectView` still use `%.0f`). Q3 decides whether old payments stay editable. _After T6 (and T4 for colors). R2.2, R2.4, R2.5, R3.1_
+- [x] **T7 `feat/payment-ui`**: record-payment sheet, manage payment methods, student payment history, session paid status, dashboard by method; every amount shown with `FormatStyle.Currency`. Q3 decided: payments always editable. _Notes: session paid status already came with T6; the quick "Paid" field on a session stays and saves payments with no method (shown as "Not recorded" on the dashboard until edited). `AddSubjectView` only has input fields, no `%.0f` display._ _After T6 (and T4 for colors). R2.2, R2.4, R2.5, R3.1_
 - [ ] **T8 `fix/app-lock`**: D4. _R4.1, R4.2_
 - [ ] **T9 `fix/save-errors`**: D3, remove every `try?` save. _R3.4_
 - [ ] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_

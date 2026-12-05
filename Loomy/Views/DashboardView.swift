@@ -19,6 +19,7 @@ struct DashboardView: View {
     @Query private var payments: [Payment]
     @Query private var subjects: [Subject]
     @State private var selectedMonth: String? = nil
+    @ScaledMetric(relativeTo: .subheadline) private var methodIconWidth: CGFloat = 20
     
     // ربط العملة بالإعدادات
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -38,6 +39,8 @@ struct DashboardView: View {
                         
                         overallPerformanceChart
                     }
+
+                    receivedByMethodSection
                     
                     //  إحصائيات سريعة
                     quickStatsSection
@@ -118,6 +121,57 @@ extension DashboardView {
         }
     }
     
+    /// Money received per payment method, as share bars (R3.1).
+    @ViewBuilder
+    private var receivedByMethodSection: some View {
+        let totals = DashboardStats.receivedByMethod(payments, unrecordedName: String(localized: "Not recorded"))
+        if !totals.isEmpty {
+            let largest = totals.map(\.amount).max() ?? 1
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Received by Method")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(totals) { total in
+                    methodRow(total, share: Money.double(total.amount) / max(Money.double(largest), 1))
+                }
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private func methodRow(_ total: MethodTotal, share: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: total.systemImage)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(total.id == nil ? theme.secondaryText : theme.accent)
+                    .frame(width: methodIconWidth)
+                    .accessibilityHidden(true)
+                Text(total.name)
+                    .font(.subheadline)
+                    .foregroundStyle(total.id == nil ? theme.secondaryText : theme.text)
+                Spacer()
+                Text(total.amount.formatted(currency: selectedCurrency))
+                    .font(.subheadline.bold())
+                    .fixedSize()
+            }
+            GeometryReader { proxy in
+                Capsule()
+                    .fill(theme.badgeFill(theme.accent))
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(total.id == nil ? theme.secondaryText : theme.accent)
+                            .frame(width: max(proxy.size.width * share, 6))
+                    }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     private var overallPerformanceChart: some View {
         let months = DashboardStats.monthlyEarnings(payments.map { (date: $0.date, amount: $0.amount) })
         let average = DashboardStats.averageEarnings(of: months)

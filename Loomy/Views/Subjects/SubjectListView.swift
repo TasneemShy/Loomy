@@ -109,9 +109,15 @@ struct SubjectRow: View {
     
     // نص ملخص الأسعار الأربعة
     private var ratesSummaryText: some View {
-        Text("Solo (\(subject.offlineSoloRate, specifier: "%.0f")/\(subject.onlineSoloRate, specifier: "%.0f"))  Group (\(subject.offlineGroupRate, specifier: "%.0f")/\(subject.onlineGroupRate, specifier: "%.0f")) \(selectedCurrency.rawValue)")
+        // In person / online hourly rate, in the chosen currency (cents shown only when there are any).
+        Text("Solo \(rate(subject.offlineSoloRate))/\(rate(subject.onlineSoloRate)) · Group \(rate(subject.offlineGroupRate))/\(rate(subject.onlineGroupRate))")
             .font(.caption2)
             .foregroundStyle(theme.secondaryText)
+            .accessibilityLabel("Hourly rates, in person and online: solo \(rate(subject.offlineSoloRate)) and \(rate(subject.onlineSoloRate)), group \(rate(subject.offlineGroupRate)) and \(rate(subject.onlineGroupRate))")
+    }
+
+    private func rate(_ value: Double) -> String {
+        Money.decimal(value).formatted(currency: selectedCurrency)
     }
 }
 
