@@ -60,37 +60,17 @@ extension DashboardView {
         VStack(spacing: 16) {
             // السطر الأول: الحالي مقابل المتوقع
             HStack(spacing: 12) {
-                heroCard(
-                    title: "Current Total",
-                    value: payments.totalReceived,
-                    icon: "wallet.pass.fill",
-                    color: theme.success
-                )
-                                            
-                heroCard(
-                    title: "Expected Total",
-                    value: attendanceRecords.totalExpectedEarnings,
-                    icon: "target",
-                    color: theme.secondaryText
-                )
+                moneyCard(title: "Current Total", value: payments.totalReceived,
+                          icon: "wallet.pass.fill", color: theme.success, prominent: true)
+                moneyCard(title: "Expected Total", value: attendanceRecords.totalExpectedEarnings,
+                          icon: "target", color: theme.accent, prominent: true)
             }
-            
+
             HStack(spacing: 12) {
-                // كرت الديون
-                secondaryCard(
-                    title: "Total Debt",
-                    value: students.totalGlobalDebt,
-                    icon: "exclamationmark.triangle.fill",
-                    color: theme.danger
-                )
-                
-                // كرت الدفع المسبق
-                secondaryCard(
-                    title: "Advance Paid",
-                    value: students.totalGlobalExtra,
-                    icon: "plus.circle.fill",
-                    color: theme.info
-                )
+                moneyCard(title: "Total Debt", value: students.totalGlobalDebt,
+                          icon: "exclamationmark.triangle.fill", color: theme.danger, prominent: false)
+                moneyCard(title: "Advance Paid", value: students.totalGlobalExtra,
+                          icon: "plus.circle.fill", color: theme.info, prominent: false)
             }
         }
     }
@@ -134,8 +114,7 @@ extension DashboardView {
                 // 4. إجمالي المواد
                 statRow(title: "Total Subjects", value: "\(subjects.count)", icon: "book.closed.fill")
             }
-            .background(theme.surface) // التعديل الصح: لون الخلفية مش النص
-            .cornerRadius(12)
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
     }
     
@@ -189,8 +168,7 @@ extension DashboardView {
             }
         }
         .padding()
-        .background(theme.surface)
-        .cornerRadius(16)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Amount shown above the bar the user is touching.
@@ -246,8 +224,7 @@ extension DashboardView {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface)
-        .cornerRadius(16)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Legend: the name and count carry the meaning, the dot only links it to the ring.
@@ -300,63 +277,36 @@ extension DashboardView {
 
 // MARK: - Helper Components
 extension DashboardView {
-    // الكرت الضخم للأرقام الرئيسية
-    private func heroCard(title: String, value: Decimal, icon: String, color: Color) -> some View {
-        VStack(alignment: .center, spacing: 8) {
-            // تم ربط العملة هنا 👇
+    /// One money figure. All four cards share this look: the surface color, no colored borders or shadows,
+    /// and color only on the icon chip (and on the amount for debt and credit, where the color carries meaning).
+    private func moneyCard(title: LocalizedStringKey, value: Decimal, icon: String, color: Color, prominent: Bool) -> some View {
+        VStack(alignment: .leading, spacing: prominent ? 14 : 10) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(color)
+                    .frame(width: 28, height: 28)
+                    .background(theme.badgeFill(color), in: Circle())
+                    .accessibilityHidden(true)
+
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.secondaryText)
+                    .lineLimit(2)
+            }
+
             Text(value.formatted(currency: selectedCurrency))
-                .font(.system(size: 32, weight: .black, design: .rounded))
+                .font(.system(prominent ? .title : .title2, design: .rounded).weight(.bold))
+                .foregroundStyle(prominent ? theme.text : (value == 0 ? theme.secondaryText : color))
+                .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundStyle(color)
-                
-                Text(title)
-                    .font(.caption)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
-                    .textCase(.uppercase)
-            }
         }
-        .padding(.vertical, 25)
-        .frame(maxWidth: .infinity)
-        .background(theme.surface) // لون الكروت
-        .cornerRadius(24)
-        .shadow(color: color.opacity(0.1), radius: 10, x: 0, y: 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
-    
-    // الكرت الصغير للمعلومات الجانبية
-    private func secondaryCard(title: String, value: Decimal, icon: String, color: Color) -> some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.caption)
-                    .foregroundStyle(color)
-                
-                Text(title)
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
-            }
-            
-            // تم ربط العملة هنا 👇
-            Text(value.formatted(currency: selectedCurrency))
-                .font(.system(.title2, design: .rounded))
-                .fontWeight(.bold)
-                .foregroundStyle(color)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
-        .background(theme.surface) // لون الكروت
-        .cornerRadius(16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(color.opacity(0.15), lineWidth: 1)
-        )
-    }
-    
+
     private func hourStatBox(title: String, hours: Double, icon: String, color: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
@@ -385,8 +335,7 @@ extension DashboardView {
         .padding(.horizontal, 12)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .background(theme.surface) // التعديل الصح: خلفية مش نص
-        .cornerRadius(12)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
     
     private func statRow(title: String, value: String, icon: String) -> some View {

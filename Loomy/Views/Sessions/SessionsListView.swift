@@ -47,11 +47,13 @@ struct SessionsListView: View {
             // شلنا الـ VStack واستخدمنا الـ List عشان تحضن الشاشة كلها
             List {
                 // 1. التقويم الذكي (صار جوا الـ List عشان ينزل ويطلع مع السكرول)
+                // Inner padding keeps the month title and arrows off the card's rounded edges.
                 LoomyCalendar(selectedDate: $selectedDate)
-                    .background(theme.surface)
-                    .cornerRadius(16)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 // إخفاء خصائص سطر القائمة عشان يبين كأنه Header مستقل
-                    .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 0, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 
