@@ -200,7 +200,7 @@ struct PaymentMethodListTests {
     private var activeNames: [String] { PaymentMethodList.active(all).map(\.name) }
 
     @Test func startsWithTheDefaultsInOrder() {
-        #expect(activeNames == ["Cash", "Bank transfer", "Bit", "PayBox", "PayPal"])
+        #expect(activeNames == ["Cash", "PayPal", "Bank transfer"])
     }
 
     @Test func addsAtTheEndWithTheKindsIcon() throws {
@@ -215,56 +215,56 @@ struct PaymentMethodListTests {
         #expect(throws: PaymentMethodList.Problem.emptyName) {
             try PaymentMethodList.add(name: name, kind: .other, existing: all, in: context)
         }
-        #expect(all.count == 5)
+        #expect(all.count == 3)
     }
 
-    @Test(arguments: ["cash", "BIT", "Páypal", " Bank transfer "])
+    @Test(arguments: ["cash", "PAYPAL", "Páypal", " Bank transfer "])
     func refusesTakenNames(name: String) {
         #expect(throws: PaymentMethodList.Problem.duplicateName) {
             try PaymentMethodList.add(name: name, kind: .other, existing: all, in: context)
         }
-        #expect(all.count == 5)
+        #expect(all.count == 3)
     }
 
     @Test func renamingKeepsTheSameRowAndAllowsChangingOnlyCase() throws {
-        let bit = try #require(all.first { $0.name == "Bit" })
-        try PaymentMethodList.edit(bit, name: "BIT", kind: .wallet, existing: all)
-        #expect(bit.name == "BIT")
-        #expect(bit.systemImage == "iphone")
+        let payPal = try #require(all.first { $0.name == "PayPal" })
+        try PaymentMethodList.edit(payPal, name: "PAYPAL", kind: .wallet, existing: all)
+        #expect(payPal.name == "PAYPAL")
+        #expect(payPal.systemImage == "p.circle")
 
-        try PaymentMethodList.edit(bit, name: "Bit app", kind: .card, existing: all)
-        #expect(bit.name == "Bit app")
-        #expect(bit.systemImage == "creditcard")
+        try PaymentMethodList.edit(payPal, name: "PayPal card", kind: .card, existing: all)
+        #expect(payPal.name == "PayPal card")
+        #expect(payPal.systemImage == "creditcard")
         #expect(throws: PaymentMethodList.Problem.duplicateName) {
-            try PaymentMethodList.edit(bit, name: "Cash", kind: .wallet, existing: all)
+            try PaymentMethodList.edit(payPal, name: "Cash", kind: .wallet, existing: all)
         }
     }
 
     @Test func movesLikeTheListReportsIt() {
-        // Drag "PayPal" (index 4) to the top.
-        PaymentMethodList.move(PaymentMethodList.active(all), fromOffsets: [4], toOffset: 0)
-        #expect(activeNames == ["PayPal", "Cash", "Bank transfer", "Bit", "PayBox"])
+        // Drag "Bank transfer" (index 2) to the top.
+        PaymentMethodList.move(PaymentMethodList.active(all), fromOffsets: [2], toOffset: 0)
+        #expect(activeNames == ["Bank transfer", "Cash", "PayPal"])
 
-        // Drag "PayPal" (index 0) below "Bit": SwiftUI reports the offset before removal.
-        PaymentMethodList.move(PaymentMethodList.active(all), fromOffsets: [0], toOffset: 4)
-        #expect(activeNames == ["Cash", "Bank transfer", "Bit", "PayPal", "PayBox"])
+        // Drag "Bank transfer" (index 0) below "Cash": SwiftUI reports the offset before removal.
+        PaymentMethodList.move(PaymentMethodList.active(all), fromOffsets: [0], toOffset: 2)
+        #expect(activeNames == ["Cash", "Bank transfer", "PayPal"])
     }
 
     @Test func archivedMethodsLeaveTheListButKeepTheirPayments() throws {
-        let bit = try #require(all.first { $0.name == "Bit" })
+        let payPal = try #require(all.first { $0.name == "PayPal" })
         let lina = Student(name: "Lina")
         context.insert(lina)
-        let payment = try PaymentBook.record(.init(amount: 50, date: .now, method: bit), for: lina, in: context)
+        let payment = try PaymentBook.record(.init(amount: 50, date: .now, method: payPal), for: lina, in: context)
 
-        PaymentMethodList.archive(bit)
+        PaymentMethodList.archive(payPal)
 
-        #expect(!activeNames.contains("Bit"))
-        #expect(PaymentMethodList.archived(all).map(\.name) == ["Bit"])
-        #expect(payment.method === bit)
-        #expect(throws: PaymentMethodList.Problem.inUse) { try PaymentMethodList.delete(bit, in: context) }
+        #expect(!activeNames.contains("PayPal"))
+        #expect(PaymentMethodList.archived(all).map(\.name) == ["PayPal"])
+        #expect(payment.method === payPal)
+        #expect(throws: PaymentMethodList.Problem.inUse) { try PaymentMethodList.delete(payPal, in: context) }
         try context.save()
-        #expect(payment.method === bit)
-        #expect(all.count == 5)
+        #expect(payment.method === payPal)
+        #expect(all.count == 3)
     }
 
     @Test func restoringPutsTheMethodBackAtTheEnd() throws {

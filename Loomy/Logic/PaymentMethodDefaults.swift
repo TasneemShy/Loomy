@@ -15,10 +15,8 @@ enum PaymentMethodDefaults {
     /// The methods a new or migrated store starts with (R2.2). Users can rename, reorder and archive them.
     static let seeds: [(name: String, systemImage: String, kind: PaymentMethodKind)] = [
         ("Cash", "banknote", .cash),
-        ("Bank transfer", "building.columns", .bank),
-        ("Bit", "iphone", .wallet),
-        ("PayBox", "iphone", .wallet),
         ("PayPal", "p.circle", .wallet),
+        ("Bank transfer", "building.columns", .bank),
     ]
 
     /// Adds the default methods when the store has none. Returns how many were added.
