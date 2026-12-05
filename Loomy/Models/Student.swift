@@ -31,9 +31,15 @@ extension Student {
 
     /// The student's payments spread over their sessions.
     var allocation: PaymentAllocation<PersistentIdentifier> {
+        allocation(excluding: nil)
+    }
+
+    /// The allocation as if `excluded` had not been paid: what an edited payment's sessions owe without it.
+    func allocation(excluding excluded: Payment?) -> PaymentAllocation<PersistentIdentifier> {
         PaymentAllocator.allocate(
             charges: attendanceRecords.map { (id: $0.persistentModelID, amount: $0.agreedAmount, date: $0.session?.date ?? .distantFuture) },
-            payments: payments.map { (amount: $0.amount, date: $0.date, linkedCharges: $0.attendances.map(\.persistentModelID)) }
+            payments: payments.filter { $0 !== excluded }
+                .map { (amount: $0.amount, date: $0.date, linkedCharges: $0.attendances.map(\.persistentModelID)) }
         )
     }
 

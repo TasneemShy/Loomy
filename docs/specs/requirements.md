@@ -19,7 +19,7 @@ online and in person, paid per session, in advance or late, by different payment
 ## R2 Payments
 
 - R2.1 A payment is its own record: amount, date, payment method, optional note, the student who paid.
-- R2.2 Payment methods are a user-editable list (add, rename, reorder, archive), seeded with Cash, Bank transfer, Bit, PayBox, PayPal. Archived methods stay on old payments.
+- R2.2 Payment methods are a user-editable list (add, rename, reorder, archive), seeded with Cash, PayPal, Bank transfer (trimmed from five on 2026-12-05; the user may revisit the list). Archived methods stay on old payments.
 - R2.3 A payment may be linked to specific sessions; unlinked amounts are credit that covers the oldest unpaid sessions first.
 - R2.4 Each student shows a balance (owed / in credit) and a payment history.
 - R2.5 Session detail shows per-student paid / partly paid / unpaid status derived from payments.
@@ -49,4 +49,4 @@ online and in person, paid per session, in advance or late, by different payment
 
 - Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout?
 - Q2 iCloud sync between devices: v1 or later? **Decided 2026-12-04: later.** The V3 schema does not need CloudKit constraints; adding sync later needs its own migration.
-- Q3 Should a payment be editable/deletable after a month is "closed", or always?
+- Q3 Should a payment be editable/deletable after a month is "closed", or always? **Decided 2026-12-05: always.** Every payment can be edited or deleted at any time; deleting asks for confirmation. There is no "closed month".

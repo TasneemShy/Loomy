@@ -29,6 +29,12 @@ struct SettingsView: View {
                         }
                     }
                     
+                    NavigationLink {
+                        PaymentMethodsView()
+                    } label: {
+                        Text("Payment Methods")
+                    }
+
                     Picker("Theme", selection: $palette) {
                         ForEach(ThemePalette.allCases) { palette in
                             Label {

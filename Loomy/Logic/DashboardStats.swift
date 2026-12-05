@@ -66,3 +66,32 @@ enum DashboardStats {
             .sorted { ($0.count, $1.name) > ($1.count, $0.name) }
     }
 }
+
+/// Money received through one payment method.
+struct MethodTotal: Identifiable, Equatable {
+    /// The method's identity, or nil for payments with no method recorded.
+    let id: PersistentIdentifier?
+    let name: String
+    let systemImage: String
+    let amount: Decimal
+}
+
+extension DashboardStats {
+    /// Received per payment method, largest first; ties in name order so the list is stable.
+    /// Payments without a method (all those from before T7, and quick "Paid" entries) are grouped
+    /// under `unrecordedName`. Archived methods still count: the money came in that way.
+    static func receivedByMethod(_ payments: [Payment], unrecordedName: String) -> [MethodTotal] {
+        Dictionary(grouping: payments) { $0.method?.persistentModelID }
+            .map { id, payments in
+                let method = payments.first?.method
+                return MethodTotal(
+                    id: id,
+                    name: method?.name ?? unrecordedName,
+                    systemImage: method?.systemImage ?? "questionmark.circle",
+                    amount: payments.reduce(0) { $0 + $1.amount }
+                )
+            }
+            .filter { $0.amount != 0 }
+            .sorted { ($0.amount, $1.name) > ($1.amount, $0.name) }
+    }
+}
