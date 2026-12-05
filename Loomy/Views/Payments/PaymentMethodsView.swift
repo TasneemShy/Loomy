@@ -180,13 +180,13 @@ private struct PaymentMethodEditor: View {
                         .focused($nameFocused)
                         .submitLabel(.done)
                         .onSubmit(save)
-                    Picker("Kind", selection: $kind) {
+                    Picker("Type", selection: $kind) {
                         ForEach(PaymentMethodKind.allCases, id: \.self) { kind in
                             Label(kind.title, systemImage: kind.systemImage).tag(kind)
                         }
                     }
                 } footer: {
-                    Text("The kind sets the icon.")
+                    Text("The type sets the icon.")
                 }
                 .listRowBackground(theme.surface)
 
