@@ -43,8 +43,8 @@ struct StudentDetailView: View {
     var body: some View {
         List {
             financialSummarySection
-            paymentsSection
             sessionHistorySection
+            paymentsSection
             notesSection
         }
         .navigationTitle(student.name)
