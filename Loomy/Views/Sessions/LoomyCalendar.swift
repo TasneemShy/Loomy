@@ -17,6 +17,11 @@ struct LoomyCalendar: UIViewRepresentable {
     func makeUIView(context: Context) -> UICalendarView {
         let calendarView = UICalendarView()
         calendarView.calendar = Calendar(identifier: .gregorian)
+        // The SwiftUI card behind it draws the background and the rounded corners.
+        calendarView.backgroundColor = .clear
+        // Let SwiftUI decide the width, so padding around the calendar is respected.
+        calendarView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        calendarView.setContentHuggingPriority(.defaultLow, for: .horizontal)
         
         calendarView.delegate = context.coordinator
         let selection = UICalendarSelectionSingleDate(delegate: context.coordinator)
@@ -43,6 +48,18 @@ struct LoomyCalendar: UIViewRepresentable {
         uiView.reloadDecorations(forDateComponents: Array(changed), animated: false)
     }
     
+    /// Takes the width SwiftUI offers and reports the height the calendar needs at that width.
+    /// Without this UICalendarView keeps its own wider size and overflows its card.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UICalendarView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
+        let fitting = uiView.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        return CGSize(width: width, height: fitting.height)
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
     }
