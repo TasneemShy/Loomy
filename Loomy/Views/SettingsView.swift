@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import LocalAuthentication
 
 struct SettingsView: View {
     @Environment(\.theme) private var theme
@@ -14,7 +13,7 @@ struct SettingsView: View {
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     @AppStorage(ThemeSettings.paletteKey) private var palette = ThemePalette.default
     @AppStorage(ThemeSettings.appearanceKey) private var appearance = Appearance.system
-    @AppStorage("isFaceIDEnabled") private var isFaceIDEnabled = false
+    @Environment(AppLock.self) private var appLock
     
     // MARK: - Main Body
     var body: some View {
@@ -56,21 +55,40 @@ struct SettingsView: View {
                 .listRowBackground(theme.surface)
                 
                 // 2. قسم الأمان (Security)
-                Section("Security") {
-                    Toggle("Enable Face ID", isOn: $isFaceIDEnabled)
-                        .onChange(of: isFaceIDEnabled) { oldValue, newValue in
-                            // Logic goes here
-                            if newValue == true {
-                                verifyFaceIDToEnable()
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { appLock.isEnabled || appLock.isTurningOn },
+                        set: { enabled in Task { await appLock.setEnabled(enabled) } }
+                    )) {
+                        HStack {
+                            Text("App Lock")
+                            if appLock.isTurningOn {
+                                ProgressView()
+                                    .accessibilityHidden(true)
                             }
                         }
-                    
-                    // View (Text) goes here, OUTSIDE the .onChange
-                    if isFaceIDEnabled {
-                        Text("App will require Face ID to unlock.")
-                            .font(.caption2)
-                            .foregroundStyle(theme.secondaryText)
                     }
+                    .disabled(appLock.isAuthenticating)
+                    .accessibilityValue(appLock.isTurningOn ? Text("Checking it's you") : Text(appLock.isEnabled ? "On" : "Off"))
+                    if let message = appLock.settingsMessage {
+                        Text(message)
+                            .font(.callout)
+                            .foregroundStyle(theme.danger)
+                    }
+                } header: {
+                    Text("Security")
+                } footer: {
+                    if appLock.biometry == .none {
+                        Text("Asks for your iPhone passcode when Loomy opens and each time you come back to it.")
+                    } else {
+                        Text("Asks for \(appLock.unlockMethodName) or your iPhone passcode when Loomy opens and each time you come back to it.")
+                    }
+                }
+                .onChange(of: appLock.settingsMessage) { _, message in
+                    if let message { AccessibilityNotification.Announcement(message).post() }
+                }
+                .onChange(of: appLock.isEnabled) { _, enabled in
+                    AccessibilityNotification.Announcement(enabled ? String(localized: "App Lock on") : String(localized: "App Lock off")).post()
                 }
                 .listRowBackground(theme.surface)
                 
@@ -109,26 +127,6 @@ struct SettingsView: View {
     func exportBackup() {
         // هنا رح نبرمج لاحقاً كيف نطلع ملف JSON فيه كل البيانات
         print("Exporting backup...")
-    }
-    
-    // The authentication function
-    func verifyFaceIDToEnable() {
-        let context = LAContext()
-        var error: NSError?
-        
-        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
-            context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Authenticate to enable Face ID for Loomy") { success, _ in
-                DispatchQueue.main.async {
-                    if !success {
-                        // If they cancel or fail, flip the toggle back off!
-                        isFaceIDEnabled = false
-                    }
-                }
-            }
-        } else {
-            // No Face ID available on device
-            isFaceIDEnabled = false
-        }
     }
 }
 

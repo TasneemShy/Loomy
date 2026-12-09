@@ -64,6 +64,8 @@ A small `Persistence.save(_:)` helper that throws, plus a root-level alert prese
 
 `LAContext.evaluatePolicy(.deviceOwnerAuthentication)` (biometrics with passcode fallback). Lock state lives in an `AppLockStore`; on `scenePhase == .background` it locks; an overlay hides content while `.inactive`.
 
+T8 as built: `AppLock` (Logic) holds the state and takes an `Authenticating` (the real one is `DeviceAuthenticator`), so it is unit-tested with a fake. The setting keeps the old `isFaceIDEnabled` key. It locks on `.background` only (Control Center or a prompt does not lock, but the privacy cover shows while `.inactive`), asks once by itself per lock and then waits for a tap, and ignores an unlock that finishes after the app locked again. `LockWindow` shows the lock screen and cover in a window at `.alert + 1`, above sheets and alerts, and closes the keyboard first; the same layer is also overlaid on the app as a fallback. If the iPhone has no passcode the lock turns itself off rather than lock the user out. The lock window is modal for VoiceOver and Switch Control; failed attempts and refused settings are announced. A prompt that could not show (app not in front) is asked again on return. Loomy is a single-window app on iPad (`UIApplicationSupportsMultipleScenes = NO`), so one lock window covers everything.
+
 ## D5 Export and backup (R3.2, R3.3)
 
 CSV via `Transferable` + `ShareLink`; PDF statement via `ImageRenderer`. Backup = versioned JSON of all models through `fileExporter`/`fileImporter`; restore validates the schema version first.

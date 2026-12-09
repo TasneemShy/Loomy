@@ -10,11 +10,10 @@ import SwiftData
 
 @main
 struct LoomyApp: App {
-    // Check the settings
-    @AppStorage("isFaceIDEnabled") private var isFaceIDEnabled = false
-    // Temporary state to track if the current session is unlocked
-    @State private var isSessionUnlocked = false
-    
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var appLock = AppLock()
+    @State private var lockWindow = LockWindow()
+
     init() {
         ThemeSettings.migrateLegacyTheme(in: .standard)
     }
@@ -29,15 +28,29 @@ struct LoomyApp: App {
                 StoreErrorView(error: error)
                     .loomyThemeRoot()
             case .success(let container):
-                Group {
-                    if isFaceIDEnabled && !isSessionUnlocked {
-                        LockScreenView(isUnlocked: $isSessionUnlocked)
-                    } else {
-                        ContentView()
+                ContentView()
+                    .accessibilityHidden(appLock.hidesContent)
+                    // Fallback for when the lock window could not be made (see LockWindow).
+                    .overlay {
+                        if !lockWindow.isShowing { LockLayer(lock: appLock) }
                     }
-                }
-                .loomyThemeRoot()
-                .modelContainer(container)
+                    .environment(appLock)
+                    .loomyThemeRoot()
+                    .modelContainer(container)
+                    .onChange(of: appLock.hidesContent, initial: true) {
+                        lockWindow.update(for: appLock)
+                    }
+                    .onChange(of: appLock.isLocked) {
+                        lockWindow.update(for: appLock)
+                    }
+                    .onChange(of: scenePhase, initial: true) { _, phase in
+                        switch phase {
+                        case .background: appLock.sceneDidEnterBackground()
+                        case .inactive: appLock.sceneDidResignActive()
+                        case .active: appLock.sceneDidBecomeActive()
+                        @unknown default: break
+                        }
+                    }
             }
         }
     }

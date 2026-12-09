@@ -15,7 +15,8 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Also fix the pricing bugs found in T2/T4 reviews, since this task moves money to `Decimal`: `EditPaymentView` and `SessionDetailView` overwrite a student's custom price with the subject default; `AddSessionView` rounds prices with `%.0f`; `EditPaymentView` has no hourly rate when hours is 0.
   - Remove the unused `PaymentMethod` enum in `AppEnums.swift` (replaced by the model).
 - [x] **T7 `feat/payment-ui`**: record-payment sheet, manage payment methods, student payment history, session paid status, dashboard by method; every amount shown with `FormatStyle.Currency`. Q3 decided: payments always editable. _Notes: session paid status already came with T6; the quick "Paid" field on a session stays and saves payments with no method (shown as "Not recorded" on the dashboard until edited). `AddSubjectView` only has input fields, no `%.0f` display._ _After T6 (and T4 for colors). R2.2, R2.4, R2.5, R3.1_
-- [ ] **T8 `fix/app-lock`**: D4. _R4.1, R4.2_
+- [x] **T8 `fix/app-lock`**: D4. _R4.1, R4.2_
+  - Lock and privacy cover sit in their own window above sheets and alerts, so the app keeps its place. Turning the lock on asks to authenticate first; a removed passcode turns it off instead of locking the user out.
 - [ ] **T9 `fix/save-errors`**: D3, remove every `try?` save. _R3.4_
 - [ ] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_
 - [ ] **T11 `chore/release-prep`**: accessibility pass, RTL check, privacy manifest, app icon, screenshots in README, TestFlight. _Last. R4.3, R5.3_
