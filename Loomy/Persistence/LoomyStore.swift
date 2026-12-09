@@ -28,6 +28,10 @@ enum LoomyStore {
             // The data opened fine; missing default methods must not stop the app. They are retried next launch.
             do {
                 try PaymentMethodDefaults.seedIfNeeded(in: ModelContext(container))
+                // Only the app's real store: tests call the cleanup themselves with their own UserDefaults.
+                if !inMemory && url == nil {
+                    try PaymentMethodDefaults.retireOldDefaults(in: ModelContext(container))
+                }
             } catch {
                 Logger(subsystem: "com.TasneemShy.Loomy", category: "store").error("Seeding payment methods failed: \(error)")
             }

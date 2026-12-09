@@ -29,4 +29,36 @@ enum PaymentMethodDefaults {
         try context.save()
         return seeds.count
     }
+
+    /// Defaults that earlier builds seeded and that were dropped on 2026-12-05.
+    static let retiredNames = ["Bit", "PayBox"]
+    static let retiredFlagKey = "didRetireOldDefaultPaymentMethods"
+
+    /// One-time cleanup for stores seeded with the old five defaults: an untouched old default is deleted when
+    /// no payment uses it and archived when one does, so old payments keep their method.
+    /// Runs once per `defaults`; a method the user adds later under the same name is never touched.
+    /// Returns how many methods were deleted or archived.
+    @discardableResult
+    static func retireOldDefaults(in context: ModelContext, defaults: UserDefaults = .standard) throws -> Int {
+        guard !defaults.bool(forKey: retiredFlagKey) else { return 0 }
+        var changed = 0
+        for method in try context.fetch(FetchDescriptor<PaymentMethod>())
+        where retiredNames.contains(method.name) && method.kindRaw == PaymentMethodKind.wallet.rawValue {
+            if method.payments.isEmpty {
+                context.delete(method)
+                changed += 1
+            } else if !method.isArchived {
+                method.isArchived = true
+                changed += 1
+            }
+        }
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        defaults.set(true, forKey: retiredFlagKey)
+        return changed
+    }
 }
