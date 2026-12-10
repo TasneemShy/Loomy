@@ -12,6 +12,7 @@ struct SubjectListView: View {
     @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
+    @Environment(SaveErrorReporter.self) private var saveErrors
     @Query(sort: \Subject.name) private var subjects: [Subject]
     
     // MARK: - State Properties
@@ -72,6 +73,7 @@ extension SubjectListView {
         for index in offsets {
             modelContext.delete(subjects[index])
         }
+        saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the subject."))
     }
 }
 
@@ -124,4 +126,5 @@ struct SubjectRow: View {
 // MARK: - Preview
 #Preview {
     SubjectListView()
+        .environment(SaveErrorReporter())
 }

@@ -13,6 +13,8 @@ struct SubjectDetailView: View {
     // MARK: - Dependencies
     @Bindable var subject: Subject
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(SaveErrorReporter.self) private var saveErrors
     
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
 
@@ -24,6 +26,10 @@ struct SubjectDetailView: View {
             onlineRatesSection
         }
         .navigationTitle("Edit Subject")
+        // Edits here are made in place; save them when leaving instead of trusting autosave (R3.4).
+        .onDisappear {
+            saveErrors.saveEdits(modelContext, failure: String(localized: "Couldn't save your changes to the subject."))
+        }
         .applyLoomyTheme()
     }
 }

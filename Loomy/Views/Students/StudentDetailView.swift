@@ -13,6 +13,7 @@ struct StudentDetailView: View {
     // MARK: - Dependencies
     let student: Student
     @Environment(\.modelContext) private var modelContext
+    @Environment(SaveErrorReporter.self) private var saveErrors
     
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     
@@ -48,6 +49,10 @@ struct StudentDetailView: View {
             notesSection
         }
         .navigationTitle(student.name)
+        // Edits here are made in place; save them when leaving instead of trusting autosave (R3.4).
+        .onDisappear {
+            saveErrors.saveEdits(modelContext, failure: String(localized: "Couldn't save your changes to the student's notes."))
+        }
         .toolbar { toolbarContent }
         .sheet(item: $selectedAttendance) { record in
             EditPaymentView(attendance: record)

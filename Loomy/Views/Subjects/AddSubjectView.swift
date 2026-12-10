@@ -17,6 +17,7 @@ struct AddSubjectView: View {
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
 
     // MARK: - State Properties
+    @State private var saveError: String?
     @State private var name = ""
     @State private var offlineSolo = ""
     @State private var onlineSolo = ""
@@ -35,6 +36,11 @@ struct AddSubjectView: View {
             }
             .navigationTitle("New Subject")
             .toolbar { toolbarContent }
+            .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(saveError ?? "")
+            }
             .applyLoomyTheme()
         }
     }
@@ -142,8 +148,12 @@ extension AddSubjectView {
         )
         
         modelContext.insert(newSubject)
-        try? modelContext.save()
-        dismiss()
+        do {
+            try Persistence.saveAction(modelContext)
+            dismiss()
+        } catch {
+            saveError = Persistence.formFailureMessage
+        }
     }
 }
 

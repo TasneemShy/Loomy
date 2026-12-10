@@ -13,6 +13,7 @@ struct StudentListView: View {
     // MARK: - Dependencies
     @Query(sort: \Student.name) private var students: [Student]
     @Environment(\.modelContext) private var modelContext
+    @Environment(SaveErrorReporter.self) private var saveErrors
     
     // MARK: - State Properties
     @State private var searchText = ""
@@ -146,6 +147,7 @@ extension StudentListView {
         for index in offsets {
             modelContext.delete(students[index])
         }
+        saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the student."))
     }
 }
 
@@ -257,4 +259,5 @@ struct StudentRow: View {
 // MARK: - Preview
 #Preview {
     StudentListView()
+        .environment(SaveErrorReporter())
 }

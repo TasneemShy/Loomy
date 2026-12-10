@@ -43,4 +43,5 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(AppLock())
+        .environment(SaveErrorReporter())
 }
