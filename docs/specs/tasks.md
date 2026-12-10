@@ -20,5 +20,9 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
 - [x] **T9 `fix/save-errors`**: D3, remove every `try?` save. _R3.4_
   - Add Student/Subject saved with `try?`; swipe deletes and in-place edits (subject, session, notes) relied on silent autosave. All now save explicitly and show failures.
 - [ ] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_
+- [ ] **T12 `feat/import-quip`**: bring the existing Quip data (linked spreadsheet tables: students, lessons, payments) into Loomy in one go instead of re-entering it lesson by lesson. _After T10 (uses its backup format). R3.5_
+  - Plan: export the Quip spreadsheets (Excel or CSV), map their columns to Loomy's students, subjects, sessions and payments, and convert them into a Loomy backup file that **Restore from Backup** loads. The data never leaves the device; the converter is tested against a sample export.
+  - The converter reports, before anything is restored, the totals per student (sessions, owed, paid, balance) so they can be checked against Quip, and lists any rows it could not read instead of skipping them silently.
+  - Q4 first: which approach, and a sample export to design the column mapping.
 - [ ] **T11 `chore/release-prep`**: accessibility pass, RTL check, privacy manifest, app icon, screenshots in README, TestFlight. _Last. R4.3, R5.3_
   - From T4/T5 reviews: a high-contrast token set for iOS Increase Contrast (light pairs sit at ~4.5:1); check the calendar's selected date in dark mode (white on light accent?); per-palette accent for UIKit alerts and menus (`AccentColor` is always Loomy teal); see the Subjects ring and month bubble on a device.

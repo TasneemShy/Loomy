@@ -32,6 +32,7 @@ online and in person, paid per session, in advance or late, by different payment
 - R3.2 Export students, sessions and payments as CSV, and a per-student statement as PDF.
 - R3.3 Backup and restore of all data to a file (Files app / iCloud Drive).
 - R3.4 A failed save is shown to the user; data is never silently dropped.
+- R3.5 Existing records kept in spreadsheets (Quip) can be brought into Loomy in one go, with every student's totals matching the source; nothing is re-entered by hand.
 
 ## R4 Security and privacy
 
@@ -50,3 +51,4 @@ online and in person, paid per session, in advance or late, by different payment
 - Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout? **Decided 2026-12-10: no Arabic in v1.** The app ships in English; layouts stay RTL-safe (R5.3) so Arabic can be added later.
 - Q2 iCloud sync between devices: v1 or later? **Decided 2026-12-04: later.** The V3 schema does not need CloudKit constraints; adding sync later needs its own migration.
 - Q3 Should a payment be editable/deletable after a month is "closed", or always? **Decided 2026-12-05: always.** Every payment can be edited or deleted at any time; deleting asks for confirmation. There is no "closed month".
+- Q4 Importing the Quip data (T12): a one-time converter that turns the Quip export into a Loomy backup file (quicker, fits this exact data), or an Import screen in the app that reads any spreadsheet with a column-matching step (reusable, more work)? Also needed: an export of the Quip tables (or a copy with made-up names) to see their columns and how the tables link.
