@@ -129,6 +129,34 @@ struct ExportBackupTests {
         #expect(!target.hasChanges)
     }
 
+    // MARK: - Clear All Data
+
+    @Test func clearingDeletesEveryRecordButKeepsPaymentMethods() throws {
+        let context = try emptyContext()
+        try fill(context)
+
+        try context.clearAllRecords()
+
+        #expect(try context.fetchCount(FetchDescriptor<Student>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Subject>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Attendance>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Payment>()) == 0)
+        #expect(try context.fetch(FetchDescriptor<PaymentMethod>()).map(\.name).sorted() == ["Bit", "Cash"])
+        #expect(!context.hasChanges)
+    }
+
+    @Test func aFailedClearDeletesNothing() throws {
+        let context = try emptyContext()
+        try fill(context)
+
+        #expect(throws: DiskFull.self) { try FailingRestoreContext(context).clearAllRecords() }
+        #expect(try context.fetchCount(FetchDescriptor<Student>()) == 2)
+        #expect(try context.fetchCount(FetchDescriptor<Session>()) == 3)
+        #expect(try context.fetchCount(FetchDescriptor<Payment>()) == 3)
+        #expect(!context.hasChanges)
+    }
+
     @Test func otherFilesAreRefused() throws {
         #expect(throws: LoomyBackup.Problem.notABackup) { try LoomyBackup.decode(Data("{\"name\":\"x\"}".utf8)) }
         #expect(throws: LoomyBackup.Problem.notABackup) { try LoomyBackup.decode(Data("not json".utf8)) }

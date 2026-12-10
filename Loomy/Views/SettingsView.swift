@@ -5,6 +5,7 @@
 //  Created by Tasneem Sh.Y. on 25/04/2026.
 //
 
+import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
@@ -14,6 +15,12 @@ struct SettingsView: View {
     @AppStorage(ThemeSettings.paletteKey) private var palette = ThemePalette.default
     @AppStorage(ThemeSettings.appearanceKey) private var appearance = Appearance.system
     @Environment(AppLock.self) private var appLock
+    @Environment(\.modelContext) private var modelContext
+    @Environment(SaveErrorReporter.self) private var saveErrors
+    @State private var isConfirmingClear = false
+    @State private var isConfirmingClearAgain = false
+    @State private var isShowingBackup = false
+    @State private var clearedNotice = false
     
     // MARK: - Main Body
     var body: some View {
@@ -100,18 +107,41 @@ struct SettingsView: View {
                         Label("Backup & Export", systemImage: "externaldrive")
                     }
                     
-                    Button(role: .destructive, action: { /* اتركها فارغة للحماية */ }) {
+                    Button(role: .destructive) {
+                        isConfirmingClear = true
+                    } label: {
                         Label("Clear All Data", systemImage: "trash")
+                            .foregroundStyle(theme.danger) // the app-wide text color would hide the destructive red
                     }
+                    .accessibilityHint("Deletes all students, subjects, sessions and payments after asking twice")
                 }
                 .listRowBackground(theme.surface)
+                // First ask: offers a backup before anything is deleted.
+                .confirmationDialog("Delete all students, subjects, sessions and payments?", isPresented: $isConfirmingClear, titleVisibility: .visible) {
+                    Button("Save a Backup First") { isShowingBackup = true }
+                    Button("Delete Everything", role: .destructive) { isConfirmingClearAgain = true }
+                } message: {
+                    Text("This can't be undone. Your payment methods and settings stay.")
+                }
+                // Second ask, so one slip can't wipe a year of records.
+                .alert("Delete everything for good?", isPresented: $isConfirmingClearAgain) {
+                    Button("Delete", role: .destructive) { clearAllData() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("All students, subjects, sessions and payments will be gone from Loomy.")
+                }
+                .alert("All data deleted", isPresented: $clearedNotice) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text("Loomy is empty and ready for new students. To bring data back, use Restore from Backup.")
+                }
                 
                 // 4. معلومات عن التطبيق (About)
                 Section {
                     HStack {
                         Text("App Version")
                         Spacer()
-                        Text("1.0.0").foregroundStyle(theme.secondaryText)
+                        Text(Self.appVersion).foregroundStyle(theme.secondaryText)
                     }
                 } header: {
                     Text("About Loomy")
@@ -121,7 +151,27 @@ struct SettingsView: View {
                 .listRowBackground(theme.surface)
             }
             .navigationTitle("Settings")
+            .navigationDestination(isPresented: $isShowingBackup) { BackupView() }
             .applyLoomyTheme()
+        }
+    }
+}
+
+extension SettingsView {
+    /// "1.0 (3)" from the build settings, so Settings never shows a stale hand-typed version.
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
+    }
+
+    private func clearAllData() {
+        do {
+            try modelContext.clearAllRecords()
+            clearedNotice = true
+        } catch {
+            saveErrors.report(String(localized: "Couldn't delete your data. Nothing was changed. Try again, and restart Loomy if it keeps happening."))
         }
     }
 }

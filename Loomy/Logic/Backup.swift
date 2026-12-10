@@ -270,7 +270,7 @@ protocol RestoringContext: SavingContext {
 extension RestoringContext {
     /// Marks every record for deletion; nothing is removed until the save. Throws rather than
     /// skip a type it could not read, which would mix old and restored data.
-    func deleteAll() throws {
+    func deleteAll(keepingPaymentMethods: Bool = false) throws {
         let context = modelContext
         func deleteEvery<T: PersistentModel>(_ type: T.Type) throws {
             for item in try context.fetch(FetchDescriptor<T>()) { context.delete(item) }
@@ -280,7 +280,19 @@ extension RestoringContext {
         try deleteEvery(Session.self)
         try deleteEvery(Student.self)
         try deleteEvery(Subject.self)
-        try deleteEvery(PaymentMethod.self)
+        if !keepingPaymentMethods { try deleteEvery(PaymentMethod.self) }
+    }
+
+    /// Settings › Clear All Data: deletes every student, subject, session and payment as one save.
+    /// Payment methods are kept (they are set-up, not records). If anything fails nothing is deleted.
+    func clearAllRecords() throws {
+        do {
+            try deleteAll(keepingPaymentMethods: true)
+        } catch {
+            rollback() // a type that could not be read: keep everything rather than delete part
+            throw error
+        }
+        try Persistence.saveAction(self)
     }
 }
 
