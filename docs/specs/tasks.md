@@ -19,6 +19,7 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Lock and privacy cover sit in their own window above sheets and alerts, so the app keeps its place. Turning the lock on asks to authenticate first; a removed passcode turns it off instead of locking the user out.
 - [x] **T9 `fix/save-errors`**: D3, remove every `try?` save. _R3.4_
   - Add Student/Subject saved with `try?`; swipe deletes and in-place edits (subject, session, notes) relied on silent autosave. All now save explicitly and show failures.
-- [ ] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_
+- [x] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_
+  - Settings › Backup & Export (backup, restore, three CSVs); Share Statement (PDF) on each student. Replaced the old Export button that only printed to the console.
 - [ ] **T11 `chore/release-prep`**: accessibility pass, RTL check, privacy manifest, app icon, screenshots in README, TestFlight. _Last. R4.3, R5.3_
   - From T4/T5 reviews: a high-contrast token set for iOS Increase Contrast (light pairs sit at ~4.5:1); check the calendar's selected date in dark mode (white on light accent?); per-palette accent for UIKit alerts and menus (`AccentColor` is always Loomy teal); see the Subjects ring and month bubble on a device.
