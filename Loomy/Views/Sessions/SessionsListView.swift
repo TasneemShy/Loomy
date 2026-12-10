@@ -12,6 +12,7 @@ struct SessionsListView: View {
     @Environment(\.theme) private var theme
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
+    @Environment(SaveErrorReporter.self) private var saveErrors
     @Query(sort: \Session.date, order: .reverse) private var sessions: [Session]
     
     // MARK: - State Properties
@@ -146,6 +147,7 @@ extension SessionsListView {
         for index in offsets {
             SessionPayments.delete(sessions[index], in: modelContext)
         }
+        saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the session."))
     }
 }
 

@@ -60,6 +60,8 @@ Old prices that equal the standard price rounded to a whole number (how V2 saved
 
 A small `Persistence.save(_:)` helper that throws, plus a root-level alert presenter. Views call it instead of `try?`.
 
+T9 as built: `Persistence.saveAction` saves one whole action (add, record, delete) and, if saving fails, rolls back every unsaved change before throwing, so nothing half-done is left for autosave to write later and Save again cannot duplicate. Forms keep what was typed and show the error in place. Actions outside a form (swipe delete) and in-place edits use `SaveErrorReporter`, whose one alert sits at the app root: in-place edits are saved when the screen closes and when the app goes to the background, and on failure they are kept (not rolled back) and tried again with the next save. Error text is plain language; the raw SwiftData error is not shown.
+
 ## D4 App lock (R4)
 
 `LAContext.evaluatePolicy(.deviceOwnerAuthentication)` (biometrics with passcode fallback). Lock state lives in an `AppLockStore`; on `scenePhase == .background` it locks; an overlay hides content while `.inactive`.

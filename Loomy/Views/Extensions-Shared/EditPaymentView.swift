@@ -139,10 +139,10 @@ extension EditPaymentView {
         SessionPayments.setRecordedAmount(paid, for: attendance, in: modelContext)
 
         do {
-            try modelContext.save()
+            try Persistence.saveAction(modelContext)
             dismiss()
         } catch {
-            saveError = error.localizedDescription
+            saveError = Persistence.formFailureMessage
         }
     }
 }

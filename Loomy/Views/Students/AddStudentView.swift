@@ -19,6 +19,7 @@ struct AddStudentView: View {
     @State private var phoneNumber = ""
     @State private var parentName = ""
     @State private var parentPhoneNumber = ""
+    @State private var saveError: String?
 
     // MARK: - Main Body
     var body: some View {
@@ -39,6 +40,11 @@ struct AddStudentView: View {
             }
             .navigationTitle("New Student")
             .toolbar { toolbarContent }
+            .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(saveError ?? "")
+            }
             .applyLoomyTheme()
         }
     }
@@ -77,10 +83,12 @@ extension AddStudentView {
                     parentPhoneNumber: parentPhoneNumber.isEmpty ? nil : parentPhoneNumber
                 )
         modelContext.insert(newStudent)
-        
-        // محاولة الحفظ لضمان استقرار البيانات
-        try? modelContext.save()
-        dismiss()
+        do {
+            try Persistence.saveAction(modelContext)
+            dismiss()
+        } catch {
+            saveError = Persistence.formFailureMessage
+        }
     }
 }
 

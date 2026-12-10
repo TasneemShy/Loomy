@@ -13,6 +13,7 @@ struct LoomyApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var appLock = AppLock()
     @State private var lockWindow = LockWindow()
+    @State private var saveErrors = SaveErrorReporter()
 
     init() {
         ThemeSettings.migrateLegacyTheme(in: .standard)
@@ -35,6 +36,8 @@ struct LoomyApp: App {
                         if !lockWindow.isShowing { LockLayer(lock: appLock) }
                     }
                     .environment(appLock)
+                    .environment(saveErrors)
+                    .saveErrorAlert(saveErrors)
                     .loomyThemeRoot()
                     .modelContainer(container)
                     .onChange(of: appLock.hidesContent, initial: true) {
@@ -45,7 +48,10 @@ struct LoomyApp: App {
                     }
                     .onChange(of: scenePhase, initial: true) { _, phase in
                         switch phase {
-                        case .background: appLock.sceneDidEnterBackground()
+                        case .background:
+                            appLock.sceneDidEnterBackground()
+                            // Autosave fails silently; save here so a failure is shown on return.
+                            saveErrors.saveEdits(container.mainContext, failure: String(localized: "Loomy couldn't save your latest changes."))
                         case .inactive: appLock.sceneDidResignActive()
                         case .active: appLock.sceneDidBecomeActive()
                         @unknown default: break

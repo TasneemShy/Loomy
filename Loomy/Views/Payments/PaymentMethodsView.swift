@@ -239,12 +239,12 @@ private struct PaymentMethodEditor: View {
             } else {
                 try PaymentMethodList.add(name: name, kind: kind, existing: methods, in: modelContext)
             }
-            try modelContext.save()
+            try Persistence.saveAction(modelContext)
             dismiss()
         } catch PaymentMethodList.Problem.duplicateName {
             errorMessage = String(localized: "A method with this name already exists. Archived methods can be restored from the list.")
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = Persistence.formFailureMessage
         }
     }
 }

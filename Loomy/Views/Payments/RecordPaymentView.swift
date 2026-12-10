@@ -242,14 +242,14 @@ extension RecordPaymentView {
             } else {
                 try PaymentBook.record(draft, for: student, in: modelContext)
             }
-            try modelContext.save()
+            try Persistence.saveAction(modelContext)
             dismiss()
         } catch PaymentBook.Problem.amountNotPositive {
             errorMessage = String(localized: "The amount must be more than zero.")
         } catch PaymentBook.Problem.sessionOfAnotherStudent, PaymentBook.Problem.noStudent {
             errorMessage = String(localized: "This payment and its sessions must belong to the same student.")
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = Persistence.formFailureMessage
         }
     }
 
