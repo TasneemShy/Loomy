@@ -19,7 +19,8 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Lock and privacy cover sit in their own window above sheets and alerts, so the app keeps its place. Turning the lock on asks to authenticate first; a removed passcode turns it off instead of locking the user out.
 - [x] **T9 `fix/save-errors`**: D3, remove every `try?` save. _R3.4_
   - Add Student/Subject saved with `try?`; swipe deletes and in-place edits (subject, session, notes) relied on silent autosave. All now save explicitly and show failures.
-- [ ] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_
+- [x] **T10 `feat/export-backup`**: D5. _After T6. R3.2, R3.3_
+  - Settings › Backup & Export (backup, restore, three CSVs); Share Statement (PDF) on each student. Replaced the old Export button that only printed to the console.
 - [ ] **T12 `feat/import-quip`**: bring the existing Quip data (linked spreadsheet tables: students, lessons, payments) into Loomy in one go instead of re-entering it lesson by lesson. _After T10 (uses its backup format). R3.5_
   - Plan: export the Quip spreadsheets (Excel or CSV), map their columns to Loomy's students, subjects, sessions and payments, and convert them into a Loomy backup file that **Restore from Backup** loads. The data never leaves the device; the converter is tested against a sample export.
   - The converter reports, before anything is restored, the totals per student (sessions, owed, paid, balance) so they can be checked against Quip, and lists any rows it could not read instead of skipping them silently.

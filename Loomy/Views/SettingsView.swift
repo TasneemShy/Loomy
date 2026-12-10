@@ -94,8 +94,10 @@ struct SettingsView: View {
                 
                 // 3. قسم البيانات (Data Management)
                 Section("Data Management") {
-                    Button(action: exportBackup) {
-                        Label("Export Data Backup", systemImage: "square.and.arrow.up")
+                    NavigationLink {
+                        BackupView()
+                    } label: {
+                        Label("Backup & Export", systemImage: "externaldrive")
                     }
                     
                     Button(role: .destructive, action: { /* اتركها فارغة للحماية */ }) {
@@ -121,12 +123,6 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .applyLoomyTheme()
         }
-    }
-    
-    // MARK: - Logic
-    func exportBackup() {
-        // هنا رح نبرمج لاحقاً كيف نطلع ملف JSON فيه كل البيانات
-        print("Exporting backup...")
     }
 }
 
