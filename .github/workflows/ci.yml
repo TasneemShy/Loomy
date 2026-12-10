@@ -3,8 +3,16 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      # Changes that can't affect the build or the tests don't need a macOS runner.
+      # A change that touches any other file still runs the full check.
+      - "docs/**"
+      - "**.md"
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
 
 # Cancel superseded runs for the same branch or PR.
 concurrency:
