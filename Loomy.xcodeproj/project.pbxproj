@@ -329,7 +329,7 @@
 				DEVELOPMENT_TEAM = ML84NTV3GC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Loomy needs Face ID to keep your financial and student data secure.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Loomy uses Face ID to unlock, so only you can see your students and payments.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = NO;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -363,7 +363,7 @@
 				DEVELOPMENT_TEAM = ML84NTV3GC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Loomy needs Face ID to keep your financial and student data secure.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Loomy uses Face ID to unlock, so only you can see your students and payments.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = NO;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
