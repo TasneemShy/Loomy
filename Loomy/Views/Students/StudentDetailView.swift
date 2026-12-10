@@ -305,10 +305,9 @@ extension StudentDetailView {
                 
                 if let isUni = record.session?.subject?.isUniversity {
                     Text(isUni ? "Uni" : "School")
-                        .font(.caption2)
+                        .font(.caption2.bold())
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .font(.system(size: 10, weight: .bold))
                         .background(isUni ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
                         .foregroundColor(isUni ? theme.university : theme.school)
                         .clipShape(Capsule())
@@ -342,7 +341,7 @@ extension StudentDetailView {
             Image(systemName: icon)
             Text(text)
         }
-        .font(.system(size: 10, weight: .bold))
+        .font(.caption2.bold()) // scales with Dynamic Type
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .background(theme.badgeFill(color))

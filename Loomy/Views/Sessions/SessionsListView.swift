@@ -226,7 +226,7 @@ struct SessionRow: View {
             Image(systemName: icon)
             Text(text)
         }
-        .font(.system(size: 9, weight: .bold))
+        .font(.caption2.bold()) // scales with Dynamic Type
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .background(theme.badgeFill(color))

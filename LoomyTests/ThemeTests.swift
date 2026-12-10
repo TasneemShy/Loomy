@@ -27,6 +27,33 @@ struct ThemeContrastTests {
         }
     }
 
+    /// iOS "Increase Contrast": every text token reaches 7:1 (WCAG AAA) everywhere it is drawn.
+    @Test(arguments: cases)
+    func increasedContrastReachesAAA(palette: ThemePalette, isDark: Bool) {
+        let normal = palette.colors(isDark: isDark)
+        let colors = normal.increasedContrast()
+        let ratio = ThemeColors.increasedContrastRatio
+        let tokens: [(String, RGB, Bool)] = [
+            ("text", colors.text, false), ("secondaryText", colors.secondaryText, true), ("accent", colors.accent, false),
+            ("success", colors.success, true), ("danger", colors.danger, true), ("info", colors.info, true),
+            ("online", colors.online, true), ("offline", colors.offline, true), ("solo", colors.solo, true),
+            ("group", colors.group, true), ("school", colors.school, true), ("university", colors.university, true),
+        ]
+        let where_ = "\(palette) \(isDark ? "dark" : "light")"
+        for (name, token, onBadge) in tokens {
+            #expect(token.contrast(with: colors.surface) >= ratio, "\(name) on surface, \(where_)")
+            #expect(token.contrast(with: colors.background) >= ratio, "\(name) on background, \(where_)")
+            if onBadge {
+                let badge = colors.surface.overlaid(with: token, opacity: ThemeColors.badgeFillOpacity)
+                #expect(token.contrast(with: badge) >= ratio, "\(name) on its badge fill, \(where_)")
+            }
+        }
+        #expect(colors.onAccent.contrast(with: colors.accent) >= ratio, "onAccent on accent, \(where_)")
+        // The palette keeps its backgrounds, so it still looks like itself.
+        #expect(colors.background == normal.background)
+        #expect(colors.surface == normal.surface)
+    }
+
     @Test(arguments: cases)
     func textOnFilledAccentIsReadable(palette: ThemePalette, isDark: Bool) {
         let colors = palette.colors(isDark: isDark)
