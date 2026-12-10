@@ -373,6 +373,14 @@ extension StudentDetailView {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
+            let statement = Statement(student: student, currency: selectedCurrency)
+            ShareLink(item: StatementFile(statement: statement), preview: SharePreview(statement.fileName + ".pdf")) {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .accessibilityLabel("Share Statement")
+            .accessibilityHint("Shares \(student.name)'s sessions, payments and balance as a PDF")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
             Button {
                 isShowingAddSession = true
             } label: {

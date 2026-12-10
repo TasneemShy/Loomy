@@ -72,6 +72,12 @@ T8 as built: `AppLock` (Logic) holds the state and takes an `Authenticating` (th
 
 CSV via `Transferable` + `ShareLink`; PDF statement via `ImageRenderer`. Backup = versioned JSON of all models through `fileExporter`/`fileImporter`; restore validates the schema version first.
 
+T10 as built:
+- **Backup** (`LoomyBackup`): `{app: "Loomy", format: 1, createdAt, …}` with one array per model; records refer to each other by position in the file. Money is text ("62.5") and dates are seconds since 2001, so amounts and instants come back exactly. Output order is deterministic. A file from a newer format is refused ("update Loomy first"); references and amounts are checked before anything changes.
+- **Restore** replaces all data (never merges, so restoring twice cannot duplicate). The user sees the backup's date and counts and confirms first. Deletes and inserts are one `Persistence.saveAction`, so a failed restore leaves the current data untouched.
+- **CSV**: Students, Sessions (one row per student per session, with paid and status from `PaymentAllocator`) and Payments. UTF-8 with BOM and CRLF for Excel; amounts as plain "." numbers with the currency in the column title; days as yyyy-MM-dd in the user's time zone; text starting with = + - @ is prefixed with ' so it cannot run as a formula.
+- **Statement PDF**: A4, black on white whatever the theme, sessions table split over pages with payments and totals on the last page. Drawn only when shared.
+
 ## D6 Testing and CI (R5)
 
 - `LoomyTests` (Swift Testing): `PricingCalculator`, `PaymentAllocator`, migration, theme contrast.
