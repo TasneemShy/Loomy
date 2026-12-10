@@ -81,6 +81,53 @@ nonisolated struct ThemeColors: Hashable, Sendable {
     var university: RGB
 }
 
+// MARK: - Increase Contrast
+
+extension ThemeColors {
+    /// The contrast every text token reaches when iOS "Increase Contrast" is on (WCAG AAA).
+    static let increasedContrastRatio = 7.0
+
+    /// This palette for iOS "Increase Contrast": each text-capable token is moved toward black
+    /// (light) or white (dark) just far enough to reach 7:1 on the background, on cards and on
+    /// its own badge fill. Backgrounds stay as they are, so the palette still looks like itself.
+    func increasedContrast() -> ThemeColors {
+        let isDark = background.luminance < text.luminance
+        let extreme = isDark ? RGB(0xFFFFFF) : RGB(0x000000)
+        let ratio = Self.increasedContrastRatio
+
+        func strengthened(_ token: RGB, onBadge: Bool) -> RGB {
+            var amount = 0.0
+            while amount < 1 {
+                let candidate = token.overlaid(with: extreme, opacity: amount)
+                let badge = surface.overlaid(with: candidate, opacity: Self.badgeFillOpacity)
+                if candidate.contrast(with: background) >= ratio,
+                   candidate.contrast(with: surface) >= ratio,
+                   !onBadge || candidate.contrast(with: badge) >= ratio {
+                    return candidate
+                }
+                amount += 0.02
+            }
+            return extreme
+        }
+
+        var result = self
+        result.text = strengthened(text, onBadge: false)
+        result.secondaryText = strengthened(secondaryText, onBadge: true)
+        result.accent = strengthened(accent, onBadge: false)
+        // onAccent is white on light palettes and black on dark ones, so a stronger accent only helps it.
+        result.success = strengthened(success, onBadge: true)
+        result.danger = strengthened(danger, onBadge: true)
+        result.info = strengthened(info, onBadge: true)
+        result.online = strengthened(online, onBadge: true)
+        result.offline = strengthened(offline, onBadge: true)
+        result.solo = strengthened(solo, onBadge: true)
+        result.group = strengthened(group, onBadge: true)
+        result.school = strengthened(school, onBadge: true)
+        result.university = strengthened(university, onBadge: true)
+        return result
+    }
+}
+
 // MARK: - User choices
 
 /// The curated color palettes. Values live in ThemePalette+Colors.swift.
@@ -187,8 +234,9 @@ struct ThemeTokens {
         university = colors.university.color
     }
 
-    init(palette: ThemePalette, colorScheme: ColorScheme) {
-        self.init(palette.colors(isDark: colorScheme == .dark))
+    init(palette: ThemePalette, colorScheme: ColorScheme, increasedContrast: Bool = false) {
+        let colors = palette.colors(isDark: colorScheme == .dark)
+        self.init(increasedContrast ? colors.increasedContrast() : colors)
     }
 
     /// Fill for a badge whose text or icon is drawn in `color` on a surface.
@@ -219,9 +267,10 @@ private struct ResolvedTheme<Content: View>: View {
     let palette: ThemePalette
     @ViewBuilder let content: Content
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        let theme = ThemeTokens(palette: palette, colorScheme: colorScheme)
+        let theme = ThemeTokens(palette: palette, colorScheme: colorScheme, increasedContrast: contrast == .increased)
         content
             .environment(\.theme, theme)
             .tint(theme.accent)

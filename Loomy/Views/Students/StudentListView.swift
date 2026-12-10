@@ -199,10 +199,9 @@ struct StudentRow: View {
             let isUni = subject.isUniversity
             
             Text(isUni ? "Uni" : "School")
-                .font(.caption2)
+                .font(.caption2.bold())
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1.5)
-                .font(.system(size: 10, weight: .bold))
                 .foregroundColor(isUni ? theme.university : theme.school)
                 .clipShape(Capsule())
                 .overlay(

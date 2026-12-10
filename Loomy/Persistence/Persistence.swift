@@ -73,7 +73,8 @@ final class SaveErrorReporter {
         message = nil
     }
 
-    private func report(_ text: String) {
+    /// Shows a failure that was already handled (rolled back) elsewhere.
+    func report(_ text: String) {
         message = text
     }
 }

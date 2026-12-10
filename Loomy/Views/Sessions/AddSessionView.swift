@@ -91,16 +91,21 @@ extension AddSessionView {
     private var studentSelectionSection: some View {
         Section {
             List(allStudents) { student in
-                HStack {
-                    Text(student.name)
-                    Spacer()
-                    if selectedStudentIDs.contains(student.id) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(theme.accent)
+                // A real button, so VoiceOver reads it as one and says whether the student is selected.
+                Button { toggleStudent(student) } label: {
+                    HStack {
+                        Text(student.name)
+                        Spacer()
+                        if selectedStudentIDs.contains(student.id) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(theme.accent)
+                                .accessibilityHidden(true)
+                        }
                     }
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { toggleStudent(student) }
+                .tint(theme.text)
+                .accessibilityAddTraits(selectedStudentIDs.contains(student.id) ? .isSelected : [])
             }
             .onChange(of: allStudents) { updateAllRates() }
         } header: {
