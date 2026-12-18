@@ -48,7 +48,7 @@ extension Decimal {
     }
 }
 
-/// The one solid label on a row, so payment stands out from the soft category badges.
+/// Whether a session is paid, or how much is missing.
 struct PaymentBadge: View {
     @Environment(\.theme) private var theme
     let status: PaymentStatus
@@ -64,12 +64,20 @@ struct PaymentBadge: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(status.spokenLabel(agreed: agreed, currency: currency))
-        .font(.caption2.bold()) // scales with Dynamic Type
-        .lineLimit(1)
-        .fixedSize()
-        .padding(.horizontal, 7)
-        .padding(.vertical, 3)
-        .foregroundStyle(theme.surface)
-        .background(status == .paid ? theme.success : theme.danger, in: Capsule())
+        .paymentBadgeStyle(status == .paid ? theme.success : theme.danger, theme: theme)
+    }
+}
+
+extension View {
+    /// The soft badge look with an outline, so money stands out from the category badges without a solid fill.
+    func paymentBadgeStyle(_ color: Color, theme: ThemeTokens) -> some View {
+        font(.caption2.bold()) // scales with Dynamic Type
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .foregroundStyle(color)
+            .background(theme.badgeFill(color), in: Capsule())
+            .overlay { Capsule().strokeBorder(color, lineWidth: 1) }
     }
 }

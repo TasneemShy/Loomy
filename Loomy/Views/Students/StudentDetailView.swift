@@ -146,16 +146,7 @@ extension StudentDetailView {
     private var balanceBadge: some View {
         Text(student.balanceLabel(currency: selectedCurrency))
             .accessibilityLabel(student.spokenBalance(currency: selectedCurrency))
-            .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
-        .font(.caption2)
-        .fontWeight(.bold)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .background(
-            student.balance == 0 ? theme.badgeFill(theme.secondaryText) :
-            (student.balance < 0 ? theme.badgeFill(theme.danger) : theme.badgeFill(theme.success))
-        )
-        .clipShape(Capsule())
+            .paymentBadgeStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success), theme: theme)
     }
     
     /// Payment history, newest first, with the button to record a new one (R2.4).
