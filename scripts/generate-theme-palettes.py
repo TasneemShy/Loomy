@@ -31,17 +31,28 @@ def adjust(seed, backs, target, darker, badge_on=None):
     raise SystemExit(f'cannot reach {target} for {rgb2h(seed)}')
 
 WHITE,BLACK=(1,1,1),(0,0,0)
-# System-like seeds for status and category colors; tuned per theme/appearance below.
-SEEDS={'success':'#34C759','danger':'#FF3B30','info':'#007AFF',
-       'online':'#5856D6','offline':'#A2845E','solo':'#30B0C7','group':'#FFCC00',
-       'school':'#FF9500','university':'#AF52DE'}
-THEMES=[ # id, display name, tint, accent light seed, accent dark seed  (from docs/design/palettes.md)
+# Status and category seeds per appearance. Light mode has room for strong colors, because they end up dark on
+# white. On dark cards the same strength glares, so only green and red (money) are strong there.
+SEEDS={
+ 'light':{'success':'#1F9D5B','danger':'#DB3A3A','info':'#2F78D0',
+          'online':'#6C6CC4','offline':'#A2845E','solo':'#1B93A8','group':'#A88A3A',
+          'school':'#E06A00','university':'#9A4FCB'},
+ 'dark':{'success':'#2FA866','danger':'#F03A3A','info':'#4B80BF',
+         'online':'#6C6CC4','offline':'#A2845E','solo':'#3F8FA1','group':'#A88A3A',
+         'school':'#C27C3A','university':'#9668B8'}}
+VIVID_TARGET=4.6  # these two need to sit closer to the AA minimum to keep their hue: orange turns brown, red turns pink
+VIVID={('light','school'),('dark','danger')}
+TEXT_TARGET=5.0       # accent, status and category colors (AA asks 4.5)
+SECONDARY_TARGET=5.5  # small captions and amounts
+GREY=(0.5,0.5,0.5)
+THEMES=[ # id, display name, tint, accent light seed, accent dark seed  (from docs/design/palettes.md, dark accents softened
+ # and kept away from danger red, school orange and university purple, so red only ever means money owed)
  ('loomy','Loomy','#80CBC4','#018790','#80CBC4'),   # palettes 2/3
- ('oceanic','Oceanic','#00B7B5','#005461','#00B7B5'), # palette 2
- ('berry','Berry','#EF88AD','#A53860','#EF88AD'),     # palette 5
- ('earth','Earth','#EAB2A0','#A76F6F','#EAB2A0'),     # palette 7
- ('naval','Naval','#547792','#1A3263','#FAB95B'),     # palette 11
- ('misty','Misty','#F4F0E4','#44A194','#EC8F8D'),     # palette 10
+ ('oceanic','Oceanic','#00B7B5','#1F6671','#6CBFC4'), # palette 2
+ ('berry','Berry','#EF88AD','#A04D69','#EA94C4'),     # palette 5
+ ('earth','Earth','#EAB2A0','#A76F6F','#E3D0B8'),     # palette 7
+ ('naval','Naval','#547792','#34507E','#E0CE84'),     # palette 11
+ ('misty','Misty','#F4F0E4','#44A194','#8CC9BE'),     # palette 10
 ]
 out={}; report=[]
 for tid,name,tint,al,ad in THEMES:
@@ -50,19 +61,23 @@ for tid,name,tint,al,ad in THEMES:
         if mode=='light':
             # A very light tint (Misty's cream) is used as the background itself so cards still stand out.
             light_tint = lum(t) > 0.8
-            bg=mix(WHITE,t,0.9 if light_tint else 0.22); surface=WHITE if light_tint else mix(WHITE,t,0.07)
+            soft=t if light_tint else mix(t,GREY,0.3)  # calmer than the raw tint, so a full screen of it is easy on the eyes
+            bg=mix(WHITE,soft,0.8 if light_tint else 0.17); surface=mix(WHITE,soft,0.1 if light_tint else 0.025)
             text=mix(BLACK,t,0.12); darker=True; aseed=h2rgb(al)
             bg,surface,text=(h2rgb(rgb2h(c)) for c in (bg,surface,text))  # use the shipped 8-bit values
-            sec=adjust(mix((0.40,0.40,0.40),t,0.25),[bg,surface],4.5,True,badge_on=surface)
+            sec=adjust(mix((0.40,0.40,0.40),t,0.2),[bg,surface],SECONDARY_TARGET,True,badge_on=surface)
         else:
-            bg=mix(BLACK,t,0.09); surface=mix(BLACK,t,0.17)
-            text=mix(WHITE,t,0.08); darker=False; aseed=h2rgb(ad)
+            soft=mix(t,GREY,0.45)  # dark grey with a hint of the tint; near-black makes light text glare
+            lift=0.16  # dark tints (Naval, Oceanic) need more of it to get away from black
+            while cr(mix(BLACK,soft,lift),BLACK)<1.19: lift+=0.005
+            bg=mix(BLACK,soft,lift); surface=mix(BLACK,soft,lift*1.55)
+            text=mix(mix(WHITE,BLACK,0.08),t,0.06); darker=False; aseed=h2rgb(ad)
             bg,surface,text=(h2rgb(rgb2h(c)) for c in (bg,surface,text))  # use the shipped 8-bit values
-            sec=adjust(mix((0.62,0.62,0.62),t,0.25),[bg,surface],4.5,False,badge_on=surface)
+            sec=adjust(mix((0.62,0.62,0.62),t,0.2),[bg,surface],SECONDARY_TARGET,False,badge_on=surface)
         tok={'background':bg,'surface':surface,'text':text,'secondaryText':sec,
-             'accent':adjust(aseed,[bg,surface],4.5,darker)}  # tinted buttons are text
-        for k,v in SEEDS.items():
-            tok[k]=adjust(h2rgb(v),[surface,bg],4.5,darker,badge_on=surface)  # also drawn as text on the background (lock screen)
+             'accent':adjust(aseed,[bg,surface],TEXT_TARGET,darker)}  # tinted buttons are text
+        for k,v in SEEDS[mode].items():
+            tok[k]=adjust(h2rgb(v),[surface,bg],VIVID_TARGET if (mode,k) in VIVID else TEXT_TARGET,darker,badge_on=surface)  # also drawn as text on the background (lock screen)
         # text on a filled accent (buttons): whichever of black/white reads better
         tok['onAccent']=WHITE if cr(WHITE,tok['accent'])>=cr(BLACK,tok['accent']) else BLACK
         res[mode]={k:rgb2h(v) for k,v in tok.items()}
