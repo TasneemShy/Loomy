@@ -150,6 +150,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(theme.surface)
             }
+            .startsAtTop(in: .settings)
             .navigationTitle("Settings")
             .navigationDestination(isPresented: $isShowingBackup) { BackupView() }
             .applyLoomyTheme()
