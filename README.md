@@ -82,7 +82,8 @@ To build and run the tests from the command line, as CI does:
 ## Roadmap
 
 - Import existing records from spreadsheets (T12)
-- Arabic localization (layouts are already right-to-left safe)
+- Arabic and Hebrew (layouts are already right-to-left safe)
+- Wording for other people who work alone and charge per session, such as trainers and coaches
 - iCloud sync between devices
 
 ## Author

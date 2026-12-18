@@ -54,10 +54,18 @@ online and in person, paid per session, in advance or late, by different payment
 - R6.3 Data is never locked. Anyone over the limit (a restored backup, an import, a refund) can still see, edit, delete and export everything; only adding another student needs Pro.
 - R6.4 The limit is explained before it is reached, and the price shown always comes from the App Store.
 
+## R7 Languages and other kinds of work
+
+- R7.1 Every text the user meets, the PDF, the CSV files and VoiceOver included, is available in English, Arabic and Hebrew.
+- R7.2 Arabic and Hebrew run right to left, and amounts, dates, plurals and typed numbers are correct in each language.
+- R7.3 The user can choose their kind of work in Settings, and the app's words follow it everywhere.
+- R7.4 Changing the language or the kind of work never changes saved records or amounts.
+
 ## Open questions
 
-- Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout? **Decided 2026-12-10: no Arabic in v1.** The app ships in English; layouts stay RTL-safe (R5.3) so Arabic can be added later.
+- Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout? **Decided 2026-12-10: no Arabic in v1.** The app ships in English; layouts stay RTL-safe (R5.3) so Arabic can be added later. **Updated 2026-12-19:** Arabic and Hebrew are planned (T15) and may come before the App Store release, without holding it up.
 - Q2 iCloud sync between devices: v1 or later? **Decided 2026-12-04: later.** The V3 schema does not need CloudKit constraints; adding sync later needs its own migration.
 - Q3 Should a payment be editable/deletable after a month is "closed", or always? **Decided 2026-12-05: always.** Every payment can be edited or deleted at any time; deleting asks for confirmation. There is no "closed month".
 - Q4 Importing the Quip data (T12): a one-time converter that turns the Quip export into a Loomy backup file (quicker, fits this exact data), or an Import screen in the app that reads any spreadsheet with a column-matching step (reusable, more work)? Also needed: an export of the Quip tables (or a copy with made-up names) to see their columns and how the tables link.
 - Q5 Selling Loomy (T13): the final price (about 24.99 USD once is the plan, decided 2026-12-18), whether to sell in the EU from the start (a trader's address and contact details are shown there), and whether this repository stays public once the app is sold.
+- Q6 Languages (T15): Arabic or Hebrew first, or both together? And who reads each translation before it ships?
