@@ -174,7 +174,7 @@ extension DashboardView {
     }
 
     private func hours(_ kind: KeyPath<HoursSplit, Double>) -> String {
-        "\(DashboardStats.hours(of: periodAttendance)[keyPath: kind].formatted())h"
+        "\(DashboardStats.hours(of: periodSessions)[keyPath: kind].formatted())h"
     }
     
     /// Money received per payment method, as share bars (R3.1).

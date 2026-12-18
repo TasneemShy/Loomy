@@ -109,10 +109,9 @@ enum DashboardStats {
 
     // MARK: - Quick stats
 
-    /// Hours per student: a 2h session with three students counts as 6h.
-    static func hours(of records: [Attendance]) -> HoursSplit {
-        records.reduce(into: HoursSplit()) { split, record in
-            guard let session = record.session else { return }
+    /// The tutor's own hours: a 2h session counts as 2h, however many students were there.
+    static func hours(of sessions: [Session]) -> HoursSplit {
+        sessions.reduce(into: HoursSplit()) { split, session in
             if session.isOnline { split.onlineHours += session.hours } else { split.offlineHours += session.hours }
         }
     }

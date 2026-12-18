@@ -210,8 +210,20 @@ struct DashboardStatsTests {
 
         #expect(DashboardStats.studentCount(in: records) == 2)
         #expect(DashboardStats.subjectCount(in: try context.fetch(FetchDescriptor<Session>())) == 1)
-        #expect(DashboardStats.hours(of: records) == HoursSplit(offlineHours: 5, onlineHours: 1.5))
-        #expect(DashboardStats.hours(of: records).totalHours == students.reduce(0) { $0 + $1.totalHours })
+    }
+
+    @Test func hoursAreTheTutorsNotTheStudents() throws {
+        let context = try makeContext()
+        let students = makeStudents("Lina", "Omar", "Sara", in: context)
+        let sessions = [
+            teach(students, on: date(2026, 12, 1), hours: 2, in: context),
+            teach([students[0]], on: date(2026, 12, 3), hours: 1.5, online: true, in: context),
+        ]
+        try context.save()
+
+        #expect(DashboardStats.hours(of: sessions) == HoursSplit(offlineHours: 2, onlineHours: 1.5))
+        #expect(DashboardStats.hours(of: sessions).totalHours == 3.5)
+        #expect(students[1].totalHours == 2) // a student's page still shows their own hours
         #expect(DashboardStats.hours(of: []).totalHours == 0)
     }
 
