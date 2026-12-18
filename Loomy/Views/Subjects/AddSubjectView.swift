@@ -14,27 +14,19 @@ struct AddSubjectView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
-    @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
-
     // MARK: - State Properties
     @State private var saveError: String?
-    @State private var name = ""
-    @State private var offlineSolo = ""
-    @State private var onlineSolo = ""
-    @State private var offlineGroup = ""
-    @State private var onlineGroup = ""
-    @State private var isUniversity = true
-    
+    @State private var draft = SubjectDraft()
+
     // MARK: - Main Body
     var body: some View {
         NavigationStack {
             Form {
-                subjectInfoSection
-                levelSection
-                RatesSection
-                
+                SubjectFormSections(draft: $draft)
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("New Subject")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -49,82 +41,12 @@ struct AddSubjectView: View {
 // MARK: - Subviews
 extension AddSubjectView {
     
-    /// القسم الأول: اسم المادة
-    private var subjectInfoSection: some View {
-        Section("Subject Details") {
-            TextField("Name (e.g. C#, Calculus)", text: $name)
-                .textInputAutocapitalization(.words)
-        }.listRowBackground(theme.surface)
-    }
-    
-    /// القسم الثاني: المستوى (جامعة / مدرسة)
-    private var levelSection: some View {
-        Section("Level") {
-            Toggle(isUniversity ? "University Level" : "School Level", isOn: $isUniversity)
-        }.listRowBackground(theme.surface)
-    }
-    
-    /// القسم الثالث: أسعار الوجاهي والأونلاين (Side-by-Side)
-    private var RatesSection: some View {
-        Section {
-            HStack(alignment: .top, spacing: 0) {
-                // --- العمود الأيسر: Offline ---
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("IN PERSON")
-                        .font(.caption2.bold())
-                        .foregroundStyle(theme.inPerson)
-                    
-                    rateRow(label: "Solo", text: $offlineSolo)
-                    rateRow(label: "Group", text: $offlineGroup)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                // فاصل عمودي خفيف
-                Divider()
-                    .padding(.horizontal, 15)
-
-                // --- العمود الأيمن: Online ---
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("ONLINE")
-                        .font(.caption2.bold())
-                        .foregroundStyle(theme.online)
-                    
-                    rateRow(label: "Solo", text: $onlineSolo)
-                    rateRow(label: "Group", text: $onlineGroup)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 8)
-        } header: {
-            Text("Hourly Rates")
-        }
-        .listRowBackground(theme.surface)
-    }
-
-    /// مكون السطر المحدث ليناسب الأعمدة الضيقة
-    private func rateRow(label: String, text: Binding<String>) -> some View {
-        HStack(spacing: 5) {
-            Text(label)
-                .font(.subheadline)
-                .foregroundStyle(theme.secondaryText)
-            
-            TextField("0", text: text)
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .font(.subheadline.bold())
-            
-            Text("\(selectedCurrency.rawValue)")
-                .font(.caption2)
-                .foregroundStyle(theme.secondaryText)
-        }
-    }
-    
     /// محتوى الـ Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
             Button("Save") { saveSubject() }
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(draft.validName == nil || !draft.hasValidRates())
         }
         
         ToolbarItem(placement: .cancellationAction) {
@@ -138,15 +60,7 @@ extension AddSubjectView {
     
     /// تحويل البيانات وحفظ المادة الجديدة
     private func saveSubject() {
-        let newSubject = Subject(
-            name: name,
-            offlineSolo: Double(offlineSolo) ?? 0,
-            onlineSolo: Double(onlineSolo) ?? 0,
-            offlineGroup: Double(offlineGroup) ?? 0,
-            onlineGroup: Double(onlineGroup) ?? 0,
-            isUniversity: isUniversity
-        )
-        
+        guard let newSubject = draft.makeSubject() else { return }
         modelContext.insert(newSubject)
         do {
             try Persistence.saveAction(modelContext)
