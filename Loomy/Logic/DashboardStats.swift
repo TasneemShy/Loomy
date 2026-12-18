@@ -8,6 +8,22 @@
 import Foundation
 import SwiftData
 
+/// The stretch of time the Dashboard adds up.
+enum DashboardPeriod: String, CaseIterable, Identifiable {
+    case month, year, all
+
+    var id: String { rawValue }
+
+    /// Whether `date` falls in the calendar month or year that `now` is in. Always true for `.all`.
+    func contains(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        switch self {
+        case .month: calendar.isDate(date, equalTo: now, toGranularity: .month)
+        case .year: calendar.isDate(date, equalTo: now, toGranularity: .year)
+        case .all: true
+        }
+    }
+}
+
 /// Money received in one calendar month.
 struct MonthlyEarning: Identifiable, Equatable {
     /// The first moment of the month.
@@ -20,6 +36,22 @@ struct MonthlyEarning: Identifiable, Equatable {
     var label: String { month.formatted(.dateTime.month(.abbreviated).year(.twoDigits)) }
 }
 
+/// A student and their balance: negative when they owe, positive when they paid ahead.
+struct StudentBalance: Identifiable {
+    let student: Student
+    let amount: Decimal
+
+    var id: PersistentIdentifier { student.persistentModelID }
+}
+
+/// Hours taught, split by where.
+struct HoursSplit: Equatable {
+    var inPerson = 0.0
+    var online = 0.0
+
+    var total: Double { inPerson + online }
+}
+
 /// How many sessions were taught for one subject.
 struct SubjectSessionCount: Identifiable, Equatable {
     /// The subject's identity, or nil for sessions without a subject.
@@ -29,6 +61,71 @@ struct SubjectSessionCount: Identifiable, Equatable {
 }
 
 enum DashboardStats {
+    // MARK: - Period
+
+    /// Today's sessions count as taught; from tomorrow on they are only planned.
+    static func isTaught(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        date < now || calendar.isDate(date, inSameDayAs: now)
+    }
+
+    /// Sessions taught in the period, up to and including today.
+    static func sessions(_ sessions: [Session], in period: DashboardPeriod, now: Date, calendar: Calendar = .current) -> [Session] {
+        sessions.filter { isTaught($0.date, now: now, calendar: calendar) && period.contains($0.date, now: now, calendar: calendar) }
+    }
+
+    /// Attendance at the sessions taught in the period, up to and including today.
+    static func attendance(_ records: [Attendance], in period: DashboardPeriod, now: Date, calendar: Calendar = .current) -> [Attendance] {
+        records.filter { record in
+            guard let date = record.session?.date else { return false }
+            return isTaught(date, now: now, calendar: calendar) && period.contains(date, now: now, calendar: calendar)
+        }
+    }
+
+    /// Payments dated in the period. One dated later in it still counts: paying for a planned session
+    /// dates the payment on that session, and the money is already here.
+    static func payments(_ payments: [Payment], in period: DashboardPeriod, now: Date, calendar: Calendar = .current) -> [Payment] {
+        payments.filter { period.contains($0.date, now: now, calendar: calendar) }
+    }
+
+    // MARK: - Balances
+
+    /// Students who owe, largest debt first; ties in name order so the list is stable.
+    static func owing(_ students: [Student]) -> [StudentBalance] {
+        balances(students) { $0 < 0 }
+    }
+
+    /// Students who paid ahead, largest credit first; ties in name order.
+    static func paidAhead(_ students: [Student]) -> [StudentBalance] {
+        balances(students) { $0 > 0 }
+    }
+
+    private static func balances(_ students: [Student], where isIncluded: (Decimal) -> Bool) -> [StudentBalance] {
+        students
+            .map { StudentBalance(student: $0, amount: $0.balance) }
+            .filter { isIncluded($0.amount) }
+            .sorted { (abs($0.amount), $1.student.name) > (abs($1.amount), $0.student.name) }
+    }
+
+    // MARK: - Quick stats
+
+    /// Hours per student: a 2h session with three students counts as 6h.
+    static func hours(of records: [Attendance]) -> HoursSplit {
+        records.reduce(into: HoursSplit()) { split, record in
+            guard let session = record.session else { return }
+            if session.isOnline { split.online += session.hours } else { split.inPerson += session.hours }
+        }
+    }
+
+    static func studentCount(in records: [Attendance]) -> Int {
+        Set(records.compactMap { $0.student?.persistentModelID }).count
+    }
+
+    static func subjectCount(in sessions: [Session]) -> Int {
+        Set(sessions.compactMap { $0.subject?.persistentModelID }).count
+    }
+
+    // MARK: - Charts
+
     /// Money received per month (by payment date), oldest first, for the last `limit` months up to the latest
     /// month with a payment. Months in between with nothing received are 0 so the axis has no gaps.
     static func monthlyEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .current, limit: Int = 12) -> [MonthlyEarning] {

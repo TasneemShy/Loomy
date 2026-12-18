@@ -23,6 +23,32 @@ struct DashboardStatsTests {
         (date: day, amount: amount)
     }
 
+    /// 18 December 2026, noon UTC.
+    private var now: Date { date(2026, 12, 18) }
+
+    /// A session on `day` that each of `students` attends for `price`.
+    @discardableResult
+    private func teach(_ students: [Student], on day: Date, price: Decimal = 100, hours: Double = 1, online: Bool = false,
+                       subject: Subject? = nil, in context: ModelContext) -> Session {
+        let session = Session(date: day, hours: hours, isOnline: online)
+        context.insert(session)
+        session.subject = subject
+        for student in students {
+            context.insert(Attendance(student: student, session: session, agreedAmount: price))
+        }
+        return session
+    }
+
+    private func makeStudents(_ names: String..., in context: ModelContext) -> [Student] {
+        names.map { name in
+            let student = Student(name: name)
+            context.insert(student)
+            return student
+        }
+    }
+
+    // MARK: - Monthly chart
+
     @Test func groupsPaymentsByMonthOldestFirst() {
         let payments = [
             paid(100, on: date(2026, 12, 3)),
@@ -76,6 +102,120 @@ struct DashboardStatsTests {
         let months = [MonthlyEarning(month: date(2026, 1, 1), amount: 100), MonthlyEarning(month: date(2026, 2, 1), amount: 300)]
         #expect(DashboardStats.averageEarnings(of: months) == 200)
     }
+
+    // MARK: - Period
+
+    @Test func periodsStartAndEndWithTheCalendarMonthAndYear() {
+        let firstMoment = calendar.startOfMonth(now)
+        let lastMoment = calendar.date(byAdding: DateComponents(month: 1, second: -1), to: firstMoment)!
+        let nextMonth = calendar.date(byAdding: .month, value: 1, to: firstMoment)!
+
+        for period in DashboardPeriod.allCases {
+            #expect(period.contains(firstMoment, now: now, calendar: calendar))
+            #expect(period.contains(lastMoment, now: now, calendar: calendar))
+            #expect(period.contains(nextMonth, now: now, calendar: calendar) == (period == .all))
+        }
+        // Same month of another year is another month.
+        #expect(!DashboardPeriod.month.contains(date(2025, 12, 18), now: now, calendar: calendar))
+        #expect(DashboardPeriod.year.contains(date(2026, 1, 1), now: now, calendar: calendar))
+        #expect(!DashboardPeriod.year.contains(date(2025, 12, 31), now: now, calendar: calendar))
+    }
+
+    @Test func periodsFollowTheCalendarTimeZone() {
+        // 23:30 UTC on 30 Nov is already 1 Dec in Jerusalem (UTC+2).
+        let lateNight = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 23, minute: 30))!
+        var jerusalem = calendar
+        jerusalem.timeZone = TimeZone(identifier: "Asia/Jerusalem")!
+
+        #expect(DashboardPeriod.month.contains(lateNight, now: now, calendar: jerusalem))
+        #expect(!DashboardPeriod.month.contains(lateNight, now: now, calendar: calendar))
+    }
+
+    @Test(arguments: [(DashboardPeriod.month, 30), (.year, 60), (.all, 100)])
+    func earnedCountsOnlySessionsUpToToday(period: DashboardPeriod, expected: Int) throws {
+        let context = try makeContext()
+        let students = makeStudents("Lina", in: context)
+        let laterToday = calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 23, minute: 59))!
+        let tomorrow = calendar.date(from: DateComponents(year: 2026, month: 12, day: 19))!
+        let days: [(Date, Decimal)] = [(date(2025, 12, 18), 40), (date(2026, 3, 1), 30), (date(2026, 12, 1), 10),
+                                       (laterToday, 20), (tomorrow, 500), (date(2027, 1, 5), 700)]
+        for (day, price) in days { teach(students, on: day, price: price, in: context) }
+        try context.save()
+        let records = try context.fetch(FetchDescriptor<Attendance>())
+        let sessions = try context.fetch(FetchDescriptor<Session>())
+
+        let counted = DashboardStats.attendance(records, in: period, now: now, calendar: calendar)
+
+        #expect(counted.totalExpectedEarnings == Decimal(expected))
+        #expect(DashboardStats.sessions(sessions, in: period, now: now, calendar: calendar).count == counted.count)
+    }
+
+    @Test func receivedCountsPaymentsDatedInThePeriodEvenLaterInIt() throws {
+        let context = try makeContext()
+        let payments = [(date(2025, 12, 18), 1), (date(2026, 11, 30), 10), (date(2026, 12, 1), 100), (date(2026, 12, 30), 1000)]
+            .map { Payment(amount: Decimal($0.1), date: $0.0) }
+        payments.forEach(context.insert)
+
+        func received(_ period: DashboardPeriod) -> Decimal {
+            DashboardStats.payments(payments, in: period, now: now, calendar: calendar).totalReceived
+        }
+        #expect(received(.month) == 1100)
+        #expect(received(.year) == 1110)
+        #expect(received(.all) == 1111)
+    }
+
+    // MARK: - Balances
+
+    @Test func owingListsTheLargestDebtFirstAndTiesByName() throws {
+        let context = try makeContext()
+        let students = makeStudents("Yara", "Adam", "Even", "Ahead", "Noor", in: context)
+        for (student, price) in zip(students, [80, 80, 50, 50, 200] as [Decimal]) {
+            teach([student], on: date(2026, 12, 1), price: price, in: context)
+        }
+        for (student, amount) in [(students[2], 50), (students[3], 90), (students[4], 60)] as [(Student, Decimal)] {
+            context.insert(Payment(amount: amount, date: date(2026, 12, 2), student: student))
+        }
+        try context.save()
+
+        let owing = DashboardStats.owing(students)
+
+        #expect(owing.map(\.student.name) == ["Noor", "Adam", "Yara"])
+        #expect(owing.map(\.amount) == [-140, -80, -80])
+        #expect(owing.reduce(0) { $0 - $1.amount } == students.totalGlobalDebt)
+
+        let ahead = DashboardStats.paidAhead(students)
+        #expect(ahead.map(\.student.name) == ["Ahead"])
+        #expect(ahead.map(\.amount) == [40])
+        #expect(students.totalGlobalExtra == 40)
+    }
+
+    @Test func nobodyOwesWithoutStudentsOrSessions() throws {
+        let context = try makeContext()
+        #expect(DashboardStats.owing([]).isEmpty)
+        #expect(DashboardStats.owing(makeStudents("New", in: context)).isEmpty)
+    }
+
+    // MARK: - Quick stats
+
+    @Test func countsEachStudentAndSubjectOnce() throws {
+        let context = try makeContext()
+        let students = makeStudents("Lina", "Omar", in: context)
+        let java = Subject(name: "Java")
+        context.insert(java)
+        teach(students, on: date(2026, 12, 1), hours: 2, subject: java, in: context)
+        teach([students[0]], on: date(2026, 12, 3), hours: 1.5, online: true, subject: java, in: context)
+        teach([students[0]], on: date(2026, 12, 4), in: context)
+        try context.save()
+        let records = try context.fetch(FetchDescriptor<Attendance>())
+
+        #expect(DashboardStats.studentCount(in: records) == 2)
+        #expect(DashboardStats.subjectCount(in: try context.fetch(FetchDescriptor<Session>())) == 1)
+        #expect(DashboardStats.hours(of: records) == HoursSplit(inPerson: 5, online: 1.5))
+        #expect(DashboardStats.hours(of: records).total == students.reduce(0) { $0 + $1.totalHours })
+        #expect(DashboardStats.hours(of: []).total == 0)
+    }
+
+    // MARK: - Subjects
 
     @Test func countsSessionsPerSubjectMostTaughtFirst() throws {
         let context = try makeContext()
