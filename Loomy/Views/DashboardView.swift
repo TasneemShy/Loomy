@@ -41,13 +41,7 @@ struct DashboardView: View {
                     //  كروت الملخص المالي
                     mainFinancialCards
                     
-                    VStack(alignment: .leading) {
-                        // Every month side by side, so it does not follow the period switch.
-                        DashboardSectionTitle(title: "Performance", detail: "By month")
-                            .padding(.horizontal, 4)
-                        
-                        overallPerformanceChart
-                    }
+                    overallPerformanceChart
 
                     receivedByMethodSection
                     
@@ -67,7 +61,7 @@ struct DashboardView: View {
                 openedStudent = pickedStudent
                 pickedStudent = nil
             }) { list in
-                BalanceListView(list: list, balances: balances(list), currency: selectedCurrency) { student in
+                BalanceListView(list: list, balances: balances(list), period: period, currency: selectedCurrency) { student in
                     pickedStudent = student
                     balanceList = nil
                 }
@@ -85,10 +79,13 @@ extension DashboardView {
     private var periodAttendance: [Attendance] { DashboardStats.attendance(attendanceRecords, in: period, now: now) }
     private var periodPayments: [Payment] { DashboardStats.payments(payments, in: period, now: now) }
 
-    private func balances(_ list: BalanceList) -> [StudentBalance] {
-        switch list {
-        case .owing: DashboardStats.owing(students)
-        case .paidAhead: DashboardStats.paidAhead(students)
+    /// This month apart from the rest; for a year and all time, everything is in `rest`.
+    private func balances(_ list: BalanceList) -> BalanceSplit {
+        switch (list, period) {
+        case (.owing, .month): DashboardStats.owingByMonth(students, now: now)
+        case (.paidAhead, .month): DashboardStats.paidAheadByMonth(students, now: now)
+        case (.owing, _): BalanceSplit(rest: DashboardStats.owing(students))
+        case (.paidAhead, _): BalanceSplit(rest: DashboardStats.paidAhead(students))
         }
     }
 
@@ -99,11 +96,12 @@ extension DashboardView {
 
     /// كروت المبالغ الكلية (ديون وأرباح)
     private var mainFinancialCards: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             Picker("Period", selection: $period) {
                 ForEach(DashboardPeriod.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            .padding(.bottom, 4)
 
             // السطر الأول: الحالي مقابل المتوقع
             HStack(spacing: 12) {
@@ -113,27 +111,24 @@ extension DashboardView {
                           icon: "target", color: theme.accent, prominent: true)
             }
 
-            // Balances are as of now, whatever the period.
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Right now")
-                    .font(.headline)
-                    .padding(.leading, 4)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(spacing: 12) {
-                    balanceCard(.owing, value: students.totalGlobalDebt,
-                                icon: "exclamationmark.triangle.fill", color: theme.danger)
-                    balanceCard(.paidAhead, value: students.totalGlobalExtra,
-                                icon: "plus.circle.fill", color: theme.info)
-                }
+            HStack(spacing: 12) {
+                balanceCard(.owing, total: students.totalGlobalDebt,
+                            icon: "exclamationmark.triangle.fill", color: theme.danger)
+                balanceCard(.paidAhead, total: students.totalGlobalExtra,
+                            icon: "plus.circle.fill", color: theme.info)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// Opens the list of students behind the amount; there is nothing to open at 0.
+    /// This month's part, with the total under it when there is more. Opens the list of students behind it;
+    /// there is nothing to open when the total is 0.
     @ViewBuilder
-    private func balanceCard(_ list: BalanceList, value: Decimal, icon: String, color: Color) -> some View {
-        let card = moneyCard(title: list.title, value: value, icon: icon, color: color, prominent: false, opensList: value != 0)
-        if value == 0 {
+    private func balanceCard(_ list: BalanceList, total: Decimal, icon: String, color: Color) -> some View {
+        let value = period == .month ? balances(list).month.reduce(0) { $0 + abs($1.amount) } : total
+        let card = moneyCard(title: list.title, value: value, total: value == total ? nil : total,
+                             icon: icon, color: color, prominent: false, opensList: total != 0)
+        if total == 0 {
             card
         } else {
             Button { balanceList = list } label: { card }
@@ -148,25 +143,23 @@ extension DashboardView {
         let studentCount = period == .all ? students.count : DashboardStats.studentCount(in: periodAttendance)
         let subjectCount = period == .all ? subjects.count : DashboardStats.subjectCount(in: periodSessions)
 
-        return VStack(alignment: .leading) {
+        return VStack(spacing: 0) {
             periodTitle("Quick Stats")
-                .padding(.horizontal, 4)
-            
-            VStack(spacing: 0) {
-                statRow("Total Students", value: studentCount.formatted(), icon: "person.2.fill")
-                statDivider
-                statRow("Total Sessions", value: periodSessions.count.formatted(), icon: "calendar")
-                statDivider
-                statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
-                statDivider
-                hoursSplit
-                statDivider
-                statRow("Total Subjects", value: subjectCount.formatted(), icon: "book.closed.fill")
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(.top, 12)
+                .padding(.bottom, 4)
+            statRow("Total Students", value: studentCount.formatted(), icon: "person.2.fill")
+            statDivider
+            statRow("Total Sessions", value: periodSessions.count.formatted(), icon: "calendar")
+            statDivider
+            statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
+            statDivider
+            hoursSplit
+            statDivider
+            statRow("Total Subjects", value: subjectCount.formatted(), icon: "book.closed.fill")
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// In person and online next to each other, on the same left and right edges as the rows around them.
@@ -249,14 +242,20 @@ extension DashboardView {
     }
 
     private var overallPerformanceChart: some View {
-        let months = DashboardStats.monthlyEarnings(payments.map { (date: $0.date, amount: $0.amount) })
+        let received = periodPayments.map { (date: $0.date, amount: $0.amount) }
+        let months = switch period {
+        case .month: DashboardStats.weeklyEarnings(received, now: now)
+        case .year: DashboardStats.monthlyEarnings(received)
+        case .all: DashboardStats.allEarnings(received)
+        }
         let average = DashboardStats.averageEarnings(of: months)
         // 25% headroom above the tallest bar so the selected-month bubble fits.
         let maxAmount = Money.double(months.map(\.amount).max() ?? 0)
         let yAxisUpperBound = maxAmount == 0 ? 100 : maxAmount * 1.25
 
-        return Group {
-            if months.isEmpty {
+        return VStack(alignment: .leading, spacing: 14) {
+            periodTitle("Performance")
+            if received.isEmpty {
                 Text("No payments yet.")
                     .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, minHeight: 120)
@@ -269,7 +268,7 @@ extension DashboardView {
                         )
                         .foregroundStyle(theme.accent.gradient)
                         .cornerRadius(5)
-                        .accessibilityLabel(month.month.formatted(.dateTime.month(.wide).year()))
+                        .accessibilityLabel(spokenLabel(month))
                         .accessibilityValue(month.amount.formatted(currency: selectedCurrency))
                         .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                             if selectedMonth == month.label {
@@ -278,7 +277,7 @@ extension DashboardView {
                         }
                     }
 
-                    if let average, months.count > 1 {
+                    if let average, months.count > 1, period != .month {
                         RuleMark(y: .value("Average", Money.double(average)))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
                             .foregroundStyle(theme.secondaryText)
@@ -287,7 +286,7 @@ extension DashboardView {
                                     .font(.caption2.bold())
                                     .foregroundStyle(theme.secondaryText)
                             }
-                            .accessibilityLabel("Monthly average")
+                            .accessibilityLabel("Average")
                             .accessibilityValue(average.formatted(currency: selectedCurrency))
                     }
                 }
@@ -318,13 +317,18 @@ extension DashboardView {
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
+    private func spokenLabel(_ bar: MonthlyEarning) -> String {
+        guard let name = bar.name else { return bar.month.formatted(.dateTime.month(.wide).year()) }
+        return period == .month ? "\(name) \(bar.month.formatted(.dateTime.month(.wide)))" : name
+    }
+
     /// "Dec", in smaller type when the months are tight, and "D" only when that does not fit either.
     private func monthLabel(_ month: MonthlyEarning, among months: [MonthlyEarning]) -> some View {
         // As wide as the widest month, so all of them switch together.
         func label(_ format: Date.FormatStyle, _ font: Font) -> some View {
             ZStack {
-                ForEach(months) { Text($0.month, format: format).hidden() }
-                Text(month.month, format: format)
+                ForEach(months) { Text($0.name ?? $0.month.formatted(format)).hidden() }
+                Text(month.name ?? month.month.formatted(format))
             }
             .font(font)
             .lineLimit(1)
@@ -492,7 +496,7 @@ extension DashboardView {
 extension DashboardView {
     /// One money figure. All four cards share this look: the surface color, no colored borders or shadows,
     /// and color only on the icon chip (and on the amount for debt and credit, where the color carries meaning).
-    private func moneyCard(title: LocalizedStringKey, value: Decimal, icon: String, color: Color, prominent: Bool, opensList: Bool = false) -> some View {
+    private func moneyCard(title: LocalizedStringKey, value: Decimal, total: Decimal? = nil, icon: String, color: Color, prominent: Bool, opensList: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: prominent ? 14 : 10) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
@@ -522,9 +526,15 @@ extension DashboardView {
                         .accessibilityHidden(true)
                 }
             }
+            if let total {
+                Text("\(total.formatted(currency: selectedCurrency)) in total")
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryText)
+                    .padding(.top, -6)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }

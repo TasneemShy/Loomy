@@ -24,16 +24,18 @@ enum DashboardPeriod: String, CaseIterable, Identifiable {
     }
 }
 
-/// Money received in one calendar month.
+/// Money received in one bar of the chart: a calendar month, a week of one, or a year.
 struct MonthlyEarning: Identifiable, Equatable {
-    /// The first moment of the month.
+    /// The first moment of the month, week or year.
     let month: Date
     let amount: Decimal
+    /// "8–14" for a week and "2026" for a year; nil for a month.
+    var name: String? = nil
 
     var id: Date { month }
 
     /// Short axis label, e.g. "Dec 26".
-    var label: String { month.formatted(.dateTime.month(.abbreviated).year(.twoDigits)) }
+    var label: String { name ?? month.formatted(.dateTime.month(.abbreviated).year(.twoDigits)) }
 }
 
 /// A student and their balance: negative when they owe, positive when they paid ahead.
@@ -42,6 +44,12 @@ struct StudentBalance: Identifiable {
     let amount: Decimal
 
     var id: PersistentIdentifier { student.persistentModelID }
+}
+
+/// Balances split into the part from this month and the part from any other time.
+struct BalanceSplit {
+    var month: [StudentBalance] = []
+    var rest: [StudentBalance] = []
 }
 
 /// Hours taught, split by where.
@@ -101,10 +109,43 @@ enum DashboardStats {
     }
 
     private static func balances(_ students: [Student], where isIncluded: (Decimal) -> Bool) -> [StudentBalance] {
-        students
-            .map { StudentBalance(student: $0, amount: $0.balance) }
-            .filter { isIncluded($0.amount) }
-            .sorted { (abs($0.amount), $1.student.name) > (abs($1.amount), $0.student.name) }
+        largestFirst(students.map { StudentBalance(student: $0, amount: $0.balance) }.filter { isIncluded($0.amount) })
+    }
+
+    private static func largestFirst(_ balances: [StudentBalance]) -> [StudentBalance] {
+        balances.sorted { (abs($0.amount), $1.student.name) > (abs($1.amount), $0.student.name) }
+    }
+
+    /// `owing` split in two: what lessons dated in the month of `now` still owe, and the rest of the debt.
+    /// Both together are always everything owed, so a short period never hides an older debt.
+    static func owingByMonth(_ students: [Student], now: Date, calendar: Calendar = .current) -> BalanceSplit {
+        split(owing(students)) { student in
+            let allocation = student.allocation
+            return student.attendanceRecords.reduce(Decimal(0)) { due, record in
+                guard let date = record.session?.date, DashboardPeriod.month.contains(date, now: now, calendar: calendar) else { return due }
+                return due + max(record.agreedAmount - allocation.paid(for: record.persistentModelID), 0)
+            }
+        }
+    }
+
+    /// `paidAhead` split in two. Older money is used up first, so what is left over came from the newest payments.
+    static func paidAheadByMonth(_ students: [Student], now: Date, calendar: Calendar = .current) -> BalanceSplit {
+        split(paidAhead(students)) { student in
+            payments(student.payments, in: .month, now: now, calendar: calendar).reduce(0) { $0 + $1.amount }
+        }
+    }
+
+    private static func split(_ balances: [StudentBalance], monthPart: (Student) -> Decimal) -> BalanceSplit {
+        var split = BalanceSplit()
+        for balance in balances {
+            let part = min(monthPart(balance.student), abs(balance.amount))
+            let month = balance.amount < 0 ? -part : part
+            split.month.append(StudentBalance(student: balance.student, amount: month))
+            split.rest.append(StudentBalance(student: balance.student, amount: balance.amount - month))
+        }
+        split.month = largestFirst(split.month.filter { $0.amount != 0 })
+        split.rest = largestFirst(split.rest.filter { $0.amount != 0 })
+        return split
     }
 
     // MARK: - Quick stats
@@ -143,6 +184,30 @@ enum DashboardStats {
             month = startOfMonth(previous)
         }
         return months.reversed()
+    }
+
+    /// Money received in the month of `now`, in weeks counted from the 1st, so the last one can be shorter.
+    static func weeklyEarnings(_ payments: [(date: Date, amount: Decimal)], now: Date, calendar: Calendar = .current) -> [MonthlyEarning] {
+        guard let month = calendar.dateInterval(of: .month, for: now),
+              let dayCount = calendar.range(of: .day, in: .month, for: now)?.count else { return [] }
+        return stride(from: 1, through: dayCount, by: 7).compactMap { first in
+            let last = min(first + 6, dayCount)
+            guard let start = calendar.date(byAdding: .day, value: first - 1, to: month.start),
+                  let end = calendar.date(byAdding: .day, value: last, to: month.start) else { return nil }
+            let amount = payments.reduce(Decimal(0)) { $1.date >= start && $1.date < end ? $0 + $1.amount : $0 }
+            return MonthlyEarning(month: start, amount: amount, name: first == last ? "\(first)" : "\(first)–\(last)")
+        }
+    }
+
+    /// Everything received: per month, or per year once the months no longer fit the chart.
+    static func allEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .current, limit: Int = 12) -> [MonthlyEarning] {
+        let months = monthlyEarnings(payments, calendar: calendar, limit: .max)
+        guard months.count > limit else { return months }
+        return Dictionary(grouping: months) { calendar.component(.year, from: $0.month) }
+            .sorted { $0.key < $1.key }
+            .map { year, months in
+                MonthlyEarning(month: months[0].month, amount: months.reduce(0) { $0 + $1.amount }, name: String(year))
+            }
     }
 
     /// Mean over the months shown (empty months count as 0), or nil when there are none.

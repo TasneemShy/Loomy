@@ -195,6 +195,82 @@ struct DashboardStatsTests {
         #expect(DashboardStats.owing(makeStudents("New", in: context)).isEmpty)
     }
 
+    @Test func thisMonthAndTheRestAddUpToEverythingOwed() throws {
+        let context = try makeContext()
+        let students = makeStudents("Adam", "Yara", "Old", "Even", in: context)
+        teach([students[0]], on: date(2026, 11, 30), price: 70, in: context)
+        teach([students[0]], on: date(2026, 12, 1), price: 80, in: context)
+        teach([students[1]], on: date(2026, 12, 31), price: 90, in: context)
+        teach([students[2]], on: date(2025, 6, 1), price: 60, in: context)
+        teach([students[3]], on: date(2026, 12, 3), price: 50, in: context)
+        context.insert(Payment(amount: 50, date: date(2026, 12, 3), student: students[3]))
+        try context.save()
+
+        let split = DashboardStats.owingByMonth(students, now: now, calendar: calendar)
+
+        #expect(split.month.map(\.student.name) == ["Yara", "Adam"])
+        #expect(split.month.map(\.amount) == [-90, -80])
+        #expect(split.rest.map(\.student.name) == ["Adam", "Old"])
+        #expect(split.rest.map(\.amount) == [-70, -60])
+        #expect((split.month + split.rest).reduce(0) { $0 - $1.amount } == students.totalGlobalDebt)
+    }
+
+    @Test func anUnlinkedPaymentCoversTheOldestDebtBeforeThisMonths() throws {
+        let context = try makeContext()
+        let students = makeStudents("Adam", in: context)
+        teach(students, on: date(2026, 11, 2), price: 100, in: context)
+        teach(students, on: date(2026, 12, 2), price: 100, in: context)
+        context.insert(Payment(amount: 130, date: date(2026, 12, 5), student: students[0]))
+        try context.save()
+
+        let split = DashboardStats.owingByMonth(students, now: now, calendar: calendar)
+
+        #expect(split.month.map(\.amount) == [-70])
+        #expect(split.rest.isEmpty)
+    }
+
+    @Test func moneyPaidAheadIsTheNewestMoney() throws {
+        let context = try makeContext()
+        let students = makeStudents("Both", "Older", "Now", in: context)
+        teach([students[0]], on: date(2026, 11, 2), price: 50, in: context)
+        for (student, amount, day) in [(students[0], 100, date(2026, 11, 2)), (students[0], 30, date(2026, 12, 2)),
+                                       (students[1], 40, date(2026, 10, 2)), (students[2], 20, date(2026, 12, 4))] as [(Student, Decimal, Date)] {
+            context.insert(Payment(amount: amount, date: day, student: student))
+        }
+        try context.save()
+
+        let split = DashboardStats.paidAheadByMonth(students, now: now, calendar: calendar)
+
+        #expect(split.month.map(\.amount) == [30, 20])
+        #expect(split.rest.map(\.student.name) == ["Both", "Older"])
+        #expect(split.rest.map(\.amount) == [50, 40])
+        #expect((split.month + split.rest).reduce(0) { $0 + $1.amount } == students.totalGlobalExtra)
+    }
+
+    @Test func weeksCoverTheWholeMonthAndNothingElse() {
+        let weeks = DashboardStats.weeklyEarnings([
+            paid(1000, on: date(2026, 11, 30)), paid(10, on: date(2026, 12, 1)), paid(20, on: date(2026, 12, 7)),
+            paid(40, on: date(2026, 12, 8)), paid(80, on: date(2026, 12, 31)), paid(1000, on: date(2027, 1, 1)),
+        ], now: now, calendar: calendar)
+
+        #expect(weeks.map(\.label) == ["1–7", "8–14", "15–21", "22–28", "29–31"])
+        #expect(weeks.map(\.amount) == [30, 40, 0, 0, 80])
+    }
+
+    @Test(arguments: [(2026, 2, "22–28"), (2028, 2, "29"), (2026, 4, "29–30")])
+    func theLastWeekEndsWithTheMonth(year: Int, month: Int, last: String) {
+        #expect(DashboardStats.weeklyEarnings([], now: date(year, month, 10), calendar: calendar).last?.label == last)
+    }
+
+    @Test func allTimeTurnsToYearsPastTwelveMonths() {
+        let year = [paid(10, on: date(2026, 1, 5)), paid(20, on: date(2026, 12, 5))]
+        #expect(DashboardStats.allEarnings(year, calendar: calendar).count == 12)
+
+        let years = DashboardStats.allEarnings(year + [paid(40, on: date(2025, 12, 31)), paid(5, on: date(2023, 3, 1))], calendar: calendar)
+        #expect(years.map(\.label) == ["2023", "2024", "2025", "2026"])
+        #expect(years.map(\.amount) == [5, 0, 40, 30])
+    }
+
     // MARK: - Quick stats
 
     @Test func countsEachStudentAndSubjectOnce() throws {

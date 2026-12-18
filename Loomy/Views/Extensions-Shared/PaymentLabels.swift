@@ -35,9 +35,15 @@ extension Student {
 
     /// The same in words, for VoiceOver, which can't show color.
     func spokenBalance(currency: Currency) -> String {
-        let balance = balance
-        if balance < 0 { return String(localized: "Owes \((-balance).formatted(currency: currency))") }
-        if balance > 0 { return String(localized: "Paid \(balance.formatted(currency: currency)) ahead") }
+        balance.spokenBalance(currency: currency)
+    }
+}
+
+extension Decimal {
+    /// A balance in words: negative is owed, positive is paid ahead.
+    func spokenBalance(currency: Currency) -> String {
+        if self < 0 { return String(localized: "Owes \((-self).formatted(currency: currency))") }
+        if self > 0 { return String(localized: "Paid \(formatted(currency: currency)) ahead") }
         return String(localized: "Nothing owed")
     }
 }

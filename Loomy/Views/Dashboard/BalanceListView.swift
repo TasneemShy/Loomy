@@ -24,32 +24,24 @@ struct BalanceListView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let list: BalanceList
-    let balances: [StudentBalance]
+    let balances: BalanceSplit
+    let period: DashboardPeriod
     let currency: Currency
     let onPick: (Student) -> Void
 
     var body: some View {
         NavigationStack {
-            List(balances) { balance in
-                Button {
-                    onPick(balance.student)
-                } label: {
-                    HStack(spacing: 12) {
-                        Text(balance.student.name)
-                            .foregroundStyle(theme.text)
-                        Spacer()
-                        Text(balance.amount.formatted(currency: currency, showsPlus: true))
-                            .bold()
-                            .monospacedDigit()
-                            .foregroundStyle(balance.amount < 0 ? theme.danger : theme.success)
-                            .accessibilityLabel(balance.student.spokenBalance(currency: currency))
-                        Image(systemName: "chevron.forward")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(theme.secondaryText)
-                            .accessibilityHidden(true)
+            List {
+                if period == .month {
+                    if !balances.month.isEmpty {
+                        Section("This month") { rows(balances.month) }
                     }
+                    if !balances.rest.isEmpty {
+                        Section("Other months") { rows(balances.rest) }
+                    }
+                } else {
+                    rows(balances.rest)
                 }
-                .listRowBackground(theme.surface)
             }
             .navigationTitle(list.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -61,5 +53,29 @@ struct BalanceListView: View {
             .applyLoomyTheme()
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func rows(_ balances: [StudentBalance]) -> some View {
+        ForEach(balances) { balance in
+            Button {
+                onPick(balance.student)
+            } label: {
+                HStack(spacing: 12) {
+                    Text(balance.student.name)
+                        .foregroundStyle(theme.text)
+                    Spacer()
+                    Text(balance.amount.formatted(currency: currency, showsPlus: true))
+                        .bold()
+                        .monospacedDigit()
+                        .foregroundStyle(balance.amount < 0 ? theme.danger : theme.success)
+                        .accessibilityLabel(balance.amount.spokenBalance(currency: currency))
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(theme.secondaryText)
+                        .accessibilityHidden(true)
+                }
+            }
+            .listRowBackground(theme.surface)
+        }
     }
 }
