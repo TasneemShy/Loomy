@@ -64,6 +64,7 @@ struct RecordPaymentView: View {
                 Text("\(student.name)'s balance goes back up by this amount.")
             }
         }
+        .closesWhenGone(student)
     }
 }
 
@@ -246,7 +247,9 @@ extension RecordPaymentView {
             dismiss()
         } catch PaymentBook.Problem.amountNotPositive {
             errorMessage = String(localized: "The amount must be more than zero.")
-        } catch PaymentBook.Problem.sessionOfAnotherStudent, PaymentBook.Problem.noStudent {
+        } catch PaymentBook.Problem.noStudent {
+            errorMessage = String(localized: "This student is no longer in Loomy, so the payment wasn't saved.")
+        } catch PaymentBook.Problem.sessionOfAnotherStudent {
             errorMessage = String(localized: "This payment and its sessions must belong to the same student.")
         } catch {
             errorMessage = Persistence.formFailureMessage

@@ -59,6 +59,7 @@ struct StudentDetailView: View {
         }
         .sheet(isPresented: $isShowingAddSession) {
             AddSessionView(preSelectedStudent: student)
+                .closesWhenGone(student)
         }
         .sheet(item: $paymentSheet, onDismiss: {
             if let payment = paymentDeletedFromSheet {
@@ -86,6 +87,7 @@ struct StudentDetailView: View {
         } message: { _ in
             Text("\(student.name)'s balance goes back up by this amount.")
         }
+        .closesWhenGone(student)
         .applyLoomyTheme()
     }
 }

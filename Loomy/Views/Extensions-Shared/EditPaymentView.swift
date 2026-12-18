@@ -43,6 +43,7 @@ struct EditPaymentView: View {
                 Text(saveError ?? "")
             }
         }
+        .closesWhenGone(attendance)
         .presentationDetents([.medium])
     }
 }
