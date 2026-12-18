@@ -18,15 +18,15 @@ extension ThemePalette {
                 secondaryText: RGB(0x505B5A),
                 accent: RGB(0x017279),
                 onAccent: RGB(0xFFFFFF),
-                success: RGB(0x2D6B4B),
-                danger: RGB(0xAB3333),
-                info: RGB(0x356195),
+                success: RGB(0x166D3F),
+                danger: RGB(0xB52121),
+                info: RGB(0x2660A6),
                 online: RGB(0x5353BA),
                 offline: RGB(0x715C41),
-                solo: RGB(0x2D6774),
+                solo: RGB(0x136877),
                 group: RGB(0x715D27),
-                school: RGB(0x845428),
-                university: RGB(0x7A4A9E)
+                school: RGB(0xA24C00),
+                university: RGB(0x8637BA)
             )
         case (.loomy, true):
             ThemeColors(
@@ -36,8 +36,8 @@ extension ThemePalette {
                 secondaryText: RGB(0xB1BCBB),
                 accent: RGB(0x80CBC4),
                 onAccent: RGB(0x000000),
-                success: RGB(0x6AC093),
-                danger: RGB(0xE19C9C),
+                success: RGB(0x37C678),
+                danger: RGB(0xF68282),
                 info: RGB(0x92B2D8),
                 online: RGB(0xABABDD),
                 offline: RGB(0xC0AC92),
@@ -54,15 +54,15 @@ extension ThemePalette {
                 secondaryText: RGB(0x415E5E),
                 accent: RGB(0x1F6671),
                 onAccent: RGB(0xFFFFFF),
-                success: RGB(0x2D6A4A),
-                danger: RGB(0xAA3333),
-                info: RGB(0x356195),
+                success: RGB(0x166D3F),
+                danger: RGB(0xB42121),
+                info: RGB(0x255FA5),
                 online: RGB(0x5252B9),
                 offline: RGB(0x715C41),
-                solo: RGB(0x2D6774),
+                solo: RGB(0x136877),
                 group: RGB(0x715D27),
-                school: RGB(0x845428),
-                university: RGB(0x7A4A9E)
+                school: RGB(0xA24C00),
+                university: RGB(0x8637B9)
             )
         case (.oceanic, true):
             ThemeColors(
@@ -72,8 +72,8 @@ extension ThemePalette {
                 secondaryText: RGB(0xA2BDBC),
                 accent: RGB(0x6CBFC4),
                 onAccent: RGB(0x000000),
-                success: RGB(0x68BF92),
-                danger: RGB(0xE09898),
+                success: RGB(0x37C578),
+                danger: RGB(0xF57B7B),
                 info: RGB(0x8FB0D7),
                 online: RGB(0xA8A8DC),
                 offline: RGB(0xBEA98E),
@@ -90,15 +90,15 @@ extension ThemePalette {
                 secondaryText: RGB(0x64545A),
                 accent: RGB(0x9B4B66),
                 onAccent: RGB(0xFFFFFF),
-                success: RGB(0x2D6A4A),
-                danger: RGB(0xAA3333),
-                info: RGB(0x356195),
+                success: RGB(0x166D3F),
+                danger: RGB(0xB42121),
+                info: RGB(0x255FA5),
                 online: RGB(0x5252B9),
                 offline: RGB(0x715C41),
-                solo: RGB(0x2D6774),
+                solo: RGB(0x136877),
                 group: RGB(0x715D27),
-                school: RGB(0x845428),
-                university: RGB(0x7A4A9E)
+                school: RGB(0xA24C00),
+                university: RGB(0x8637BA)
             )
         case (.berry, true):
             ThemeColors(
@@ -108,8 +108,8 @@ extension ThemePalette {
                 secondaryText: RGB(0xC4B5BA),
                 accent: RGB(0xEA94C4),
                 onAccent: RGB(0x000000),
-                success: RGB(0x63BD8E),
-                danger: RGB(0xE19C9C),
+                success: RGB(0x36C175),
+                danger: RGB(0xF68282),
                 info: RGB(0x8FB0D7),
                 online: RGB(0xA9A9DC),
                 offline: RGB(0xBFAB91),
@@ -126,15 +126,15 @@ extension ThemePalette {
                 secondaryText: RGB(0x5F5754),
                 accent: RGB(0x8E5757),
                 onAccent: RGB(0xFFFFFF),
-                success: RGB(0x2D6B4B),
-                danger: RGB(0xAB3333),
-                info: RGB(0x356195),
+                success: RGB(0x166D3F),
+                danger: RGB(0xB52121),
+                info: RGB(0x2660A6),
                 online: RGB(0x5353BA),
                 offline: RGB(0x715C41),
-                solo: RGB(0x2D6774),
+                solo: RGB(0x136877),
                 group: RGB(0x715D27),
-                school: RGB(0x855528),
-                university: RGB(0x7A4A9E)
+                school: RGB(0xA24C00),
+                university: RGB(0x8637BA)
             )
         case (.earth, true):
             ThemeColors(
@@ -144,8 +144,8 @@ extension ThemePalette {
                 secondaryText: RGB(0xC1B9B6),
                 accent: RGB(0xE3D0B8),
                 onAccent: RGB(0x000000),
-                success: RGB(0x6AC093),
-                danger: RGB(0xE29E9E),
+                success: RGB(0x37C578),
+                danger: RGB(0xF68585),
                 info: RGB(0x92B2D8),
                 online: RGB(0xABABDD),
                 offline: RGB(0xC1AD93),
@@ -162,15 +162,15 @@ extension ThemePalette {
                 secondaryText: RGB(0x53595E),
                 accent: RGB(0x34507E),
                 onAccent: RGB(0xFFFFFF),
-                success: RGB(0x2D6A4A),
-                danger: RGB(0xA93333),
-                info: RGB(0x356195),
+                success: RGB(0x156C3F),
+                danger: RGB(0xB32121),
+                info: RGB(0x255FA5),
                 online: RGB(0x5252B9),
                 offline: RGB(0x715C41),
-                solo: RGB(0x2D6673),
+                solo: RGB(0x136877),
                 group: RGB(0x715D27),
-                school: RGB(0x845428),
-                university: RGB(0x79499C)
+                school: RGB(0xA24C00),
+                university: RGB(0x8536B8)
             )
         case (.naval, true):
             ThemeColors(
@@ -180,8 +180,8 @@ extension ThemePalette {
                 secondaryText: RGB(0xB5BABD),
                 accent: RGB(0xE0CE84),
                 onAccent: RGB(0x000000),
-                success: RGB(0x68BF92),
-                danger: RGB(0xE19B9B),
+                success: RGB(0x37C477),
+                danger: RGB(0xF58181),
                 info: RGB(0x91B1D8),
                 online: RGB(0xAAAADD),
                 offline: RGB(0xBFAB91),
@@ -198,15 +198,15 @@ extension ThemePalette {
                 secondaryText: RGB(0x5A5A58),
                 accent: RGB(0x307269),
                 onAccent: RGB(0xFFFFFF),
-                success: RGB(0x2D6B4B),
-                danger: RGB(0xAB3333),
-                info: RGB(0x366297),
+                success: RGB(0x166D3F),
+                danger: RGB(0xB62121),
+                info: RGB(0x2660A6),
                 online: RGB(0x5353BA),
                 offline: RGB(0x725D42),
-                solo: RGB(0x2E6875),
+                solo: RGB(0x136978),
                 group: RGB(0x735E28),
-                school: RGB(0x855528),
-                university: RGB(0x7B4B9F)
+                school: RGB(0xA34D00),
+                university: RGB(0x8737BB)
             )
         case (.misty, true):
             ThemeColors(
@@ -216,8 +216,8 @@ extension ThemePalette {
                 secondaryText: RGB(0xC6C5C3),
                 accent: RGB(0x8CC9BE),
                 onAccent: RGB(0x000000),
-                success: RGB(0x7FC8A2),
-                danger: RGB(0xE6ABAB),
+                success: RGB(0x52CF8B),
+                danger: RGB(0xF79494),
                 info: RGB(0xA0BCDD),
                 online: RGB(0xB6B6E2),
                 offline: RGB(0xC9B7A1),

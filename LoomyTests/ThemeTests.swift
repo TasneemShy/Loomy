@@ -81,6 +81,7 @@ struct ThemeContrastTests {
         }
         #expect(colors.university.difference(from: colors.school) >= 20, "university looks like school, \(where_)")
         #expect(colors.success.difference(from: colors.danger) >= 20, "success looks like danger, \(where_)")
+        #expect(colors.school.difference(from: colors.danger) >= 20, "school looks like danger, \(where_)")
     }
 
     @Test(arguments: cases)

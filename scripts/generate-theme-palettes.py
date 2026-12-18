@@ -31,10 +31,17 @@ def adjust(seed, backs, target, darker, badge_on=None):
     raise SystemExit(f'cannot reach {target} for {rgb2h(seed)}')
 
 WHITE,BLACK=(1,1,1),(0,0,0)
-# Muted seeds for status and category colors: pure system colors glare, above all on dark cards.
-SEEDS={'success':'#3F9468','danger':'#CC5555','info':'#4B80BF',
-       'online':'#6C6CC4','offline':'#A2845E','solo':'#3F8FA1','group':'#A88A3A',
-       'school':'#C27C3A','university':'#9668B8'}
+# Status and category seeds per appearance. Light mode has room for strong colors, because they end up dark on
+# white. On dark cards the same strength glares, so only green and red (money) are strong there.
+SEEDS={
+ 'light':{'success':'#1F9D5B','danger':'#DB3A3A','info':'#2F78D0',
+          'online':'#6C6CC4','offline':'#A2845E','solo':'#1B93A8','group':'#A88A3A',
+          'school':'#E06A00','university':'#9A4FCB'},
+ 'dark':{'success':'#2FA866','danger':'#F03A3A','info':'#4B80BF',
+         'online':'#6C6CC4','offline':'#A2845E','solo':'#3F8FA1','group':'#A88A3A',
+         'school':'#C27C3A','university':'#9668B8'}}
+VIVID_TARGET=4.6  # these two need to sit closer to the AA minimum to keep their hue: orange turns brown, red turns pink
+VIVID={('light','school'),('dark','danger')}
 TEXT_TARGET=5.0       # accent, status and category colors (AA asks 4.5)
 SECONDARY_TARGET=5.5  # small captions and amounts
 GREY=(0.5,0.5,0.5)
@@ -69,8 +76,8 @@ for tid,name,tint,al,ad in THEMES:
             sec=adjust(mix((0.62,0.62,0.62),t,0.2),[bg,surface],SECONDARY_TARGET,False,badge_on=surface)
         tok={'background':bg,'surface':surface,'text':text,'secondaryText':sec,
              'accent':adjust(aseed,[bg,surface],TEXT_TARGET,darker)}  # tinted buttons are text
-        for k,v in SEEDS.items():
-            tok[k]=adjust(h2rgb(v),[surface,bg],TEXT_TARGET,darker,badge_on=surface)  # also drawn as text on the background (lock screen)
+        for k,v in SEEDS[mode].items():
+            tok[k]=adjust(h2rgb(v),[surface,bg],VIVID_TARGET if (mode,k) in VIVID else TEXT_TARGET,darker,badge_on=surface)  # also drawn as text on the background (lock screen)
         # text on a filled accent (buttons): whichever of black/white reads better
         tok['onAccent']=WHITE if cr(WHITE,tok['accent'])>=cr(BLACK,tok['accent']) else BLACK
         res[mode]={k:rgb2h(v) for k,v in tok.items()}
