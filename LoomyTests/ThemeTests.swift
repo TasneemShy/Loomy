@@ -70,6 +70,19 @@ struct ThemeContrastTests {
         #expect(colors.text.contrast(with: colors.background) <= 16)
     }
 
+    /// Readable is not enough: a button must not look like an unpaid amount, nor University like School.
+    /// 20 (CIE76) is well past "a slightly different shade".
+    @Test(arguments: cases)
+    func meaningfulColorsDoNotLookAlike(palette: ThemePalette, isDark: Bool) {
+        let colors = palette.colors(isDark: isDark)
+        let where_ = "\(palette) \(isDark ? "dark" : "light")"
+        for (name, token) in [("danger", colors.danger), ("school", colors.school), ("university", colors.university)] {
+            #expect(colors.accent.difference(from: token) >= 20, "accent looks like \(name), \(where_)")
+        }
+        #expect(colors.university.difference(from: colors.school) >= 20, "university looks like school, \(where_)")
+        #expect(colors.success.difference(from: colors.danger) >= 20, "success looks like danger, \(where_)")
+    }
+
     @Test(arguments: cases)
     func textOnFilledAccentIsReadable(palette: ThemePalette, isDark: Bool) {
         let colors = palette.colors(isDark: isDark)
@@ -93,6 +106,34 @@ struct ThemeContrastTests {
         #expect(abs(RGB(0x000000).contrast(with: RGB(0xFFFFFF)) - 21) < 0.001)
         #expect(abs(RGB(0x777777).contrast(with: RGB(0xFFFFFF)) - 4.48) < 0.01)
         #expect(RGB(0x123456).contrast(with: RGB(0x123456)) == 1)
+    }
+
+    @Test func colorDifferenceMatchesReferenceValues() {
+        #expect(abs(RGB(0x000000).difference(from: RGB(0xFFFFFF)) - 100) < 0.1)
+        #expect(abs(RGB(0xFF0000).difference(from: RGB(0x00FF00)) - 170.6) < 0.5)
+        #expect(RGB(0x123456).difference(from: RGB(0x123456)) == 0)
+    }
+}
+
+private extension RGB {
+    /// CIE76 color difference (distance in CIELAB, D65): 0 is identical, about 2 is barely noticeable.
+    func difference(from other: RGB) -> Double {
+        let (a, b) = (lab, other.lab)
+        return ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1) + (a.2 - b.2) * (a.2 - b.2)).squareRoot()
+    }
+
+    private var lab: (Double, Double, Double) {
+        func linear(_ value: Double) -> Double {
+            value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        func curve(_ value: Double) -> Double {
+            value > 0.008856 ? cbrt(value) : 7.787 * value + 16.0 / 116
+        }
+        let (r, g, b) = (linear(red), linear(green), linear(blue))
+        let x = curve((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047)
+        let y = curve(0.2126 * r + 0.7152 * g + 0.0722 * b)
+        let z = curve((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+        return (116 * y - 16, 500 * (x - y), 200 * (y - z))
     }
 }
 

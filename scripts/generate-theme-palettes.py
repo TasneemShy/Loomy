@@ -38,13 +38,14 @@ SEEDS={'success':'#3F9468','danger':'#CC5555','info':'#4B80BF',
 TEXT_TARGET=5.0       # accent, status and category colors (AA asks 4.5)
 SECONDARY_TARGET=5.5  # small captions and amounts
 GREY=(0.5,0.5,0.5)
-THEMES=[ # id, display name, tint, accent light seed, accent dark seed  (from docs/design/palettes.md, dark accents softened)
+THEMES=[ # id, display name, tint, accent light seed, accent dark seed  (from docs/design/palettes.md, dark accents softened
+ # and kept away from danger red, school orange and university purple, so red only ever means money owed)
  ('loomy','Loomy','#80CBC4','#018790','#80CBC4'),   # palettes 2/3
  ('oceanic','Oceanic','#00B7B5','#1F6671','#6CBFC4'), # palette 2
- ('berry','Berry','#EF88AD','#A04D69','#E3A1B8'),     # palette 5
- ('earth','Earth','#EAB2A0','#A76F6F','#DDB3A5'),     # palette 7
- ('naval','Naval','#547792','#34507E','#E3BE8A'),     # palette 11
- ('misty','Misty','#F4F0E4','#44A194','#DFA3A0'),     # palette 10
+ ('berry','Berry','#EF88AD','#A04D69','#EA94C4'),     # palette 5
+ ('earth','Earth','#EAB2A0','#A76F6F','#E3D0B8'),     # palette 7
+ ('naval','Naval','#547792','#34507E','#E0CE84'),     # palette 11
+ ('misty','Misty','#F4F0E4','#44A194','#8CC9BE'),     # palette 10
 ]
 out={}; report=[]
 for tid,name,tint,al,ad in THEMES:
