@@ -33,10 +33,10 @@ struct MoneyFormatTests {
 struct PaymentLabelTests {
     private func money(_ amount: Decimal) -> String { amount.formatted(currency: .ils) }
 
-    @Test func statusSaysPaidOrWhatIsLeft() {
+    @Test func statusSaysPaidOrWhatIsMissing() {
         #expect(PaymentStatus.paid.label(agreed: 160, currency: .ils) == "Paid")
-        #expect(PaymentStatus.partial(remaining: 60).label(agreed: 160, currency: .ils) == "\(money(60)) left")
-        #expect(PaymentStatus.unpaid.label(agreed: 160, currency: .ils) == "\(money(160)) left")
+        #expect(PaymentStatus.partial(remaining: 60).label(agreed: 160, currency: .ils) == "-₪60")
+        #expect(PaymentStatus.unpaid.label(agreed: 160, currency: .ils) == "-₪160")
     }
 
     @Test func balanceSaysWhoOwesWhom() throws {
@@ -47,12 +47,14 @@ struct PaymentLabelTests {
         let session = Session()
         context.insert(student)
         context.insert(session)
-        #expect(student.balanceLabel(currency: .ils) == "Settled")
+        #expect(student.balanceLabel(currency: .ils) == "₪0")
 
         context.insert(Attendance(student: student, session: session, agreedAmount: 100))
-        #expect(student.balanceLabel(currency: .ils) == "Owes \(money(100))")
+        #expect(student.balanceLabel(currency: .ils) == "-₪100")
+        #expect(student.spokenBalance(currency: .ils) == "Owes \(money(100))")
 
         context.insert(Payment(amount: 150, date: .now, student: student, method: nil))
-        #expect(student.balanceLabel(currency: .ils) == "\(money(50)) credit")
+        #expect(student.balanceLabel(currency: .ils) == "+₪50")
+        #expect(student.spokenBalance(currency: .ils) == "Paid \(money(50)) ahead")
     }
 }

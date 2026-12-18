@@ -8,23 +8,37 @@
 import SwiftUI
 
 extension PaymentStatus {
-    /// "Paid", or what is left: "₪60 left".
+    /// "Paid", or what is missing as a minus amount: "-₪60".
     func label(agreed: Decimal, currency: Currency) -> String {
         switch self {
         case .paid: String(localized: "Paid")
-        case .partial(let remaining): String(localized: "\(remaining.formatted(currency: currency)) left")
-        case .unpaid: String(localized: "\(agreed.formatted(currency: currency)) left")
+        case .partial(let remaining): (-remaining).formatted(currency: currency)
+        case .unpaid: (-agreed).formatted(currency: currency)
+        }
+    }
+
+    /// The same in words, for VoiceOver, which can't show color.
+    func spokenLabel(agreed: Decimal, currency: Currency) -> String {
+        switch self {
+        case .paid: String(localized: "Paid")
+        case .partial(let remaining): String(localized: "\(remaining.formatted(currency: currency)) left to pay")
+        case .unpaid: String(localized: "\(agreed.formatted(currency: currency)) left to pay")
         }
     }
 }
 
 extension Student {
-    /// "Owes ₪80", "₪140 credit" or "Settled".
+    /// "-₪80" when the student owes, "+₪140" when they paid ahead, "₪0" when even.
     func balanceLabel(currency: Currency) -> String {
+        balance.formatted(currency: currency, showsPlus: true)
+    }
+
+    /// The same in words, for VoiceOver, which can't show color.
+    func spokenBalance(currency: Currency) -> String {
         let balance = balance
         if balance < 0 { return String(localized: "Owes \((-balance).formatted(currency: currency))") }
-        if balance > 0 { return String(localized: "\(balance.formatted(currency: currency)) credit") }
-        return String(localized: "Settled")
+        if balance > 0 { return String(localized: "Paid \(balance.formatted(currency: currency)) ahead") }
+        return String(localized: "Nothing owed")
     }
 }
 
@@ -38,10 +52,12 @@ struct PaymentBadge: View {
     var body: some View {
         HStack(spacing: 3) {
             if status == .paid {
-                Image(systemName: "checkmark").accessibilityHidden(true)
+                Image(systemName: "checkmark")
             }
             Text(status.label(agreed: agreed, currency: currency))
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(status.spokenLabel(agreed: agreed, currency: currency))
         .font(.caption2.bold()) // scales with Dynamic Type
         .lineLimit(1)
         .fixedSize()

@@ -63,10 +63,11 @@ nonisolated enum Money {
 extension Decimal {
     /// The amount in the user's currency, without cents when there are none ("₪100", "₪62.50").
     /// Narrow symbols, so dollars are "$" and not "US$" outside the United States.
-    func formatted(currency: Currency, locale: Locale = .current) -> String {
+    func formatted(currency: Currency, showsPlus: Bool = false, locale: Locale = .current) -> String {
         let hasCents = Money.rounded(self, scale: 0) != Money.rounded(self)
         return formatted(.currency(code: currency.name)
             .presentation(.narrow)
+            .sign(strategy: showsPlus ? .always(showZero: false) : .automatic)
             .precision(.fractionLength(hasCents ? 2 : 0))
             .locale(locale))
             // Arabic regions keep the country letters even in the narrow form.

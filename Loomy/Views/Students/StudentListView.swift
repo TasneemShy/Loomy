@@ -206,6 +206,7 @@ struct StudentRow: View {
     private var financialSummaryView: some View {
         VStack(alignment: .trailing) {
             Text(student.balanceLabel(currency: selectedCurrency))
+                .accessibilityLabel(student.spokenBalance(currency: selectedCurrency))
                 .font(.subheadline)
                 .bold()
                 .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))

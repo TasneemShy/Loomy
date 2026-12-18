@@ -145,6 +145,7 @@ extension StudentDetailView {
     // وسم حالة الرصيد
     private var balanceBadge: some View {
         Text(student.balanceLabel(currency: selectedCurrency))
+            .accessibilityLabel(student.spokenBalance(currency: selectedCurrency))
             .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
         .font(.caption2)
         .fontWeight(.bold)
