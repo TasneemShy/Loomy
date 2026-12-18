@@ -19,7 +19,15 @@ struct DashboardView: View {
     @Query private var payments: [Payment]
     @Query private var subjects: [Subject]
     @State private var selectedMonth: String? = nil
+    @State private var chartPlotWidth: CGFloat = 0
+    @AppStorage("dashboardPeriod") private var period: DashboardPeriod = .month
+    /// Moves on at midnight, so "this month" and "up to today" stay true while the app is open.
+    @State private var now = Date.now
+    @State private var balanceList: BalanceList?
+    @State private var pickedStudent: Student?
+    @State private var openedStudent: Student?
     @State private var showsAllSubjects = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var methodIconWidth: CGFloat = 20
     @ScaledMetric(relativeTo: .body) private var statIconWidth: CGFloat = 26
     
@@ -34,13 +42,7 @@ struct DashboardView: View {
                     //  كروت الملخص المالي
                     mainFinancialCards
                     
-                    VStack(alignment: .leading) {
-                        Text("Performance")
-                            .font(.headline)
-                            .padding(.leading, 4)
-                        
-                        overallPerformanceChart
-                    }
+                    overallPerformanceChart
 
                     receivedByMethodSection
                     
@@ -54,57 +56,118 @@ struct DashboardView: View {
             .startsAtTop(in: .dashboard)
             .navigationTitle("Dashboard")
             .background(theme.background) // لون الخلفية الجديد
+            .navigationDestination(item: $openedStudent) { StudentDetailView(student: $0) }
+            // The student's page opens once the sheet has closed, so it can show its own sheets and alerts.
+            .sheet(item: $balanceList, onDismiss: {
+                openedStudent = pickedStudent
+                pickedStudent = nil
+            }) { list in
+                BalanceListView(list: list, balances: balances(list), period: period, currency: selectedCurrency) { student in
+                    pickedStudent = student
+                    balanceList = nil
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                now = .now
+            }
         }
     }
 }
 
 // MARK: - Subviews
 extension DashboardView {
-    
+    private var periodSessions: [Session] { DashboardStats.sessions(sessions, in: period, now: now) }
+    private var periodAttendance: [Attendance] { DashboardStats.attendance(attendanceRecords, in: period, now: now) }
+    private var periodPayments: [Payment] { DashboardStats.payments(payments, in: period, now: now) }
+
+    /// This month apart from the rest; for a year and all time, everything is in `rest`.
+    private func balances(_ list: BalanceList) -> BalanceSplit {
+        switch (list, period) {
+        case (.owing, .month): DashboardStats.owingByMonth(students, now: now)
+        case (.paidAhead, .month): DashboardStats.paidAheadByMonth(students, now: now)
+        case (.owing, _): BalanceSplit(rest: DashboardStats.owing(students))
+        case (.paidAhead, _): BalanceSplit(rest: DashboardStats.paidAhead(students))
+        }
+    }
+
+    /// Title of a card that follows the period switch, with the period spelled out next to it.
+    private func periodTitle(_ title: LocalizedStringKey) -> some View {
+        DashboardSectionTitle(title: title, detail: period.title)
+    }
+
     /// كروت المبالغ الكلية (ديون وأرباح)
     private var mainFinancialCards: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
+            Picker("Period", selection: $period) {
+                ForEach(DashboardPeriod.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.bottom, 4)
+
             // السطر الأول: الحالي مقابل المتوقع
-            HStack(spacing: 12) {
-                moneyCard(title: "Received", value: payments.totalReceived,
+            cardPair {
+                moneyCard(title: "Received", value: periodPayments.totalReceived,
                           icon: "wallet.pass.fill", color: theme.success, prominent: true)
-                moneyCard(title: "Earned", value: attendanceRecords.totalExpectedEarnings,
+                moneyCard(title: "Earned", value: periodAttendance.totalExpectedEarnings,
                           icon: "target", color: theme.accent, prominent: true)
             }
 
-            HStack(spacing: 12) {
-                moneyCard(title: "Still owed", value: students.totalGlobalDebt,
-                          icon: "exclamationmark.triangle.fill", color: theme.danger, prominent: false)
-                moneyCard(title: "Paid in advance", value: students.totalGlobalExtra,
-                          icon: "plus.circle.fill", color: theme.info, prominent: false)
+            cardPair {
+                balanceCard(.owing, total: students.totalGlobalDebt,
+                            icon: "exclamationmark.triangle.fill", color: theme.danger)
+                balanceCard(.paidAhead, total: students.totalGlobalExtra,
+                            icon: "plus.circle.fill", color: theme.info)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
-    
+
+    /// Two cards side by side, or one under the other at the largest text sizes, where half the width cuts the names.
+    private func cardPair(@ViewBuilder _ cards: () -> some View) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout { cards() }
+    }
+
+    /// This month's part, with the total under it when there is more. Opens the list of students behind it;
+    /// there is nothing to open when the total is 0.
+    @ViewBuilder
+    private func balanceCard(_ list: BalanceList, total: Decimal, icon: String, color: Color) -> some View {
+        let value = period == .month ? balances(list).month.reduce(0) { $0 + abs($1.amount) } : total
+        let card = moneyCard(title: list.title, value: value, total: value == total ? nil : total,
+                             icon: icon, color: color, prominent: false, opensList: total != 0)
+        if total == 0 {
+            card
+        } else {
+            Button { balanceList = list } label: { card }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows the students")
+        }
+    }
+
     /// توزيع الساعات
     private var quickStatsSection: some View {
-        VStack(alignment: .leading) {
-            Text("Quick Stats")
-                .font(.headline)
-                .padding(.leading, 4)
-                .foregroundStyle(theme.text) // للتأكد من اللون بالوضع الغامق
-                .accessibilityAddTraits(.isHeader)
-            
-            VStack(spacing: 0) {
-                statRow("Total Students", value: students.count.formatted(), icon: "person.2.fill")
-                statDivider
-                statRow("Total Sessions", value: sessions.count.formatted(), icon: "calendar")
-                statDivider
-                statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
-                statDivider
-                hoursSplit
-                statDivider
-                statRow("Total Subjects", value: subjects.count.formatted(), icon: "book.closed.fill")
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // All time counts everyone and everything; a month or a year, only what was taught in it.
+        let studentCount = period == .all ? students.count : DashboardStats.studentCount(in: periodAttendance)
+        let subjectCount = period == .all ? subjects.count : DashboardStats.subjectCount(in: periodSessions)
+
+        return VStack(spacing: 0) {
+            periodTitle("Quick Stats")
+                .padding(.top, 12)
+                .padding(.bottom, 4)
+            statRow("Total Students", value: studentCount.formatted(), icon: "person.2.fill")
+            statDivider
+            statRow("Total Sessions", value: periodSessions.count.formatted(), icon: "calendar")
+            statDivider
+            statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
+            statDivider
+            hoursSplit
+            statDivider
+            statRow("Total Subjects", value: subjectCount.formatted(), icon: "book.closed.fill")
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// In person and online next to each other, on the same left and right edges as the rows around them.
@@ -133,20 +196,18 @@ extension DashboardView {
         statRow("Online", value: hours(\.onlineHours), icon: "globe", detailColor: theme.online)
     }
 
-    private func hours(_ kind: KeyPath<Student, Double>) -> String {
-        "\(students.reduce(0) { $0 + $1[keyPath: kind] }.formatted())h"
+    private func hours(_ kind: KeyPath<HoursSplit, Double>) -> String {
+        "\(DashboardStats.hours(of: periodSessions)[keyPath: kind].formatted())h"
     }
     
     /// Money received per payment method, as share bars (R3.1).
     @ViewBuilder
     private var receivedByMethodSection: some View {
-        let totals = DashboardStats.receivedByMethod(payments, unrecordedName: String(localized: "Not recorded"))
+        let totals = DashboardStats.receivedByMethod(periodPayments, unrecordedName: String(localized: "Not recorded"))
         if !totals.isEmpty {
             let largest = totals.map(\.amount).max() ?? 1
             VStack(alignment: .leading, spacing: 14) {
-                Text("Received by Method")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
+                periodTitle("Received by Method")
                 ForEach(totals) { total in
                     methodRow(total, share: Money.double(total.amount) / max(Money.double(largest), 1))
                 }
@@ -189,14 +250,20 @@ extension DashboardView {
     }
 
     private var overallPerformanceChart: some View {
-        let months = DashboardStats.monthlyEarnings(payments.map { (date: $0.date, amount: $0.amount) })
+        let received = periodPayments.map { (date: $0.date, amount: $0.amount) }
+        let months = switch period {
+        case .month: DashboardStats.weeklyEarnings(received, now: now)
+        case .year: DashboardStats.monthlyEarnings(received)
+        case .all: DashboardStats.allEarnings(received)
+        }
         let average = DashboardStats.averageEarnings(of: months)
         // 25% headroom above the tallest bar so the selected-month bubble fits.
         let maxAmount = Money.double(months.map(\.amount).max() ?? 0)
         let yAxisUpperBound = maxAmount == 0 ? 100 : maxAmount * 1.25
 
-        return Group {
-            if months.isEmpty {
+        return VStack(alignment: .leading, spacing: 14) {
+            periodTitle("Performance")
+            if received.isEmpty {
                 Text("No payments yet.")
                     .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, minHeight: 120)
@@ -209,7 +276,7 @@ extension DashboardView {
                         )
                         .foregroundStyle(theme.accent.gradient)
                         .cornerRadius(5)
-                        .accessibilityLabel(month.month.formatted(.dateTime.month(.wide).year()))
+                        .accessibilityLabel(spokenLabel(month))
                         .accessibilityValue(month.amount.formatted(currency: selectedCurrency))
                         .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                             if selectedMonth == month.label {
@@ -218,7 +285,7 @@ extension DashboardView {
                         }
                     }
 
-                    if let average, months.count > 1 {
+                    if let average, months.count > 1, period != .month {
                         RuleMark(y: .value("Average", Money.double(average)))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
                             .foregroundStyle(theme.secondaryText)
@@ -227,18 +294,59 @@ extension DashboardView {
                                     .font(.caption2.bold())
                                     .foregroundStyle(theme.secondaryText)
                             }
-                            .accessibilityLabel("Monthly average")
+                            .accessibilityLabel("Average")
                             .accessibilityValue(average.formatted(currency: selectedCurrency))
                     }
                 }
                 .chartYScale(domain: 0...yAxisUpperBound)
                 .chartYAxis { AxisMarks(position: .leading) }
+                .chartXAxis {
+                    AxisMarks { value in
+                        AxisGridLine()
+                        AxisValueLabel {
+                            if let label = value.as(String.self), let month = months.first(where: { $0.label == label }) {
+                                monthLabel(month, among: months)
+                                    .frame(width: chartPlotWidth / CGFloat(months.count))
+                            }
+                        }
+                    }
+                }
                 .chartXSelection(value: $selectedMonth)
+                // The axis does not tell its labels how much room a month has.
+                .chartBackground { proxy in
+                    Color.clear.onChange(of: proxy.plotSize.width, initial: true) { _, width in
+                        chartPlotWidth = width
+                    }
+                }
                 .frame(height: 250)
             }
         }
         .padding()
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func spokenLabel(_ bar: MonthlyEarning) -> String {
+        guard let name = bar.name else { return bar.month.formatted(.dateTime.month(.wide).year()) }
+        return period == .month ? "\(name) \(bar.month.formatted(.dateTime.month(.wide)))" : name
+    }
+
+    /// "Dec", in smaller type when the months are tight, and "D" only when that does not fit either.
+    private func monthLabel(_ month: MonthlyEarning, among months: [MonthlyEarning]) -> some View {
+        // As wide as the widest month, so all of them switch together.
+        func label(_ format: Date.FormatStyle, _ font: Font) -> some View {
+            ZStack {
+                ForEach(months) { Text($0.name ?? $0.month.formatted(format)).hidden() }
+                Text(month.name ?? month.month.formatted(format))
+            }
+            .font(font)
+            .lineLimit(1)
+        }
+        return ViewThatFits(in: .horizontal) {
+            label(.dateTime.month(.abbreviated), .caption)
+            label(.dateTime.month(.abbreviated), .caption2)
+            label(.dateTime.month(.narrow), .caption2)
+        }
+        .foregroundStyle(theme.secondaryText)
     }
 
     /// Amount shown above the bar the user is touching.
@@ -263,13 +371,12 @@ extension DashboardView {
     }
 
     private var subjectDistributionChart: some View {
+        let sessions = periodSessions
         let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: String(localized: "No subject"))
         let slices = subjectSlices(stats)
 
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Subjects Breakdown")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            periodTitle("Subjects Breakdown")
                 .padding(.bottom, 5)
 
             if stats.isEmpty {
@@ -332,7 +439,7 @@ extension DashboardView {
             : slices
         return VStack(alignment: .leading, spacing: 14) {
             ForEach(rows) { row in
-                subjectLegendRow(row, total: max(sessions.count, 1))
+                subjectLegendRow(row, total: max(stats.reduce(0) { $0 + $1.count }, 1))
             }
             if isGrouped {
                 Button(showsAllSubjects ? "Show fewer" : "Show all \(stats.count)") {
@@ -397,7 +504,7 @@ extension DashboardView {
 extension DashboardView {
     /// One money figure. All four cards share this look: the surface color, no colored borders or shadows,
     /// and color only on the icon chip (and on the amount for debt and credit, where the color carries meaning).
-    private func moneyCard(title: LocalizedStringKey, value: Decimal, icon: String, color: Color, prominent: Bool) -> some View {
+    private func moneyCard(title: LocalizedStringKey, value: Decimal, total: Decimal? = nil, icon: String, color: Color, prominent: Bool, opensList: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: prominent ? 14 : 10) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
@@ -413,14 +520,29 @@ extension DashboardView {
                     .lineLimit(2)
             }
 
-            Text(value.formatted(currency: selectedCurrency))
-                .font(.system(prominent ? .title : .title2, design: .rounded).weight(.bold))
-                .foregroundStyle(prominent ? theme.text : (value == 0 ? theme.secondaryText : color))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+            HStack {
+                Text(value.formatted(currency: selectedCurrency))
+                    .font(.system(prominent ? .title : .title2, design: .rounded).weight(.bold))
+                    .foregroundStyle(prominent ? theme.text : (value == 0 ? theme.secondaryText : color))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                if opensList {
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(theme.secondaryText)
+                        .accessibilityHidden(true)
+                }
+            }
+            if let total {
+                Text("\(total.formatted(currency: selectedCurrency)) in total")
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryText)
+                    .padding(.top, -6)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }
