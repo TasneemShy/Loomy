@@ -27,6 +27,7 @@ struct DashboardView: View {
     @State private var pickedStudent: Student?
     @State private var openedStudent: Student?
     @State private var showsAllSubjects = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var methodIconWidth: CGFloat = 20
     @ScaledMetric(relativeTo: .body) private var statIconWidth: CGFloat = 26
     
@@ -104,14 +105,14 @@ extension DashboardView {
             .padding(.bottom, 4)
 
             // السطر الأول: الحالي مقابل المتوقع
-            HStack(spacing: 12) {
+            cardPair {
                 moneyCard(title: "Received", value: periodPayments.totalReceived,
                           icon: "wallet.pass.fill", color: theme.success, prominent: true)
                 moneyCard(title: "Earned", value: periodAttendance.totalExpectedEarnings,
                           icon: "target", color: theme.accent, prominent: true)
             }
 
-            HStack(spacing: 12) {
+            cardPair {
                 balanceCard(.owing, total: students.totalGlobalDebt,
                             icon: "exclamationmark.triangle.fill", color: theme.danger)
                 balanceCard(.paidAhead, total: students.totalGlobalExtra,
@@ -119,6 +120,13 @@ extension DashboardView {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Two cards side by side, or one under the other at the largest text sizes, where half the width cuts the names.
+    private func cardPair(@ViewBuilder _ cards: () -> some View) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout { cards() }
     }
 
     /// This month's part, with the total under it when there is more. Opens the list of students behind it;
