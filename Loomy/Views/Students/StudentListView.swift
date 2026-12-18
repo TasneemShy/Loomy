@@ -196,18 +196,7 @@ struct StudentRow: View {
         if let lastRecord = validRecords.sorted(by: { ($0.session?.date ?? .distantPast) > ($1.session?.date ?? .distantPast) }).first,
            let subject = lastRecord.session?.subject {
             
-            let isUni = subject.isUniversity
-            
-            Text(isUni ? "Uni" : "School")
-                .font(.caption2.bold())
-                .padding(.horizontal, 4)
-                .padding(.vertical, 1.5)
-                .foregroundColor(isUni ? theme.university : theme.school)
-                .clipShape(Capsule())
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(isUni ? theme.university : theme.school, lineWidth: 0.5)
-                )
+            LevelBadge(isUniversity: subject.isUniversity)
         } else {
             EmptyView()
         }

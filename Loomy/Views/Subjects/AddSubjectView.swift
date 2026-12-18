@@ -72,7 +72,7 @@ extension AddSubjectView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("IN PERSON")
                         .font(.caption2.bold())
-                        .foregroundStyle(theme.offline)
+                        .foregroundStyle(theme.inPerson)
                     
                     rateRow(label: "Solo", text: $offlineSolo)
                     rateRow(label: "Group", text: $offlineGroup)

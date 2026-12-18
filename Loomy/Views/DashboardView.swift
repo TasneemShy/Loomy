@@ -82,7 +82,7 @@ extension DashboardView {
     private var hoursBreakdownSection: some View {
         VStack(alignment: .leading) {
             HStack(spacing: 15) {
-                hourStatBox(title: "In person", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.offline)
+                hourStatBox(title: "In person", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.inPerson)
                 Divider()
                 hourStatBox(title: "Online", hours: students.reduce(0) { $0 + $1.onlineHours }, icon: "globe", color: theme.online)
             }
@@ -322,10 +322,7 @@ extension DashboardView {
 
     /// Distinct theme colors for the ring, in order; repeats only after every one is used.
     private func subjectColors(count: Int) -> [Color] {
-        // solo is left out: in some palettes it is too close to the accent to tell apart.
-        let palette = [theme.accent, theme.school, theme.info, theme.university, theme.group,
-                       theme.online, theme.success, theme.offline, theme.danger]
-        return (0..<count).map { palette[$0 % palette.count] }
+        (0..<count).map { theme.chart[$0 % theme.chart.count] }
     }
 }
 

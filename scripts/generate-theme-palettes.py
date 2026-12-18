@@ -35,13 +35,16 @@ WHITE,BLACK=(1,1,1),(0,0,0)
 # white. On dark cards the same strength glares, so only green and red (money) are strong there.
 SEEDS={
  'light':{'success':'#1F9D5B','danger':'#DB3A3A','info':'#2F78D0',
-          'online':'#6C6CC4','offline':'#A2845E','solo':'#1B93A8','group':'#A88A3A',
+          'online':'#2F78D0','inPerson':'#0097B2',
           'school':'#E06A00','university':'#9A4FCB'},
  'dark':{'success':'#2FA866','danger':'#F03A3A','info':'#4B80BF',
-         'online':'#6C6CC4','offline':'#A2845E','solo':'#3F8FA1','group':'#A88A3A',
+         'online':'#3F78D0','inPerson':'#3896A0',
          'school':'#C27C3A','university':'#9668B8'}}
-VIVID_TARGET=4.6  # these two need to sit closer to the AA minimum to keep their hue: orange turns brown, red turns pink
-VIVID={('light','school'),('dark','danger')}
+VIVID_TARGET=4.6  # these sit closer to the AA minimum to keep their hue: orange turns brown, red pink, teal grey
+VIVID={('light','school'),('light','inPerson'),('dark','danger')}
+# Chart slices, told apart from each other and free of the green and red that mean money.
+CHART=['#3D7FD9','#E08A1E','#9457C8','#1FA3A3','#D65A9A','#7C8794']
+CHART_TARGET=3.0  # WCAG minimum for graphics; slices are not text
 TEXT_TARGET=5.0       # accent, status and category colors (AA asks 4.5)
 SECONDARY_TARGET=5.5  # small captions and amounts
 GREY=(0.5,0.5,0.5)
@@ -65,7 +68,7 @@ for tid,name,tint,al,ad in THEMES:
             bg=mix(WHITE,soft,0.8 if light_tint else 0.17); surface=mix(WHITE,soft,0.1 if light_tint else 0.025)
             text=mix(BLACK,t,0.12); darker=True; aseed=h2rgb(al)
             bg,surface,text=(h2rgb(rgb2h(c)) for c in (bg,surface,text))  # use the shipped 8-bit values
-            sec=adjust(mix((0.40,0.40,0.40),t,0.2),[bg,surface],SECONDARY_TARGET,True,badge_on=surface)
+            sec=adjust(mix((0.40,0.40,0.40),t,0.1),[bg,surface],SECONDARY_TARGET,True,badge_on=surface)
         else:
             soft=mix(t,GREY,0.45)  # dark grey with a hint of the tint; near-black makes light text glare
             lift=0.16  # dark tints (Naval, Oceanic) need more of it to get away from black
@@ -73,7 +76,7 @@ for tid,name,tint,al,ad in THEMES:
             bg=mix(BLACK,soft,lift); surface=mix(BLACK,soft,lift*1.55)
             text=mix(mix(WHITE,BLACK,0.08),t,0.06); darker=False; aseed=h2rgb(ad)
             bg,surface,text=(h2rgb(rgb2h(c)) for c in (bg,surface,text))  # use the shipped 8-bit values
-            sec=adjust(mix((0.62,0.62,0.62),t,0.2),[bg,surface],SECONDARY_TARGET,False,badge_on=surface)
+            sec=adjust(mix((0.62,0.62,0.62),t,0.1),[bg,surface],SECONDARY_TARGET,False,badge_on=surface)
         tok={'background':bg,'surface':surface,'text':text,'secondaryText':sec,
              'accent':adjust(aseed,[bg,surface],TEXT_TARGET,darker)}  # tinted buttons are text
         for k,v in SEEDS[mode].items():
@@ -81,6 +84,7 @@ for tid,name,tint,al,ad in THEMES:
         # text on a filled accent (buttons): whichever of black/white reads better
         tok['onAccent']=WHITE if cr(WHITE,tok['accent'])>=cr(BLACK,tok['accent']) else BLACK
         res[mode]={k:rgb2h(v) for k,v in tok.items()}
+        res[mode]['chart']=[rgb2h(adjust(h2rgb(c),[surface],CHART_TARGET,darker)) for c in CHART]
         worst=min(cr(tok['text'],bg),cr(tok['text'],surface))
         report.append(f"{name:8} {mode:5} text {worst:5.2f}  secondary {min(cr(sec,bg),cr(sec,surface)):4.2f}  accent {min(cr(tok['accent'],bg),cr(tok['accent'],surface)):4.2f}  onAccent {cr(tok['onAccent'],tok['accent']):4.2f}  bg {res[mode]['background']} surface {res[mode]['surface']} accent {res[mode]['accent']}")
     out[tid]={'name':name,**res}
@@ -88,7 +92,7 @@ print('\n'.join(report), file=sys.stderr)
 
 # ---- Swift output ----
 t = out
-keys = ["background","surface","text","secondaryText","accent","onAccent","success","danger","info","online","offline","solo","group","school","university"]
+keys = ["background","surface","text","secondaryText","accent","onAccent","success","danger","info","online","inPerson","school","university"]
 out = []
 w = out.append
 w("//")
@@ -109,6 +113,7 @@ for pid, p in t.items():
         w("            ThemeColors(")
         vals = p[mode]
         lines = [f"                {k}: RGB(0x{vals[k][1:]})" for k in keys]
+        lines.append("                chart: [" + ", ".join(f"RGB(0x{c[1:]})" for c in vals["chart"]) + "]")
         w(",\n".join(lines))
         w("            )")
 w("        }")

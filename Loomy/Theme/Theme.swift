@@ -74,11 +74,11 @@ nonisolated struct ThemeColors: Hashable, Sendable {
     /// Neutral highlights (counts, informational stats).
     var info: RGB
     var online: RGB
-    var offline: RGB
-    var solo: RGB
-    var group: RGB
+    var inPerson: RGB
     var school: RGB
     var university: RGB
+    /// Chart slices, in order. Never the green or red that mean money.
+    var chart: [RGB]
 }
 
 // MARK: - Increase Contrast
@@ -119,9 +119,7 @@ extension ThemeColors {
         result.danger = strengthened(danger, onBadge: true)
         result.info = strengthened(info, onBadge: true)
         result.online = strengthened(online, onBadge: true)
-        result.offline = strengthened(offline, onBadge: true)
-        result.solo = strengthened(solo, onBadge: true)
-        result.group = strengthened(group, onBadge: true)
+        result.inPerson = strengthened(inPerson, onBadge: true)
         result.school = strengthened(school, onBadge: true)
         result.university = strengthened(university, onBadge: true)
         return result
@@ -214,7 +212,8 @@ nonisolated enum ThemeSettings {
 struct ThemeTokens {
     let background, surface, text, secondaryText, accent, onAccent: Color
     let success, danger, info: Color
-    let online, offline, solo, group, school, university: Color
+    let online, inPerson, school, university: Color
+    let chart: [Color]
 
     init(_ colors: ThemeColors) {
         background = colors.background.color
@@ -227,11 +226,10 @@ struct ThemeTokens {
         danger = colors.danger.color
         info = colors.info.color
         online = colors.online.color
-        offline = colors.offline.color
-        solo = colors.solo.color
-        group = colors.group.color
+        inPerson = colors.inPerson.color
         school = colors.school.color
         university = colors.university.color
+        chart = colors.chart.map(\.color)
     }
 
     init(palette: ThemePalette, colorScheme: ColorScheme, increasedContrast: Bool = false) {

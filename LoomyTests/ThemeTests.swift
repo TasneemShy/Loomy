@@ -13,8 +13,8 @@ struct ThemeContrastTests {
         let textTokens: [(String, RGB)] = [
             ("text", colors.text), ("secondaryText", colors.secondaryText), ("accent", colors.accent),
             ("success", colors.success), ("danger", colors.danger), ("info", colors.info),
-            ("online", colors.online), ("offline", colors.offline), ("solo", colors.solo),
-            ("group", colors.group), ("school", colors.school), ("university", colors.university),
+            ("online", colors.online), ("inPerson", colors.inPerson),
+            ("school", colors.school), ("university", colors.university),
         ]
         for (name, token) in textTokens {
             #expect(token.contrast(with: colors.surface) >= 4.5, "\(name) on surface, \(palette) \(isDark ? "dark" : "light")")
@@ -36,8 +36,8 @@ struct ThemeContrastTests {
         let tokens: [(String, RGB, Bool)] = [
             ("text", colors.text, false), ("secondaryText", colors.secondaryText, true), ("accent", colors.accent, false),
             ("success", colors.success, true), ("danger", colors.danger, true), ("info", colors.info, true),
-            ("online", colors.online, true), ("offline", colors.offline, true), ("solo", colors.solo, true),
-            ("group", colors.group, true), ("school", colors.school, true), ("university", colors.university, true),
+            ("online", colors.online, true), ("inPerson", colors.inPerson, true),
+            ("school", colors.school, true), ("university", colors.university, true),
         ]
         let where_ = "\(palette) \(isDark ? "dark" : "light")"
         for (name, token, onBadge) in tokens {
@@ -82,6 +82,22 @@ struct ThemeContrastTests {
         #expect(colors.university.difference(from: colors.school) >= 20, "university looks like school, \(where_)")
         #expect(colors.success.difference(from: colors.danger) >= 20, "success looks like danger, \(where_)")
         #expect(colors.school.difference(from: colors.danger) >= 20, "school looks like danger, \(where_)")
+        #expect(colors.inPerson.difference(from: colors.online) >= 20, "in person looks like online, \(where_)")
+        #expect(colors.inPerson.difference(from: colors.secondaryText) >= 20, "in person looks like the group size, \(where_)")
+        #expect(colors.inPerson.difference(from: colors.success) >= 20, "in person looks like paid, \(where_)")
+    }
+
+    @Test(arguments: cases)
+    func chartSlicesAreVisibleAndDistinct(palette: ThemePalette, isDark: Bool) {
+        let colors = palette.colors(isDark: isDark)
+        for (index, slice) in colors.chart.enumerated() {
+            #expect(slice.contrast(with: colors.surface) >= 3, "slice \(index)")
+            #expect(slice.difference(from: colors.danger) >= 20, "slice \(index) looks like money owed")
+            #expect(slice.difference(from: colors.success) >= 20, "slice \(index) looks like money paid")
+            for other in colors.chart[(index + 1)...] {
+                #expect(slice.difference(from: other) >= 20, "slice \(index) looks like another")
+            }
+        }
     }
 
     @Test(arguments: cases)

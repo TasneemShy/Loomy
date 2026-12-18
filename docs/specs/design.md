@@ -19,7 +19,7 @@ enum ThemePalette: String { case loomy, oceanic, berry, earth, naval, misty }   
 enum Appearance: String { case system, light, dark }                             // separate setting
 extension ThemePalette { func colors(isDark: Bool) -> ThemeColors }              // generated hex (RGB) values
 struct ThemeTokens { let background, surface, text, secondaryText, accent, onAccent,
-                     success, danger, info, online, offline, solo, group, school, university: Color }
+                     success, danger, info, online, inPerson, school, university: Color; chart: [Color] }
 extension EnvironmentValues { @Entry var theme: ThemeTokens }
 ```
 

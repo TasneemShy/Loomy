@@ -115,7 +115,7 @@ extension StudentDetailView {
     // شريط إحصائيات الساعات (أفقي)
     private var hoursStatsBar: some View {
         HStack(alignment: .center) {
-            hourStatItem(label: "In person", value: student.offlineHours, color: theme.offline)
+            hourStatItem(label: "In person", value: student.offlineHours, color: theme.inPerson)
             Divider().frame(height: 30)
             hourStatItem(label: "Online", value: student.onlineHours, color: theme.online)
             Divider().frame(height: 30)
@@ -304,49 +304,24 @@ extension StudentDetailView {
                     .font(.headline)
                 
                 if let isUni = record.session?.subject?.isUniversity {
-                    Text(isUni ? "Uni" : "School")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(isUni ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
-                        .foregroundColor(isUni ? theme.university : theme.school)
-                        .clipShape(Capsule())
-                    
+                    LevelBadge(isUniversity: isUni)
                 }
                 
                 Spacer()
                 
                 HStack(spacing: 4) {
                     if let isOnline = record.session?.isOnline {
-                        statusBadge(text: isOnline ? "Online" : "In person",
-                                    icon: isOnline ? "globe" : "house.fill",
-                                    color: isOnline ? theme.online : theme.offline)
+                        PlaceBadge(isOnline: isOnline)
                     }
                     
                     if let studentCount = record.session?.attendanceRecords.count {
-                        statusBadge(text: studentCount > 1 ? "\(studentCount)" : "1",
-                                    icon: studentCount > 1 ? "person.2.fill" : "person.fill",
-                                    color: studentCount > 1 ? theme.group : theme.solo)
+                        GroupSizeBadge(count: studentCount)
                     }
                 }
             }
             financialDetailRow(for: record, allocation: allocation)
         }
         .padding(.vertical, 4)
-    }
-    
-    // الوسوم الصغيرة (In person/Online, Solo/Group)
-    private func statusBadge(text: String, icon: String, color: Color) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-            Text(text)
-        }
-        .font(.caption2.bold()) // scales with Dynamic Type
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .background(theme.badgeFill(color))
-        .foregroundColor(color)
-        .clipShape(Capsule())
     }
     
     // تفاصيل المبلغ والتوقيت أسفل الحصة

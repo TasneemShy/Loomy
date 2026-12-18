@@ -15,216 +15,204 @@ extension ThemePalette {
                 background: RGB(0xE9F2F1),
                 surface: RGB(0xFCFDFD),
                 text: RGB(0x0F1818),
-                secondaryText: RGB(0x505B5A),
+                secondaryText: RGB(0x545A5A),
                 accent: RGB(0x017279),
                 onAccent: RGB(0xFFFFFF),
                 success: RGB(0x166D3F),
                 danger: RGB(0xB52121),
                 info: RGB(0x2660A6),
-                online: RGB(0x5353BA),
-                offline: RGB(0x715C41),
-                solo: RGB(0x136877),
-                group: RGB(0x715D27),
+                online: RGB(0x2660A6),
+                inPerson: RGB(0x006F83),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637BA)
+                university: RGB(0x8637BA),
+                chart: [RGB(0x3D7FD9), RGB(0xD1811C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.loomy, true):
             ThemeColors(
                 background: RGB(0x141B1A),
                 surface: RGB(0x202A29),
                 text: RGB(0xE4E9E8),
-                secondaryText: RGB(0xB1BCBB),
+                secondaryText: RGB(0xB6BBBB),
                 accent: RGB(0x80CBC4),
                 onAccent: RGB(0x000000),
                 success: RGB(0x37C678),
                 danger: RGB(0xF68282),
                 info: RGB(0x92B2D8),
-                online: RGB(0xABABDD),
-                offline: RGB(0xC0AC92),
-                solo: RGB(0x75BAC9),
-                group: RGB(0xC8AC60),
+                online: RGB(0x90B1E4),
+                inPerson: RGB(0x5EBDC7),
                 school: RGB(0xD6A576),
-                university: RGB(0xC0A5D5)
+                university: RGB(0xC0A5D5),
+                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.oceanic, false):
             ThemeColors(
                 background: RGB(0xDAF0F0),
                 surface: RGB(0xFAFDFD),
                 text: RGB(0x001616),
-                secondaryText: RGB(0x415E5E),
+                secondaryText: RGB(0x4C5B5B),
                 accent: RGB(0x1F6671),
                 onAccent: RGB(0xFFFFFF),
                 success: RGB(0x166D3F),
                 danger: RGB(0xB42121),
                 info: RGB(0x255FA5),
-                online: RGB(0x5252B9),
-                offline: RGB(0x715C41),
-                solo: RGB(0x136877),
-                group: RGB(0x715D27),
+                online: RGB(0x255FA5),
+                inPerson: RGB(0x006E82),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637B9)
+                university: RGB(0x8637B9),
+                chart: [RGB(0x3D7FD9), RGB(0xD0801C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.oceanic, true):
             ThemeColors(
                 background: RGB(0x0A1C1B),
                 surface: RGB(0x102B2B),
                 text: RGB(0xDDE8E7),
-                secondaryText: RGB(0xA2BDBC),
+                secondaryText: RGB(0xADBABA),
                 accent: RGB(0x6CBFC4),
                 onAccent: RGB(0x000000),
                 success: RGB(0x37C578),
                 danger: RGB(0xF57B7B),
                 info: RGB(0x8FB0D7),
-                online: RGB(0xA8A8DC),
-                offline: RGB(0xBEA98E),
-                solo: RGB(0x72B8C8),
-                group: RGB(0xC6A95A),
+                online: RGB(0x8DAFE3),
+                inPerson: RGB(0x5BBBC6),
                 school: RGB(0xD5A271),
-                university: RGB(0xBEA1D3)
+                university: RGB(0xBEA1D3),
+                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.berry, false):
             ThemeColors(
                 background: RGB(0xF7EAEF),
                 surface: RGB(0xFEFCFD),
                 text: RGB(0x1D1015),
-                secondaryText: RGB(0x64545A),
+                secondaryText: RGB(0x5F575A),
                 accent: RGB(0x9B4B66),
                 onAccent: RGB(0xFFFFFF),
                 success: RGB(0x166D3F),
                 danger: RGB(0xB42121),
                 info: RGB(0x255FA5),
-                online: RGB(0x5252B9),
-                offline: RGB(0x715C41),
-                solo: RGB(0x136877),
-                group: RGB(0x715D27),
+                online: RGB(0x255FA5),
+                inPerson: RGB(0x006E82),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637BA)
+                university: RGB(0x8637BA),
+                chart: [RGB(0x3D7FD9), RGB(0xD0801C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.berry, true):
             ThemeColors(
                 background: RGB(0x20161A),
                 surface: RGB(0x322328),
                 text: RGB(0xEBE5E7),
-                secondaryText: RGB(0xC4B5BA),
+                secondaryText: RGB(0xBEB6B9),
                 accent: RGB(0xEA94C4),
                 onAccent: RGB(0x000000),
                 success: RGB(0x36C175),
                 danger: RGB(0xF68282),
                 info: RGB(0x8FB0D7),
-                online: RGB(0xA9A9DC),
-                offline: RGB(0xBFAB91),
-                solo: RGB(0x70B7C7),
-                group: RGB(0xC7AB5E),
+                online: RGB(0x8DAFE3),
+                inPerson: RGB(0x57BAC4),
                 school: RGB(0xD6A475),
-                university: RGB(0xBFA3D4)
+                university: RGB(0xBFA3D4),
+                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.earth, false):
             ThemeColors(
                 background: RGB(0xF6EFED),
                 surface: RGB(0xFEFDFC),
                 text: RGB(0x1C1513),
-                secondaryText: RGB(0x5F5754),
+                secondaryText: RGB(0x5D5857),
                 accent: RGB(0x8E5757),
                 onAccent: RGB(0xFFFFFF),
                 success: RGB(0x166D3F),
                 danger: RGB(0xB52121),
                 info: RGB(0x2660A6),
-                online: RGB(0x5353BA),
-                offline: RGB(0x715C41),
-                solo: RGB(0x136877),
-                group: RGB(0x715D27),
+                online: RGB(0x2660A6),
+                inPerson: RGB(0x006F83),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637BA)
+                university: RGB(0x8637BA),
+                chart: [RGB(0x3D7FD9), RGB(0xD1811C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.earth, true):
             ThemeColors(
                 background: RGB(0x1E1917),
                 surface: RGB(0x2E2724),
                 text: RGB(0xEBE7E6),
-                secondaryText: RGB(0xC1B9B6),
+                secondaryText: RGB(0xBEBAB9),
                 accent: RGB(0xE3D0B8),
                 onAccent: RGB(0x000000),
                 success: RGB(0x37C578),
                 danger: RGB(0xF68585),
                 info: RGB(0x92B2D8),
-                online: RGB(0xABABDD),
-                offline: RGB(0xC1AD93),
-                solo: RGB(0x74B9C9),
-                group: RGB(0xC9AD62),
+                online: RGB(0x90B1E4),
+                inPerson: RGB(0x5CBCC6),
                 school: RGB(0xD7A678),
-                university: RGB(0xC1A6D5)
+                university: RGB(0xC1A6D5),
+                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.naval, false):
             ThemeColors(
                 background: RGB(0xE4E8EC),
                 surface: RGB(0xFBFCFC),
                 text: RGB(0x0A0E12),
-                secondaryText: RGB(0x53595E),
+                secondaryText: RGB(0x56595B),
                 accent: RGB(0x34507E),
                 onAccent: RGB(0xFFFFFF),
                 success: RGB(0x156C3F),
                 danger: RGB(0xB32121),
                 info: RGB(0x255FA5),
-                online: RGB(0x5252B9),
-                offline: RGB(0x715C41),
-                solo: RGB(0x136877),
-                group: RGB(0x715D27),
+                online: RGB(0x255FA5),
+                inPerson: RGB(0x006E82),
                 school: RGB(0xA24C00),
-                university: RGB(0x8536B8)
+                university: RGB(0x8536B8),
+                chart: [RGB(0x3D7FD9), RGB(0xD0801C), RGB(0x9457C8), RGB(0x1FA2A2), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.naval, true):
             ThemeColors(
                 background: RGB(0x161A1D),
                 surface: RGB(0x22282D),
                 text: RGB(0xE2E4E5),
-                secondaryText: RGB(0xB5BABD),
+                secondaryText: RGB(0xB6B9BB),
                 accent: RGB(0xE0CE84),
                 onAccent: RGB(0x000000),
                 success: RGB(0x37C477),
                 danger: RGB(0xF58181),
                 info: RGB(0x91B1D8),
-                online: RGB(0xAAAADD),
-                offline: RGB(0xBFAB91),
-                solo: RGB(0x72B8C8),
-                group: RGB(0xC7AB5E),
+                online: RGB(0x8FB0E4),
+                inPerson: RGB(0x5CBCC6),
                 school: RGB(0xD6A374),
-                university: RGB(0xBFA3D4)
+                university: RGB(0xBFA3D4),
+                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.misty, false):
             ThemeColors(
                 background: RGB(0xF6F3E9),
                 surface: RGB(0xFEFEFC),
                 text: RGB(0x1D1D1B),
-                secondaryText: RGB(0x5A5A58),
+                secondaryText: RGB(0x595958),
                 accent: RGB(0x307269),
                 onAccent: RGB(0xFFFFFF),
                 success: RGB(0x166D3F),
                 danger: RGB(0xB62121),
                 info: RGB(0x2660A6),
-                online: RGB(0x5353BA),
-                offline: RGB(0x725D42),
-                solo: RGB(0x136978),
-                group: RGB(0x735E28),
+                online: RGB(0x2660A6),
+                inPerson: RGB(0x006F83),
                 school: RGB(0xA34D00),
-                university: RGB(0x8737BB)
+                university: RGB(0x8737BB),
+                chart: [RGB(0x3D7FD9), RGB(0xD1811C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         case (.misty, true):
             ThemeColors(
                 background: RGB(0x1F1E1D),
                 surface: RGB(0x302F2D),
                 text: RGB(0xEBEBEA),
-                secondaryText: RGB(0xC6C5C3),
+                secondaryText: RGB(0xC5C5C4),
                 accent: RGB(0x8CC9BE),
                 onAccent: RGB(0x000000),
                 success: RGB(0x52CF8B),
                 danger: RGB(0xF79494),
                 info: RGB(0xA0BCDD),
-                online: RGB(0xB6B6E2),
-                offline: RGB(0xC9B7A1),
-                solo: RGB(0x88C3D0),
-                group: RGB(0xD0B877),
+                online: RGB(0x9FBCE8),
+                inPerson: RGB(0x74C6CE),
                 school: RGB(0xDCB28A),
-                university: RGB(0xC9B1DA)
+                university: RGB(0xC9B1DA),
+                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x985DCA), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
             )
         }
     }

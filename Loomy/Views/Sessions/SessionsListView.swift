@@ -170,7 +170,7 @@ struct SessionRow: View {
                 Text(session.subject?.name ?? "DELETED SUBJECT")
                     .font(.headline)
                 
-                levelBadge
+                LevelBadge(isUniversity: session.subject?.isUniversity == true)
                 
                 Spacer()
                 
@@ -191,46 +191,11 @@ struct SessionRow: View {
                 Spacer()
                 
                 HStack(spacing: 4) {
-                    statusBadge(
-                        text: session.isOnline ? "Online" : "In person",
-                        icon: session.isOnline ? "globe" : "house.fill",
-                        color: session.isOnline ? theme.online : theme.offline
-                    )
-                    
-                    let studentCount = session.attendanceRecords.count
-                    statusBadge(
-                        text: studentCount > 1 ? "\(studentCount)" : "1",
-                        icon: studentCount > 1 ? "person.2.fill" : "person.fill",
-                        color: studentCount > 1 ? theme.group : theme.solo
-                    )
+                    PlaceBadge(isOnline: session.isOnline)
+                    GroupSizeBadge(count: session.attendanceRecords.count)
                 }
             }
         }
         .padding(.vertical, 2)
-    }
-    
-    // وسم مستوى الدراسة
-    private var levelBadge: some View {
-        Text(session.subject?.isUniversity == true ? "Uni" : "School")
-            .font(.caption2)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(session.subject?.isUniversity == true ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
-            .foregroundColor(session.subject?.isUniversity == true ? theme.university : theme.school)
-            .clipShape(Capsule())
-    }
-    
-    // تصميم الوسوم الصغيرة (In person/Online, Group/Solo)
-    private func statusBadge(text: String, icon: String, color: Color) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: icon)
-            Text(text)
-        }
-        .font(.caption2.bold()) // scales with Dynamic Type
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .background(theme.badgeFill(color))
-        .foregroundColor(color)
-        .clipShape(Capsule())
     }
 }
