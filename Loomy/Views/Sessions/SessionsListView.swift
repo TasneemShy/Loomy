@@ -62,6 +62,7 @@ struct SessionsListView: View {
                 if displayedSessions.isEmpty {
                     // حالة لا يوجد حصص (Empty State)
                     contentUnavailableView
+                        .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 } else {
@@ -128,19 +129,28 @@ extension SessionsListView {
 
 // MARK: - Logic & Helpers
 extension SessionsListView {
+    /// Short enough to sit between the calendar and the tab bar without scrolling.
     private var contentUnavailableView: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 14) {
             Image(systemName: "calendar.badge.exclamationmark")
-                .font(.largeTitle)
+                .font(.title2)
                 .foregroundStyle(theme.accent)
-            Text("No Sessions Today")
-                .font(.headline)
-            Text("Tap another date or add a new session.")
-                .font(.subheadline)
-                .foregroundStyle(theme.secondaryText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Calendar.current.isDateInToday(selectedDate)
+                     ? "No sessions today"
+                     : "No sessions on \(selectedDate.formatted(date: .abbreviated, time: .omitted))")
+                    .font(.headline)
+                Text("Tap another date or add a new session.")
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryText)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 200)
-        .listRowBackground(Color.clear)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
     
     private func deleteSessions(offsets: IndexSet) {
