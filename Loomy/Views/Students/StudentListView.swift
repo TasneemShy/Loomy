@@ -23,40 +23,11 @@ struct StudentListView: View {
     // MARK: - Computed Properties
     /// منطق الفلترة والترتيب المدمج
     var filteredAndSortedStudents: [Student] {
-        // 1. الفلترة حسب البحث
-        var result = students.filter { student in
-            searchText.isEmpty || student.name.localizedCaseInsensitiveContains(searchText)
-        }
-        
-        // 2. الترتيب حسب الخيار المختار
-        switch sortOption {
-        case .name:
-            result.sort { $0.name < $1.name }
-        case .debt:
-            // المدينون (الرصيد السالب الأقل) أولاً
-            result.sort { $0.balance < $1.balance }
-        case .recent:
-            // الأحدث تاريخاً في الحصص يظهر أولاً
-            result.sort { (s1, s2) -> Bool in
-                let date1 = s1.attendanceRecords.compactMap { $0.session?.date }.max() ?? .distantPast
-                let date2 = s2.attendanceRecords.compactMap { $0.session?.date }.max() ?? .distantPast
-                return date1 > date2
-            }
-        }
-        return result
+        StudentRows.rows(of: students, matching: searchText, sortedBy: sortOption)
     }
     
     var groupedStudents: [(key: Character, value: [Student])] {
-        // 1. فلترة الطلاب أولاً حسب البحث
-        let filtered = filteredAndSortedStudents
-        
-        // 2. تجميعهم حسب أول حرف
-        let grouped = Dictionary(grouping: filtered) { student in
-            student.name.first?.uppercased().first ?? "#"
-        }
-        
-        // 3. تحويلهم لـ Array مرتبة عشان الـ List يقبلهم
-        return grouped.sorted { $0.key < $1.key }
+        StudentRows.sections(of: filteredAndSortedStudents)
     }
 
     // MARK: - Main Body
@@ -70,17 +41,18 @@ struct StudentListView: View {
                             ForEach(section.value) { student in
                                 studentLink(for: student)
                             }
+                            .onDelete { deleteStudents(at: $0, from: section.value) }
                         }
                     }
-                    .onDelete(perform: deleteStudents)
                     .listRowBackground(theme.surface)
                 } else {
-                    ForEach(filteredAndSortedStudents) { student in
+                    let rows = filteredAndSortedStudents
+                    ForEach(rows) { student in
                         NavigationLink(destination: StudentDetailView(student: student)) {
                             StudentRow(student: student)
                         }
                     }
-                    .onDelete(perform: deleteStudents)
+                    .onDelete { deleteStudents(at: $0, from: rows) }
                     .listRowBackground(theme.surface)
                 }
             }
@@ -144,10 +116,8 @@ extension StudentListView {
 
 // MARK: - Logic & Helpers
 extension StudentListView {
-    private func deleteStudents(offsets: IndexSet) {
-        for index in offsets {
-            modelContext.delete(students[index])
-        }
+    private func deleteStudents(at offsets: IndexSet, from rows: [Student]) {
+        StudentRows.delete(at: offsets, from: rows, in: modelContext)
         saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the student."))
     }
 }

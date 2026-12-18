@@ -1,0 +1,71 @@
+//
+//  ListRows.swift
+//  Loomy
+//
+//  The rows the Sessions and Students lists show, and deleting the swiped ones.
+//  Swipe offsets count the rows on screen, so a delete always takes the same array the rows were drawn from.
+//
+
+import Foundation
+import SwiftData
+
+enum SessionRows {
+    /// The sessions on `day`, in the chosen order.
+    static func rows(of sessions: [Session], on day: Date, sortedBy option: SessionSortOption) -> [Session] {
+        var result = sessions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }
+        switch option {
+        case .date:
+            // بما أنهم بنفس اليوم، الترتيب هنا سيكون حسب "الوقت" (الساعة)
+            result.sort { $0.date > $1.date }
+        case .subject:
+            result.sort { ($0.subject?.name ?? "Z") < ($1.subject?.name ?? "Z") }
+        case .online:
+            result.sort { ($0.isOnline ? 0 : 1) > ($1.isOnline ? 0 : 1) }
+        }
+        return result
+    }
+
+    static func delete(at offsets: IndexSet, from rows: [Session], in context: ModelContext) {
+        for index in offsets {
+            SessionPayments.delete(rows[index], in: context)
+        }
+    }
+}
+
+enum StudentRows {
+    /// The students matching `search`, in the chosen order.
+    static func rows(of students: [Student], matching search: String, sortedBy option: SortOption) -> [Student] {
+        var result = students.filter { student in
+            search.isEmpty || student.name.localizedCaseInsensitiveContains(search)
+        }
+        switch option {
+        case .name:
+            result.sort { $0.name < $1.name }
+        case .debt:
+            // المدينون (الرصيد السالب الأقل) أولاً
+            result.sort { $0.balance < $1.balance }
+        case .recent:
+            // الأحدث تاريخاً في الحصص يظهر أولاً
+            result.sort { (s1, s2) -> Bool in
+                let date1 = s1.attendanceRecords.compactMap { $0.session?.date }.max() ?? .distantPast
+                let date2 = s2.attendanceRecords.compactMap { $0.session?.date }.max() ?? .distantPast
+                return date1 > date2
+            }
+        }
+        return result
+    }
+
+    /// `rows` grouped by first letter for the A to Z list.
+    static func sections(of rows: [Student]) -> [(key: Character, value: [Student])] {
+        let grouped = Dictionary(grouping: rows) { student in
+            student.name.first?.uppercased().first ?? "#"
+        }
+        return grouped.sorted { $0.key < $1.key }
+    }
+
+    static func delete(at offsets: IndexSet, from rows: [Student], in context: ModelContext) {
+        for index in offsets {
+            context.delete(rows[index])
+        }
+    }
+}
