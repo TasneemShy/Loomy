@@ -115,7 +115,7 @@ extension StudentDetailView {
     // شريط إحصائيات الساعات (أفقي)
     private var hoursStatsBar: some View {
         HStack(alignment: .center) {
-            hourStatItem(label: "Offline", value: student.offlineHours, color: theme.offline)
+            hourStatItem(label: "In person", value: student.offlineHours, color: theme.offline)
             Divider().frame(height: 30)
             hourStatItem(label: "Online", value: student.onlineHours, color: theme.online)
             Divider().frame(height: 30)
@@ -318,7 +318,7 @@ extension StudentDetailView {
                 
                 HStack(spacing: 4) {
                     if let isOnline = record.session?.isOnline {
-                        statusBadge(text: isOnline ? "On" : "Off",
+                        statusBadge(text: isOnline ? "Online" : "In person",
                                     icon: isOnline ? "globe" : "house.fill",
                                     color: isOnline ? theme.online : theme.offline)
                     }
@@ -335,7 +335,7 @@ extension StudentDetailView {
         .padding(.vertical, 4)
     }
     
-    // الوسوم الصغيرة (On/Off, Solo/Group)
+    // الوسوم الصغيرة (In person/Online, Solo/Group)
     private func statusBadge(text: String, icon: String, color: Color) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon)

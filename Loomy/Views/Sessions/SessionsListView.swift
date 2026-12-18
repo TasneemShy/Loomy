@@ -155,7 +155,7 @@ extension SessionsListView {
 enum SessionSortOption: String, CaseIterable {
     case date = "Latest"
     case subject = "Subject"
-    case online = "Offline/Online"
+    case online = "In person/Online"
 }
 
 // MARK: - SessionRow Component
@@ -192,7 +192,7 @@ struct SessionRow: View {
                 
                 HStack(spacing: 4) {
                     statusBadge(
-                        text: session.isOnline ? "On" : "Off",
+                        text: session.isOnline ? "Online" : "In person",
                         icon: session.isOnline ? "globe" : "house.fill",
                         color: session.isOnline ? theme.online : theme.offline
                     )
@@ -220,7 +220,7 @@ struct SessionRow: View {
             .clipShape(Capsule())
     }
     
-    // تصميم الوسوم الصغيرة (On/Off, Group/Solo)
+    // تصميم الوسوم الصغيرة (In person/Online, Group/Solo)
     private func statusBadge(text: String, icon: String, color: Color) -> some View {
         HStack(spacing: 3) {
             Image(systemName: icon)

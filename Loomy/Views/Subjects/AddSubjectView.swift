@@ -70,7 +70,7 @@ extension AddSubjectView {
             HStack(alignment: .top, spacing: 0) {
                 // --- العمود الأيسر: Offline ---
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("OFFLINE")
+                    Text("IN PERSON")
                         .font(.caption2.bold())
                         .foregroundStyle(theme.offline)
                     

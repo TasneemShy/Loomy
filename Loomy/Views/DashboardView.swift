@@ -82,7 +82,7 @@ extension DashboardView {
     private var hoursBreakdownSection: some View {
         VStack(alignment: .leading) {
             HStack(spacing: 15) {
-                hourStatBox(title: "Offline", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.offline)
+                hourStatBox(title: "In person", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.offline)
                 Divider()
                 hourStatBox(title: "Online", hours: students.reduce(0) { $0 + $1.onlineHours }, icon: "globe", color: theme.online)
             }
