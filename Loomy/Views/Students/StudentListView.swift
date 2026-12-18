@@ -84,6 +84,7 @@ struct StudentListView: View {
                     .listRowBackground(theme.surface)
                 }
             }
+            .startsAtTop(in: .students)
             .navigationTitle("Students")
             .searchable(text: $searchText, prompt: "Search for a student...")
             .toolbar { toolbarContent }

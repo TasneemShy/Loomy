@@ -57,6 +57,7 @@ struct DashboardView: View {
                 }
                 .padding()
             }
+            .startsAtTop(in: .dashboard)
             .navigationTitle("Dashboard")
             .background(theme.background) // لون الخلفية الجديد
             .navigationDestination(item: $openedStudent) { StudentDetailView(student: $0) }
