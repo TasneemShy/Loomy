@@ -36,3 +36,11 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Before submitting: join the Apple Developer Program (99 USD a year), sign the Paid Apps Agreement with bank and tax details, apply for the Small Business Program (15% instead of 30%), publish privacy policy and support pages, try it with a few tutors through TestFlight.
   - No subscription at first: without a server there is no running cost to cover. Revisit it if sync is added.
   - Q5 first: final price, EU availability, and whether the repository stays public.
+- [ ] **T14 `feat/ipad-layout`**: make Loomy feel at home on iPad. _After the QA run; before the App Store release. R5.4_
+  - The app already builds and runs on iPad (one app, one App Store page). Seen on an iPad simulator on 2026-12-18: the tabs move to the top and the dashboard works in both directions, but cards and rows stretch across the whole screen, and the Sessions calendar shows days of the months before and after next to the current one.
+  - Fix the Sessions calendar so only one month shows.
+  - Keep content at a comfortable reading width.
+  - Students: the list on the left and the chosen student on the right; one column when the window is narrow.
+  - Check every screen, sheet and form in portrait, landscape and a narrow window, light and dark, and add iPad checks to `docs/qa/test-plan.md`. Settings, the forms and the student page have not been looked at on iPad yet.
+  - App Store: iPad screenshots are needed too.
+  - Not included: syncing between iPhone and iPad (Q2, later). Each device keeps its own data, and restoring a backup replaces what is there instead of combining it, so say this clearly to people who use both.

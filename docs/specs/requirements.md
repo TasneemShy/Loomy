@@ -45,6 +45,7 @@ online and in person, paid per session, in advance or late, by different payment
 - R5.1 Unit tests for pricing, balances, payment allocation, migration and theme contrast.
 - R5.2 CI builds and tests every PR.
 - R5.3 Supports Dynamic Type, VoiceOver labels on charts and custom controls, and right-to-left layout.
+- R5.4 Every screen works on iPad in portrait, landscape and a narrow window, without stretched or cut content.
 
 ## R6 Loomy Pro
 
