@@ -21,6 +21,7 @@ struct DashboardView: View {
     @State private var selectedMonth: String? = nil
     @State private var showsAllSubjects = false
     @ScaledMetric(relativeTo: .subheadline) private var methodIconWidth: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var statIconWidth: CGFloat = 26
     
     // ربط العملة بالإعدادات
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -80,46 +81,38 @@ extension DashboardView {
     }
     
     /// توزيع الساعات
-    private var hoursBreakdownSection: some View {
-        VStack(alignment: .leading) {
-            HStack(spacing: 15) {
-                hourStatBox(title: "In person", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.inPerson)
-                Divider()
-                hourStatBox(title: "Online", hours: students.reduce(0) { $0 + $1.onlineHours }, icon: "globe", color: theme.online)
-            }
-        }
-    }
-    
     private var quickStatsSection: some View {
         VStack(alignment: .leading) {
             Text("Quick Stats")
                 .font(.headline)
                 .padding(.leading, 4)
                 .foregroundStyle(theme.text) // للتأكد من اللون بالوضع الغامق
+                .accessibilityAddTraits(.isHeader)
             
             VStack(spacing: 0) {
-                // 1. إجمالي الطلاب
-                statRow(title: "Total Students", value: "\(students.count)", icon: "person.2.fill")
-                Divider().padding(.leading, 44)
-                    
-                // 2. إجمالي الحصص
-                statRow(title: "Total Sessions", value: "\(sessions.count)", icon: "calendar")
-                Divider().padding(.leading, 44)
-                
-                // 3.1. إجمالي الساعات الكلية
-                let totalHours = students.reduce(0) { $0 + $1.totalHours }
-                statRow(title: "Total Hours", value: "\(totalHours.formatted())h", icon: "clock.fill")
-                Divider().padding(.leading, 44)
-                
-                // 3.2. تفاصيل الساعات (Online vs Offline)
-                hoursBreakdownSection
-                Divider().padding(.leading, 44)
-
-                // 4. إجمالي المواد
-                statRow(title: "Total Subjects", value: "\(subjects.count)", icon: "book.closed.fill")
+                statRow("Total Students", value: students.count.formatted(), icon: "person.2.fill")
+                statDivider
+                statRow("Total Sessions", value: sessions.count.formatted(), icon: "calendar")
+                statDivider
+                // The two kinds of hours belong to the total above them, so no divider in between.
+                VStack(spacing: 10) {
+                    statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
+                        .padding(.bottom, -8)
+                    statRow("In person", value: hours(\.offlineHours), icon: "house.fill", detailColor: theme.inPerson)
+                    statRow("Online", value: hours(\.onlineHours), icon: "globe", detailColor: theme.online)
+                }
+                .padding(.bottom, 14)
+                statDivider
+                statRow("Total Subjects", value: subjects.count.formatted(), icon: "book.closed.fill")
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
             .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+    }
+
+    private func hours(_ kind: KeyPath<Student, Double>) -> String {
+        "\(students.reduce(0) { $0 + $1[keyPath: kind] }.formatted())h"
     }
     
     /// Money received per payment method, as share bars (R3.1).
@@ -410,47 +403,30 @@ extension DashboardView {
         .accessibilityElement(children: .combine)
     }
 
-    private func hourStatBox(title: String, hours: Double, icon: String, color: Color) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.caption)
-                .foregroundStyle(color)
-                .frame(width: 20)
-            
-            Text(title)
-                .font(.caption)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
-            
-            Spacer()
-            
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
-                Text("\(hours.formatted())")
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(color)
-                
-                Text("hrs")
-                    .font(.caption2)
-                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    private var statSpacing: CGFloat { 12 }
+
+    /// Starts where the titles start, so icons, titles and numbers each keep one straight column.
+    private var statDivider: some View {
+        Divider().padding(.leading, statIconWidth + statSpacing)
     }
-    
-    private func statRow(title: String, value: String, icon: String) -> some View {
-        HStack {
+
+    /// One line of Quick Stats. A `detailColor` makes it a smaller line that belongs to the one above.
+    private func statRow(_ title: LocalizedStringKey, value: String, icon: String, detailColor: Color? = nil) -> some View {
+        HStack(spacing: statSpacing) {
             Image(systemName: icon)
-                .frame(width: 24)
-                .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
+                .frame(width: statIconWidth)
+                .foregroundStyle(detailColor ?? theme.secondaryText)
+                .accessibilityHidden(true)
             Text(title)
+                .foregroundStyle(detailColor == nil ? theme.text : theme.secondaryText)
             Spacer()
             Text(value)
                 .bold()
+                .monospacedDigit()
+                .foregroundStyle(detailColor ?? theme.text)
         }
-        .padding()
+        .font(detailColor == nil ? .body : .subheadline)
+        .padding(.vertical, detailColor == nil ? 14 : 0)
+        .accessibilityElement(children: .combine)
     }
 }
