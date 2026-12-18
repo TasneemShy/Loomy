@@ -22,24 +22,7 @@ struct SessionsListView: View {
     
     // MARK: - Computed Properties
     private var displayedSessions: [Session] {
-        // المرحلة الأولى: التصفية حسب التاريخ (Filtering)
-        let filtered = sessions.filter { session in
-            Calendar.current.isDate(session.date, inSameDayAs: selectedDate)
-        }
-        
-        // المرحلة الثانية: الترتيب (Sorting)
-        var result = filtered
-        switch sortOption {
-        case .date:
-            // بما أنهم بنفس اليوم، الترتيب هنا سيكون حسب "الوقت" (الساعة)
-            result.sort { $0.date > $1.date }
-        case .subject:
-            result.sort { ($0.subject?.name ?? "Z") < ($1.subject?.name ?? "Z") }
-        case .online:
-            result.sort { ($0.isOnline ? 0 : 1) > ($1.isOnline ? 0 : 1) }
-        }
-        
-        return result
+        SessionRows.rows(of: sessions, on: selectedDate, sortedBy: sortOption)
     }
     
     // MARK: - Main Body
@@ -68,12 +51,13 @@ struct SessionsListView: View {
                 } else {
                     // عرض الحصص المفلترة
                     Section("Sessions for \(selectedDate.formatted(date: .abbreviated, time: .omitted))") {
-                        ForEach(displayedSessions) { session in
+                        let rows = displayedSessions
+                        ForEach(rows) { session in
                             NavigationLink(destination: SessionDetailView(session: session)) {
                                 SessionRow(session: session)
                             }
                         }
-                        .onDelete(perform: deleteSessions) // الحذف رح يضل شغال 100%
+                        .onDelete { deleteSessions(at: $0, from: rows) }
                         .listRowBackground(theme.surface)
                     }
                 }
@@ -147,10 +131,8 @@ extension SessionsListView {
         .accessibilityElement(children: .combine)
     }
     
-    private func deleteSessions(offsets: IndexSet) {
-        for index in offsets {
-            SessionPayments.delete(sessions[index], in: modelContext)
-        }
+    private func deleteSessions(at offsets: IndexSet, from rows: [Session]) {
+        SessionRows.delete(at: offsets, from: rows, in: modelContext)
         saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the session."))
     }
 }

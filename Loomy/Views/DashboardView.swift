@@ -157,14 +157,9 @@ extension DashboardView {
                 statDivider
                 statRow("Total Sessions", value: periodSessions.count.formatted(), icon: "calendar")
                 statDivider
-                // The two kinds of hours belong to the total above them, so no divider in between.
-                VStack(spacing: 10) {
-                    statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
-                        .padding(.bottom, -8)
-                    statRow("In person", value: hours(\.offlineHours), icon: "house.fill", detailColor: theme.inPerson)
-                    statRow("Online", value: hours(\.onlineHours), icon: "globe", detailColor: theme.online)
-                }
-                .padding(.bottom, 14)
+                statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
+                statDivider
+                hoursSplit
                 statDivider
                 statRow("Total Subjects", value: subjectCount.formatted(), icon: "book.closed.fill")
             }
@@ -172,6 +167,32 @@ extension DashboardView {
             .padding(.vertical, 4)
             .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+    }
+
+    /// In person and online next to each other, on the same left and right edges as the rows around them.
+    private var hoursSplit: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                inPersonHours.frame(maxWidth: .infinity)
+                Divider()
+                onlineHours.frame(maxWidth: .infinity)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            // Not enough room, as with large text: one under the other.
+            VStack(spacing: 10) {
+                inPersonHours
+                onlineHours
+            }
+        }
+        .padding(.vertical, 12)
+    }
+
+    private var inPersonHours: some View {
+        statRow("In person", value: hours(\.offlineHours), icon: "house.fill", detailColor: theme.inPerson)
+    }
+
+    private var onlineHours: some View {
+        statRow("Online", value: hours(\.onlineHours), icon: "globe", detailColor: theme.online)
     }
 
     private func hours(_ kind: KeyPath<HoursSplit, Double>) -> String {
@@ -515,16 +536,18 @@ extension DashboardView {
         Divider().padding(.leading, statIconWidth + statSpacing)
     }
 
-    /// One line of Quick Stats. A `detailColor` makes it a smaller line that belongs to the one above.
+    /// One line of Quick Stats. A `detailColor` makes it the smaller line used for the two kinds of hours.
     private func statRow(_ title: LocalizedStringKey, value: String, icon: String, detailColor: Color? = nil) -> some View {
-        HStack(spacing: statSpacing) {
+        HStack(spacing: 0) {
             Image(systemName: icon)
                 .frame(width: statIconWidth)
                 .foregroundStyle(detailColor ?? theme.secondaryText)
                 .accessibilityHidden(true)
             Text(title)
+                .padding(.leading, statSpacing)
                 .foregroundStyle(detailColor == nil ? theme.text : theme.secondaryText)
-            Spacer()
+                .lineLimit(detailColor == nil ? nil : 1)
+            Spacer(minLength: 6)
             Text(value)
                 .bold()
                 .monospacedDigit()
