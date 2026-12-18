@@ -42,9 +42,6 @@ SEEDS={
          'school':'#C27C3A','university':'#9668B8'}}
 VIVID_TARGET=4.6  # these sit closer to the AA minimum to keep their hue: orange turns brown, red pink, teal grey
 VIVID={('light','school'),('light','inPerson'),('dark','danger')}
-# Chart slices, told apart from each other and free of the green and red that mean money.
-CHART=['#3D7FD9','#E08A1E','#9457C8','#1FA3A3','#D65A9A','#7C8794']
-CHART_TARGET=3.0  # WCAG minimum for graphics; slices are not text
 TEXT_TARGET=5.0       # accent, status and category colors (AA asks 4.5)
 SECONDARY_TARGET=5.5  # small captions and amounts
 GREY=(0.5,0.5,0.5)
@@ -84,7 +81,6 @@ for tid,name,tint,al,ad in THEMES:
         # text on a filled accent (buttons): whichever of black/white reads better
         tok['onAccent']=WHITE if cr(WHITE,tok['accent'])>=cr(BLACK,tok['accent']) else BLACK
         res[mode]={k:rgb2h(v) for k,v in tok.items()}
-        res[mode]['chart']=[rgb2h(adjust(h2rgb(c),[surface],CHART_TARGET,darker)) for c in CHART]
         worst=min(cr(tok['text'],bg),cr(tok['text'],surface))
         report.append(f"{name:8} {mode:5} text {worst:5.2f}  secondary {min(cr(sec,bg),cr(sec,surface)):4.2f}  accent {min(cr(tok['accent'],bg),cr(tok['accent'],surface)):4.2f}  onAccent {cr(tok['onAccent'],tok['accent']):4.2f}  bg {res[mode]['background']} surface {res[mode]['surface']} accent {res[mode]['accent']}")
     out[tid]={'name':name,**res}
@@ -113,7 +109,6 @@ for pid, p in t.items():
         w("            ThemeColors(")
         vals = p[mode]
         lines = [f"                {k}: RGB(0x{vals[k][1:]})" for k in keys]
-        lines.append("                chart: [" + ", ".join(f"RGB(0x{c[1:]})" for c in vals["chart"]) + "]")
         w(",\n".join(lines))
         w("            )")
 w("        }")

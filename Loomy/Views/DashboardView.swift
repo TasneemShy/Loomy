@@ -263,10 +263,10 @@ extension DashboardView {
             } else {
                 // Side by side when it fits; ring above the legend at large text sizes.
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 25) {
-                        subjectLegend(stats, colors: colors)
-                        Spacer(minLength: 0)
+                    HStack(spacing: 24) {
                         subjectRing(stats, colors: colors)
+                        subjectLegend(stats, colors: colors)
+                            .frame(minWidth: 150)
                     }
                     VStack(alignment: .leading, spacing: 16) {
                         subjectRing(stats, colors: colors)
@@ -281,48 +281,69 @@ extension DashboardView {
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    /// Legend: the name and count carry the meaning, the dot only links it to the ring.
+    /// Legend: the name and numbers carry the meaning, the dot only links them to the ring.
     private func subjectLegend(_ stats: [SubjectSessionCount], colors: [Color]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let total = max(stats.reduce(0) { $0 + $1.count }, 1)
+        return VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
                 HStack(spacing: 8) {
                     Circle()
                         .fill(colors[index])
-                        .frame(width: 12, height: 12)
+                        .frame(width: 10, height: 10)
                         .accessibilityHidden(true)
 
                     Text(stat.name)
-                        .font(.subheadline.bold())
-
-                    Text("(\(stat.count))")
                         .font(.subheadline)
+                        .lineLimit(1)
+
+                    Spacer(minLength: 8)
+
+                    Text(stat.count, format: .number)
+                        .font(.subheadline.bold())
+                        .monospacedDigit()
+
+                    Text(Double(stat.count) / Double(total), format: .percent.precision(.fractionLength(0)))
+                        .font(.caption)
+                        .monospacedDigit()
                         .foregroundStyle(theme.secondaryText)
-                        .accessibilityLabel("\(stat.count) sessions")
+                        .frame(minWidth: 36, alignment: .trailing)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(stat.name)
+                .accessibilityValue("\(stat.count) sessions")
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
     }
 
     private func subjectRing(_ stats: [SubjectSessionCount], colors: [Color]) -> some View {
         Chart(Array(stats.enumerated()), id: \.element.id) { index, stat in
             SectorMark(
                 angle: .value("Sessions", stat.count),
-                innerRadius: .ratio(0.6),
+                innerRadius: .ratio(0.68),
                 angularInset: 1.5
             )
-            .cornerRadius(4)
+            .cornerRadius(5)
             .foregroundStyle(colors[index])
         }
-        .frame(width: 160, height: 160)
+        .chartBackground { _ in
+            VStack(spacing: 0) {
+                Text(stats.reduce(0) { $0 + $1.count }, format: .number)
+                    .font(.title2.bold())
+                Text("sessions")
+                    .font(.caption2)
+                    .foregroundStyle(theme.secondaryText)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge) // has to fit inside the ring
+        }
+        .frame(width: 140, height: 140)
         // The legend next to it already reads out every subject and count.
         .accessibilityHidden(true)
     }
 
-    /// Distinct theme colors for the ring, in order; repeats only after every one is used.
+    /// Shades of the accent, strongest for the subject with the most sessions, so the ring belongs to the theme.
     private func subjectColors(count: Int) -> [Color] {
-        (0..<count).map { theme.chart[$0 % theme.chart.count] }
+        let step = count > 1 ? min(0.28, 0.75 / Double(count - 1)) : 0
+        return (0..<count).map { theme.accent.opacity(1 - step * Double($0)) }
     }
 }
 

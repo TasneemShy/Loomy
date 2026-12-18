@@ -88,19 +88,6 @@ struct ThemeContrastTests {
     }
 
     @Test(arguments: cases)
-    func chartSlicesAreVisibleAndDistinct(palette: ThemePalette, isDark: Bool) {
-        let colors = palette.colors(isDark: isDark)
-        for (index, slice) in colors.chart.enumerated() {
-            #expect(slice.contrast(with: colors.surface) >= 3, "slice \(index)")
-            #expect(slice.difference(from: colors.danger) >= 20, "slice \(index) looks like money owed")
-            #expect(slice.difference(from: colors.success) >= 20, "slice \(index) looks like money paid")
-            for other in colors.chart[(index + 1)...] {
-                #expect(slice.difference(from: other) >= 20, "slice \(index) looks like another")
-            }
-        }
-    }
-
-    @Test(arguments: cases)
     func textOnFilledAccentIsReadable(palette: ThemePalette, isDark: Bool) {
         let colors = palette.colors(isDark: isDark)
         #expect(colors.onAccent.contrast(with: colors.accent) >= 4.5)

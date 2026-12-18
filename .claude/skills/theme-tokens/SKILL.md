@@ -25,7 +25,6 @@ Palette and appearance are separate settings: any palette works in light and dar
 | `onAccent` | text/icons on a filled accent shape | 4.5:1 on accent |
 | `success` / `danger` / `info` | paid, credit / owed, destructive / neutral stats | 4.5:1 on background, surface and its own badge fill |
 | `online` `inPerson` `school` `university` | categories; draw them with the badges in `SessionBadges.swift` | same as success |
-| `chart` | chart slices, in order | 3:1 on surface |
 
 Badges fill with `theme.badgeFill(color)` (the color at 15%); the generator and the test guarantee text in that color stays at 4.5:1 on it. Do not use other opacities behind colored text.
 

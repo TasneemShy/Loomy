@@ -24,8 +24,7 @@ extension ThemePalette {
                 online: RGB(0x2660A6),
                 inPerson: RGB(0x006F83),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637BA),
-                chart: [RGB(0x3D7FD9), RGB(0xD1811C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0x8637BA)
             )
         case (.loomy, true):
             ThemeColors(
@@ -41,8 +40,7 @@ extension ThemePalette {
                 online: RGB(0x90B1E4),
                 inPerson: RGB(0x5EBDC7),
                 school: RGB(0xD6A576),
-                university: RGB(0xC0A5D5),
-                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0xC0A5D5)
             )
         case (.oceanic, false):
             ThemeColors(
@@ -58,8 +56,7 @@ extension ThemePalette {
                 online: RGB(0x255FA5),
                 inPerson: RGB(0x006E82),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637B9),
-                chart: [RGB(0x3D7FD9), RGB(0xD0801C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0x8637B9)
             )
         case (.oceanic, true):
             ThemeColors(
@@ -75,8 +72,7 @@ extension ThemePalette {
                 online: RGB(0x8DAFE3),
                 inPerson: RGB(0x5BBBC6),
                 school: RGB(0xD5A271),
-                university: RGB(0xBEA1D3),
-                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0xBEA1D3)
             )
         case (.berry, false):
             ThemeColors(
@@ -92,8 +88,7 @@ extension ThemePalette {
                 online: RGB(0x255FA5),
                 inPerson: RGB(0x006E82),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637BA),
-                chart: [RGB(0x3D7FD9), RGB(0xD0801C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0x8637BA)
             )
         case (.berry, true):
             ThemeColors(
@@ -109,8 +104,7 @@ extension ThemePalette {
                 online: RGB(0x8DAFE3),
                 inPerson: RGB(0x57BAC4),
                 school: RGB(0xD6A475),
-                university: RGB(0xBFA3D4),
-                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0xBFA3D4)
             )
         case (.earth, false):
             ThemeColors(
@@ -126,8 +120,7 @@ extension ThemePalette {
                 online: RGB(0x2660A6),
                 inPerson: RGB(0x006F83),
                 school: RGB(0xA24C00),
-                university: RGB(0x8637BA),
-                chart: [RGB(0x3D7FD9), RGB(0xD1811C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0x8637BA)
             )
         case (.earth, true):
             ThemeColors(
@@ -143,8 +136,7 @@ extension ThemePalette {
                 online: RGB(0x90B1E4),
                 inPerson: RGB(0x5CBCC6),
                 school: RGB(0xD7A678),
-                university: RGB(0xC1A6D5),
-                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0xC1A6D5)
             )
         case (.naval, false):
             ThemeColors(
@@ -160,8 +152,7 @@ extension ThemePalette {
                 online: RGB(0x255FA5),
                 inPerson: RGB(0x006E82),
                 school: RGB(0xA24C00),
-                university: RGB(0x8536B8),
-                chart: [RGB(0x3D7FD9), RGB(0xD0801C), RGB(0x9457C8), RGB(0x1FA2A2), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0x8536B8)
             )
         case (.naval, true):
             ThemeColors(
@@ -177,8 +168,7 @@ extension ThemePalette {
                 online: RGB(0x8FB0E4),
                 inPerson: RGB(0x5CBCC6),
                 school: RGB(0xD6A374),
-                university: RGB(0xBFA3D4),
-                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0xBFA3D4)
             )
         case (.misty, false):
             ThemeColors(
@@ -194,8 +184,7 @@ extension ThemePalette {
                 online: RGB(0x2660A6),
                 inPerson: RGB(0x006F83),
                 school: RGB(0xA34D00),
-                university: RGB(0x8737BB),
-                chart: [RGB(0x3D7FD9), RGB(0xD1811C), RGB(0x9457C8), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0x8737BB)
             )
         case (.misty, true):
             ThemeColors(
@@ -211,8 +200,7 @@ extension ThemePalette {
                 online: RGB(0x9FBCE8),
                 inPerson: RGB(0x74C6CE),
                 school: RGB(0xDCB28A),
-                university: RGB(0xC9B1DA),
-                chart: [RGB(0x3D7FD9), RGB(0xE08A1E), RGB(0x985DCA), RGB(0x1FA3A3), RGB(0xD65A9A), RGB(0x7C8794)]
+                university: RGB(0xC9B1DA)
             )
         }
     }

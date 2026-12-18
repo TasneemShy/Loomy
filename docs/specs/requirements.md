@@ -9,7 +9,7 @@ online and in person, paid per session, in advance or late, by different payment
 
 ## R1 Themes and color
 
-- R1.1 Every theme defines the same semantic tokens: background, surface, text, secondary text, accent, success, danger, plus the category colors (online/in person, school/university) and a set of chart colors.
+- R1.1 Every theme defines the same semantic tokens: background, surface, text, secondary text, accent, success, danger, plus the category colors (online/in person, school/university).
 - R1.2 Every theme has a light and a dark variant. The app follows the system appearance unless the theme forces one.
 - R1.3 Text/background, text/surface and secondary-text/background pairs reach WCAG AA 4.5:1; accent, icons and chart marks reach 3:1 against their background. A unit test enforces this for every theme.
 - R1.4 Changing the theme in Settings updates every visible screen immediately, without restarting.

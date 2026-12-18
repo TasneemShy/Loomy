@@ -77,8 +77,6 @@ nonisolated struct ThemeColors: Hashable, Sendable {
     var inPerson: RGB
     var school: RGB
     var university: RGB
-    /// Chart slices, in order. Never the green or red that mean money.
-    var chart: [RGB]
 }
 
 // MARK: - Increase Contrast
@@ -213,7 +211,6 @@ struct ThemeTokens {
     let background, surface, text, secondaryText, accent, onAccent: Color
     let success, danger, info: Color
     let online, inPerson, school, university: Color
-    let chart: [Color]
 
     init(_ colors: ThemeColors) {
         background = colors.background.color
@@ -229,7 +226,6 @@ struct ThemeTokens {
         inPerson = colors.inPerson.color
         school = colors.school.color
         university = colors.university.color
-        chart = colors.chart.map(\.color)
     }
 
     init(palette: ThemePalette, colorScheme: ColorScheme, increasedContrast: Bool = false) {
