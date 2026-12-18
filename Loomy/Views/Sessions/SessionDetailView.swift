@@ -98,24 +98,22 @@ extension SessionDetailView {
             selectedAttendance = record
         } label: {
             HStack {
-                VStack(alignment: .leading) {
-                    Text(record.student?.name ?? "Unknown Student")
-                        .font(.headline)
-                    
-                    statusText(status, agreed: record.agreedAmount)
-                        .font(.caption2)
-                        .foregroundStyle(status == .paid ? theme.success : theme.danger)
-                }
+                Text(record.student?.name ?? "Unknown Student")
+                    .font(.headline)
                 
                 Spacer()
                 
-                VStack(alignment: .trailing) {
+                VStack(alignment: .trailing, spacing: 4) {
+                    PaymentBadge(status: status, agreed: record.agreedAmount, currency: selectedCurrency)
                     Text("\(paid.formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
-                        .font(.subheadline)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2)
+                        .font(.caption)
                         .foregroundStyle(theme.secondaryText)
+                        .accessibilityLabel("\(paid.formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
                 }
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(theme.secondaryText)
+                    .accessibilityHidden(true)
             }
         }
         .buttonStyle(.plain)
@@ -125,14 +123,6 @@ extension SessionDetailView {
 // MARK: - Logic & Helpers
 extension SessionDetailView {
     
-    private func statusText(_ status: PaymentStatus, agreed: Decimal) -> Text {
-        switch status {
-        case .paid: Text("Paid in Full")
-        case .partial(let remaining): Text("Pending: \(remaining.formatted(currency: selectedCurrency))")
-        case .unpaid: Text("Unpaid: \(agreed.formatted(currency: selectedCurrency))")
-        }
-    }
-
     /// Re-prices everyone after the session's hours or type changed; custom prices keep their own rate.
     private func repriceAttendances(previousHours: Double) {
         SessionPayments.repriceAttendances(of: session, previousHours: previousHours)

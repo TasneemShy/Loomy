@@ -65,6 +65,16 @@ enum DashboardStats {
             }
             .sorted { ($0.count, $1.name) > ($1.count, $0.name) }
     }
+
+    /// How many ring slices can be told apart in shades of one color.
+    static let maxSubjectSlices = 5
+
+    /// The subjects that get their own slice, and how many sessions the rest add up to.
+    /// Up to `maxSubjectSlices` subjects are all shown; with more, the last slice stands for the others.
+    static func subjectSlices(_ stats: [SubjectSessionCount]) -> (shown: [SubjectSessionCount], others: [SubjectSessionCount]) {
+        guard stats.count > maxSubjectSlices else { return (stats, []) }
+        return (Array(stats.prefix(maxSubjectSlices - 1)), Array(stats.dropFirst(maxSubjectSlices - 1)))
+    }
 }
 
 /// Money received through one payment method.

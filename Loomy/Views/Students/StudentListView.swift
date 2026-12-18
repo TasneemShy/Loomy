@@ -196,18 +196,7 @@ struct StudentRow: View {
         if let lastRecord = validRecords.sorted(by: { ($0.session?.date ?? .distantPast) > ($1.session?.date ?? .distantPast) }).first,
            let subject = lastRecord.session?.subject {
             
-            let isUni = subject.isUniversity
-            
-            Text(isUni ? "Uni" : "School")
-                .font(.caption2.bold())
-                .padding(.horizontal, 4)
-                .padding(.vertical, 1.5)
-                .foregroundColor(isUni ? theme.university : theme.school)
-                .clipShape(Capsule())
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(isUni ? theme.university : theme.school, lineWidth: 0.5)
-                )
+            LevelBadge(isUniversity: subject.isUniversity)
         } else {
             EmptyView()
         }
@@ -216,10 +205,11 @@ struct StudentRow: View {
     /// ملخص الرصيد المالي وحالة الدفع
     private var financialSummaryView: some View {
         VStack(alignment: .trailing) {
-            Text(student.balance.formatted(currency: selectedCurrency))
+            Text(student.balanceLabel(currency: selectedCurrency))
+                .accessibilityLabel(student.spokenBalance(currency: selectedCurrency))
                 .font(.subheadline)
                 .bold()
-                .foregroundStyle(student.balance >= 0 ? theme.success : theme.danger)
+                .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
             
             HStack(spacing: 4) {
                 Text(student.totalPaid.formatted(currency: selectedCurrency))

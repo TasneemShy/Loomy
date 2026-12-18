@@ -62,6 +62,7 @@ struct SessionsListView: View {
                 if displayedSessions.isEmpty {
                     // حالة لا يوجد حصص (Empty State)
                     contentUnavailableView
+                        .listRowInsets(EdgeInsets(top: 28, leading: 0, bottom: 0, trailing: 0))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 } else {
@@ -128,19 +129,21 @@ extension SessionsListView {
 
 // MARK: - Logic & Helpers
 extension SessionsListView {
+    /// Sits right under the calendar, so it shows above the tab bar without scrolling.
     private var contentUnavailableView: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 6) {
             Image(systemName: "calendar.badge.exclamationmark")
                 .font(.largeTitle)
                 .foregroundStyle(theme.accent)
-            Text("No Sessions Today")
+                .accessibilityHidden(true)
+            Text(Calendar.current.isDateInToday(selectedDate)
+                 ? "No Sessions Today"
+                 : "No Sessions on \(selectedDate.formatted(date: .abbreviated, time: .omitted))")
                 .font(.headline)
-            Text("Tap another date or add a new session.")
-                .font(.subheadline)
-                .foregroundStyle(theme.secondaryText)
         }
-        .frame(maxWidth: .infinity, minHeight: 200)
-        .listRowBackground(Color.clear)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
     
     private func deleteSessions(offsets: IndexSet) {
@@ -155,7 +158,7 @@ extension SessionsListView {
 enum SessionSortOption: String, CaseIterable {
     case date = "Latest"
     case subject = "Subject"
-    case online = "Offline/Online"
+    case online = "In person/Online"
 }
 
 // MARK: - SessionRow Component
@@ -170,7 +173,7 @@ struct SessionRow: View {
                 Text(session.subject?.name ?? "DELETED SUBJECT")
                     .font(.headline)
                 
-                levelBadge
+                LevelBadge(isUniversity: session.subject?.isUniversity == true)
                 
                 Spacer()
                 
@@ -191,46 +194,11 @@ struct SessionRow: View {
                 Spacer()
                 
                 HStack(spacing: 4) {
-                    statusBadge(
-                        text: session.isOnline ? "On" : "Off",
-                        icon: session.isOnline ? "globe" : "house.fill",
-                        color: session.isOnline ? theme.online : theme.offline
-                    )
-                    
-                    let studentCount = session.attendanceRecords.count
-                    statusBadge(
-                        text: studentCount > 1 ? "\(studentCount)" : "1",
-                        icon: studentCount > 1 ? "person.2.fill" : "person.fill",
-                        color: studentCount > 1 ? theme.group : theme.solo
-                    )
+                    PlaceBadge(isOnline: session.isOnline)
+                    GroupSizeBadge(count: session.attendanceRecords.count)
                 }
             }
         }
         .padding(.vertical, 2)
-    }
-    
-    // وسم مستوى الدراسة
-    private var levelBadge: some View {
-        Text(session.subject?.isUniversity == true ? "Uni" : "School")
-            .font(.caption2)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(session.subject?.isUniversity == true ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
-            .foregroundColor(session.subject?.isUniversity == true ? theme.university : theme.school)
-            .clipShape(Capsule())
-    }
-    
-    // تصميم الوسوم الصغيرة (On/Off, Group/Solo)
-    private func statusBadge(text: String, icon: String, color: Color) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: icon)
-            Text(text)
-        }
-        .font(.caption2.bold()) // scales with Dynamic Type
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .background(theme.badgeFill(color))
-        .foregroundColor(color)
-        .clipShape(Capsule())
     }
 }

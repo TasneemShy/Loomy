@@ -89,24 +89,12 @@ struct SubjectRow: View {
                 Text(subject.name)
                     .font(.headline)
                 
-                levelBadge
+                LevelBadge(isUniversity: subject.isUniversity)
             }
             
             ratesSummaryText
         }
         .padding(.vertical, 2)
-    }
-    
-    // وسم مستوى المادة (Uni/School)
-    private var levelBadge: some View {
-        Text(subject.isUniversity ? "Uni" : "School")
-            .font(.caption2)
-            .fontWeight(.bold)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(subject.isUniversity ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
-            .foregroundColor(subject.isUniversity ? theme.university : theme.school)
-            .clipShape(Capsule())
     }
     
     // نص ملخص الأسعار الأربعة

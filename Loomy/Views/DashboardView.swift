@@ -19,7 +19,9 @@ struct DashboardView: View {
     @Query private var payments: [Payment]
     @Query private var subjects: [Subject]
     @State private var selectedMonth: String? = nil
+    @State private var showsAllSubjects = false
     @ScaledMetric(relativeTo: .subheadline) private var methodIconWidth: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var statIconWidth: CGFloat = 26
     
     // ربط العملة بالإعدادات
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -63,62 +65,54 @@ extension DashboardView {
         VStack(spacing: 16) {
             // السطر الأول: الحالي مقابل المتوقع
             HStack(spacing: 12) {
-                moneyCard(title: "Current Total", value: payments.totalReceived,
+                moneyCard(title: "Received", value: payments.totalReceived,
                           icon: "wallet.pass.fill", color: theme.success, prominent: true)
-                moneyCard(title: "Expected Total", value: attendanceRecords.totalExpectedEarnings,
+                moneyCard(title: "Earned", value: attendanceRecords.totalExpectedEarnings,
                           icon: "target", color: theme.accent, prominent: true)
             }
 
             HStack(spacing: 12) {
-                moneyCard(title: "Total Debt", value: students.totalGlobalDebt,
+                moneyCard(title: "Still owed", value: students.totalGlobalDebt,
                           icon: "exclamationmark.triangle.fill", color: theme.danger, prominent: false)
-                moneyCard(title: "Advance Paid", value: students.totalGlobalExtra,
+                moneyCard(title: "Paid in advance", value: students.totalGlobalExtra,
                           icon: "plus.circle.fill", color: theme.info, prominent: false)
             }
         }
     }
     
     /// توزيع الساعات
-    private var hoursBreakdownSection: some View {
-        VStack(alignment: .leading) {
-            HStack(spacing: 15) {
-                hourStatBox(title: "Offline", hours: students.reduce(0) { $0 + $1.offlineHours }, icon: "house.fill", color: theme.offline)
-                Divider()
-                hourStatBox(title: "Online", hours: students.reduce(0) { $0 + $1.onlineHours }, icon: "globe", color: theme.online)
-            }
-        }
-    }
-    
     private var quickStatsSection: some View {
         VStack(alignment: .leading) {
             Text("Quick Stats")
                 .font(.headline)
                 .padding(.leading, 4)
                 .foregroundStyle(theme.text) // للتأكد من اللون بالوضع الغامق
+                .accessibilityAddTraits(.isHeader)
             
             VStack(spacing: 0) {
-                // 1. إجمالي الطلاب
-                statRow(title: "Total Students", value: "\(students.count)", icon: "person.2.fill")
-                Divider().padding(.leading, 44)
-                    
-                // 2. إجمالي الحصص
-                statRow(title: "Total Sessions", value: "\(sessions.count)", icon: "calendar")
-                Divider().padding(.leading, 44)
-                
-                // 3.1. إجمالي الساعات الكلية
-                let totalHours = students.reduce(0) { $0 + $1.totalHours }
-                statRow(title: "Total Hours", value: "\(totalHours.formatted())h", icon: "clock.fill")
-                Divider().padding(.leading, 44)
-                
-                // 3.2. تفاصيل الساعات (Online vs Offline)
-                hoursBreakdownSection
-                Divider().padding(.leading, 44)
-
-                // 4. إجمالي المواد
-                statRow(title: "Total Subjects", value: "\(subjects.count)", icon: "book.closed.fill")
+                statRow("Total Students", value: students.count.formatted(), icon: "person.2.fill")
+                statDivider
+                statRow("Total Sessions", value: sessions.count.formatted(), icon: "calendar")
+                statDivider
+                // The two kinds of hours belong to the total above them, so no divider in between.
+                VStack(spacing: 10) {
+                    statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
+                        .padding(.bottom, -8)
+                    statRow("In person", value: hours(\.offlineHours), icon: "house.fill", detailColor: theme.inPerson)
+                    statRow("Online", value: hours(\.onlineHours), icon: "globe", detailColor: theme.online)
+                }
+                .padding(.bottom, 14)
+                statDivider
+                statRow("Total Subjects", value: subjects.count.formatted(), icon: "book.closed.fill")
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
             .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+    }
+
+    private func hours(_ kind: KeyPath<Student, Double>) -> String {
+        "\(students.reduce(0) { $0 + $1[keyPath: kind] }.formatted())h"
     }
     
     /// Money received per payment method, as share bars (R3.1).
@@ -248,11 +242,12 @@ extension DashboardView {
 
     private var subjectDistributionChart: some View {
         let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: String(localized: "No subject"))
-        let colors = subjectColors(count: stats.count)
+        let slices = subjectSlices(stats)
 
         return VStack(alignment: .leading, spacing: 10) {
             Text("Subjects Breakdown")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 5)
 
             if stats.isEmpty {
@@ -263,15 +258,15 @@ extension DashboardView {
             } else {
                 // Side by side when it fits; ring above the legend at large text sizes.
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 25) {
-                        subjectLegend(stats, colors: colors)
-                        Spacer(minLength: 0)
-                        subjectRing(stats, colors: colors)
+                    HStack(spacing: 24) {
+                        subjectRing(slices, total: sessions.count)
+                        subjectLegend(stats, slices: slices)
+                            .frame(minWidth: 150)
                     }
                     VStack(alignment: .leading, spacing: 16) {
-                        subjectRing(stats, colors: colors)
+                        subjectRing(slices, total: sessions.count)
                             .frame(maxWidth: .infinity)
-                        subjectLegend(stats, colors: colors)
+                        subjectLegend(stats, slices: slices)
                     }
                 }
             }
@@ -281,51 +276,98 @@ extension DashboardView {
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    /// Legend: the name and count carry the meaning, the dot only links it to the ring.
-    private func subjectLegend(_ stats: [SubjectSessionCount], colors: [Color]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(colors[index])
-                        .frame(width: 12, height: 12)
-                        .accessibilityHidden(true)
+    /// One slice of the ring with its color and legend line.
+    private struct SubjectSlice: Identifiable {
+        let id: Int
+        let name: String
+        let count: Int
+        let color: Color
+    }
 
-                    Text(stat.name)
-                        .font(.subheadline.bold())
+    /// Shades of the accent, strongest for the subject with the most sessions, so the ring belongs to the theme.
+    /// More shades than `maxSubjectSlices` look alike, so the smaller subjects share one grey slice.
+    private func subjectSlices(_ stats: [SubjectSessionCount]) -> [SubjectSlice] {
+        let (shown, others) = DashboardStats.subjectSlices(stats)
+        let step = shown.count > 1 ? min(0.28, 0.75 / Double(shown.count - 1)) : 0
+        var slices = shown.enumerated().map { index, stat in
+            SubjectSlice(id: index, name: stat.name, count: stat.count, color: theme.accent.opacity(1 - step * Double(index)))
+        }
+        if !others.isEmpty {
+            slices.append(SubjectSlice(id: shown.count, name: String(localized: "\(others.count) others"),
+                                       count: others.reduce(0) { $0 + $1.count }, color: theme.secondaryText.opacity(0.5)))
+        }
+        return slices
+    }
 
-                    Text("(\(stat.count))")
-                        .font(.subheadline)
-                        .foregroundStyle(theme.secondaryText)
-                        .accessibilityLabel("\(stat.count) sessions")
+    /// Legend: the name and numbers carry the meaning, the dot only links them to the ring.
+    private func subjectLegend(_ stats: [SubjectSessionCount], slices: [SubjectSlice]) -> some View {
+        let isGrouped = stats.count > slices.count
+        // Opened up, every subject has its own line; the grouped ones keep the grey dot of their slice.
+        let rows = isGrouped && showsAllSubjects
+            ? stats.enumerated().map { index, stat in
+                SubjectSlice(id: index, name: stat.name, count: stat.count, color: slices[min(index, slices.count - 1)].color)
+            }
+            : slices
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(rows) { row in
+                subjectLegendRow(row, total: max(sessions.count, 1))
+            }
+            if isGrouped {
+                Button(showsAllSubjects ? "Show fewer" : "Show all \(stats.count)") {
+                    showsAllSubjects.toggle()
                 }
-                .accessibilityElement(children: .combine)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(theme.accent)
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
     }
 
-    private func subjectRing(_ stats: [SubjectSessionCount], colors: [Color]) -> some View {
-        Chart(Array(stats.enumerated()), id: \.element.id) { index, stat in
+    private func subjectLegendRow(_ row: SubjectSlice, total: Int) -> some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(row.color)
+                .frame(width: 10, height: 10)
+            Text(row.name)
+                .font(.subheadline)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(row.count, format: .number)
+                .font(.subheadline.bold())
+                .monospacedDigit()
+            Text(Double(row.count) / Double(total), format: .percent.precision(.fractionLength(0)))
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(theme.secondaryText)
+                .frame(minWidth: 36, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(row.name)
+        .accessibilityValue(row.count == 1 ? "1 session" : "\(row.count) sessions")
+    }
+
+    private func subjectRing(_ slices: [SubjectSlice], total: Int) -> some View {
+        Chart(slices) { slice in
             SectorMark(
-                angle: .value("Sessions", stat.count),
-                innerRadius: .ratio(0.6),
+                angle: .value("Sessions", slice.count),
+                innerRadius: .ratio(0.68),
                 angularInset: 1.5
             )
-            .cornerRadius(4)
-            .foregroundStyle(colors[index])
+            .cornerRadius(5)
+            .foregroundStyle(slice.color)
         }
-        .frame(width: 160, height: 160)
+        .chartBackground { _ in
+            VStack(spacing: 0) {
+                Text(total, format: .number)
+                    .font(.title2.bold())
+                Text("sessions")
+                    .font(.caption2)
+                    .foregroundStyle(theme.secondaryText)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge) // has to fit inside the ring
+        }
+        .frame(width: 140, height: 140)
         // The legend next to it already reads out every subject and count.
         .accessibilityHidden(true)
-    }
-
-    /// Distinct theme colors for the ring, in order; repeats only after every one is used.
-    private func subjectColors(count: Int) -> [Color] {
-        // solo is left out: in some palettes it is too close to the accent to tell apart.
-        let palette = [theme.accent, theme.school, theme.info, theme.university, theme.group,
-                       theme.online, theme.success, theme.offline, theme.danger]
-        return (0..<count).map { palette[$0 % palette.count] }
     }
 }
 
@@ -361,47 +403,30 @@ extension DashboardView {
         .accessibilityElement(children: .combine)
     }
 
-    private func hourStatBox(title: String, hours: Double, icon: String, color: Color) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.caption)
-                .foregroundStyle(color)
-                .frame(width: 20)
-            
-            Text(title)
-                .font(.caption)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
-            
-            Spacer()
-            
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
-                Text("\(hours.formatted())")
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(color)
-                
-                Text("hrs")
-                    .font(.caption2)
-                    .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    private var statSpacing: CGFloat { 12 }
+
+    /// Starts where the titles start, so icons, titles and numbers each keep one straight column.
+    private var statDivider: some View {
+        Divider().padding(.leading, statIconWidth + statSpacing)
     }
-    
-    private func statRow(title: String, value: String, icon: String) -> some View {
-        HStack {
+
+    /// One line of Quick Stats. A `detailColor` makes it a smaller line that belongs to the one above.
+    private func statRow(_ title: LocalizedStringKey, value: String, icon: String, detailColor: Color? = nil) -> some View {
+        HStack(spacing: statSpacing) {
             Image(systemName: icon)
-                .frame(width: 24)
-                .foregroundStyle(theme.secondaryText) // استخدام اللون المخصص
+                .frame(width: statIconWidth)
+                .foregroundStyle(detailColor ?? theme.secondaryText)
+                .accessibilityHidden(true)
             Text(title)
+                .foregroundStyle(detailColor == nil ? theme.text : theme.secondaryText)
             Spacer()
             Text(value)
                 .bold()
+                .monospacedDigit()
+                .foregroundStyle(detailColor ?? theme.text)
         }
-        .padding()
+        .font(detailColor == nil ? .body : .subheadline)
+        .padding(.vertical, detailColor == nil ? 14 : 0)
+        .accessibilityElement(children: .combine)
     }
 }

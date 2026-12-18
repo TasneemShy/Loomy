@@ -115,7 +115,7 @@ extension StudentDetailView {
     // شريط إحصائيات الساعات (أفقي)
     private var hoursStatsBar: some View {
         HStack(alignment: .center) {
-            hourStatItem(label: "Offline", value: student.offlineHours, color: theme.offline)
+            hourStatItem(label: "In person", value: student.offlineHours, color: theme.inPerson)
             Divider().frame(height: 30)
             hourStatItem(label: "Online", value: student.onlineHours, color: theme.online)
             Divider().frame(height: 30)
@@ -144,18 +144,9 @@ extension StudentDetailView {
 
     // وسم حالة الرصيد
     private var balanceBadge: some View {
-        Group {
-            if student.balance < 0 {
-                Text("Need: \((-student.balance).formatted(currency: selectedCurrency))")
-                    .foregroundStyle(theme.danger)
-            } else if student.balance > 0 {
-                Text("Extra: \(student.balance.formatted(currency: selectedCurrency))")
-                    .foregroundStyle(theme.success)
-            } else {
-                Text("Settled")
-                    .foregroundStyle(theme.secondaryText)
-            }
-        }
+        Text(student.balanceLabel(currency: selectedCurrency))
+            .accessibilityLabel(student.spokenBalance(currency: selectedCurrency))
+            .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
         .font(.caption2)
         .fontWeight(.bold)
         .padding(.horizontal, 6)
@@ -304,49 +295,23 @@ extension StudentDetailView {
                     .font(.headline)
                 
                 if let isUni = record.session?.subject?.isUniversity {
-                    Text(isUni ? "Uni" : "School")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(isUni ? theme.badgeFill(theme.university) : theme.badgeFill(theme.school))
-                        .foregroundColor(isUni ? theme.university : theme.school)
-                        .clipShape(Capsule())
-                    
+                    LevelBadge(isUniversity: isUni)
                 }
                 
                 Spacer()
                 
-                HStack(spacing: 4) {
-                    if let isOnline = record.session?.isOnline {
-                        statusBadge(text: isOnline ? "On" : "Off",
-                                    icon: isOnline ? "globe" : "house.fill",
-                                    color: isOnline ? theme.online : theme.offline)
-                    }
-                    
-                    if let studentCount = record.session?.attendanceRecords.count {
-                        statusBadge(text: studentCount > 1 ? "\(studentCount)" : "1",
-                                    icon: studentCount > 1 ? "person.2.fill" : "person.fill",
-                                    color: studentCount > 1 ? theme.group : theme.solo)
-                    }
-                }
+                PaymentBadge(status: allocation.status(for: record.persistentModelID), agreed: record.agreedAmount, currency: selectedCurrency)
             }
             financialDetailRow(for: record, allocation: allocation)
+            
+            if let session = record.session {
+                HStack(spacing: 4) {
+                    PlaceBadge(isOnline: session.isOnline)
+                    GroupSizeBadge(count: session.attendanceRecords.count)
+                }
+            }
         }
         .padding(.vertical, 4)
-    }
-    
-    // الوسوم الصغيرة (On/Off, Solo/Group)
-    private func statusBadge(text: String, icon: String, color: Color) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-            Text(text)
-        }
-        .font(.caption2.bold()) // scales with Dynamic Type
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .background(theme.badgeFill(color))
-        .foregroundColor(color)
-        .clipShape(Capsule())
     }
     
     // تفاصيل المبلغ والتوقيت أسفل الحصة
@@ -358,11 +323,8 @@ extension StudentDetailView {
             Text("•")
             Text("\(record.session?.hours.formatted() ?? "0")h")
             Spacer()
-            Text("Paid: \(allocation.paid(for: id).formatted(currency: selectedCurrency))")
-                .bold()
-                .foregroundStyle(allocation.status(for: id) == .paid ? theme.success : theme.danger)
-            Text("/")
-            Text(record.agreedAmount.formatted(currency: selectedCurrency)).bold()
+            Text("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
+                .accessibilityLabel("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)

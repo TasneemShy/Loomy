@@ -116,6 +116,18 @@ struct DashboardStatsTests {
         #expect(stats.first?.id == uniMath.persistentModelID)
     }
 
+    /// Shades of one color stop being distinct after about five, so the smallest subjects share a slice.
+    @Test(arguments: [(1, 1, 0), (5, 5, 0), (6, 4, 2), (10, 4, 6)])
+    func groupsTheSmallestSubjectsPastFive(subjects: Int, shown: Int, others: Int) {
+        let stats = (0..<subjects).map { SubjectSessionCount(id: nil, name: "S\($0)", count: 20 - $0) }
+
+        let slices = DashboardStats.subjectSlices(stats)
+
+        #expect(slices.shown.count == shown)
+        #expect(slices.others.count == others)
+        #expect(slices.shown + slices.others == stats) // nothing lost, order kept
+    }
+
     @Test func noSessionsMeansNoSubjects() {
         #expect(DashboardStats.sessionsPerSubject([], noSubjectName: "No subject").isEmpty)
     }

@@ -48,7 +48,7 @@ extension SubjectDetailView {
     
     /// القسم الثاني: تعديل أسعار الوجاهي (Offline)
     private var offlineRatesSection: some View {
-        Section("Offline Rates (\(selectedCurrency.rawValue))") {
+        Section("In-Person Rates (\(selectedCurrency.rawValue))") {
             rateRow(label: "Solo:", value: $subject.offlineSoloRate)
             rateRow(label: "Group:", value: $subject.offlineGroupRate)
         }.listRowBackground(theme.surface)
