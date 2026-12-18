@@ -34,29 +34,43 @@ private struct StartsAtTop: ViewModifier {
     }
 }
 
-/// Scrolls the page it sits behind to the top when its tab is left, so nobody sees it jump on return.
+/// Scrolls the page it sits behind to the top once its tab is left and off the screen.
 /// UIKit, because SwiftUI's `ScrollPosition` does nothing on List and Form and leaves the large title collapsed.
 private struct ScrollResetter: UIViewRepresentable {
     let isSelected: Bool
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
+    func makeUIView(context: Context) -> ResetterView {
+        let view = ResetterView()
         view.isUserInteractionEnabled = false
         return view
     }
 
-    func updateUIView(_ view: UIView, context: Context) {
-        let wasSelected = context.coordinator.wasSelected
-        context.coordinator.wasSelected = isSelected
-        guard wasSelected, !isSelected else { return }
-        // After this update, when the new tab has taken over the screen.
-        DispatchQueue.main.async { Self.scrollToTop(from: view) }
+    func updateUIView(_ view: ResetterView, context: Context) {
+        view.isSelected = isSelected
+    }
+}
+
+private final class ResetterView: UIView {
+    var isSelected = false {
+        didSet {
+            guard oldValue != isSelected else { return }
+            // Coming back before the fade finished: leave the page alone.
+            needsReset = !isSelected
+            resetIfOffScreen()
+        }
+    }
+    private var needsReset = false
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        resetIfOffScreen()
     }
 
-    final class Coordinator {
-        var wasSelected = false
+    /// iOS fades the old tab out; moving it during the fade shows it jumping behind the new page.
+    private func resetIfOffScreen() {
+        guard needsReset, window == nil else { return }
+        needsReset = false
+        Self.scrollToTop(from: self)
     }
 
     private static func scrollToTop(from view: UIView) {
@@ -66,8 +80,7 @@ private struct ScrollResetter: UIViewRepresentable {
         // Pulling past the top opens the large title (and the search field); then rest at the real top.
         let largeTitleRoom: CGFloat = 200
         scrollView.contentOffset.y = -scrollView.adjustedContentInset.top - largeTitleRoom
-        scrollView.window?.layoutIfNeeded()
-        scrollView.superview?.layoutIfNeeded()
+        scrollView.rootView.layoutIfNeeded()
         scrollView.contentOffset.y = -scrollView.adjustedContentInset.top
     }
 
@@ -90,4 +103,9 @@ private struct ScrollResetter: UIViewRepresentable {
         }
         return nil
     }
+}
+
+private extension UIView {
+    /// The top of the tree this view is in; off screen there is no window to ask.
+    var rootView: UIView { superview?.rootView ?? self }
 }
