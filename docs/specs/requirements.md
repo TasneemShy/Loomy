@@ -46,9 +46,17 @@ online and in person, paid per session, in advance or late, by different payment
 - R5.2 CI builds and tests every PR.
 - R5.3 Supports Dynamic Type, VoiceOver labels on charts and custom controls, and right-to-left layout.
 
+## R6 Loomy Pro
+
+- R6.1 The app is free to download and use with up to 5 students, with every feature included.
+- R6.2 One purchase, paid once, removes the limit for good. It can be restored on a new iPhone with the same Apple Account.
+- R6.3 Data is never locked. Anyone over the limit (a restored backup, an import, a refund) can still see, edit, delete and export everything; only adding another student needs Pro.
+- R6.4 The limit is explained before it is reached, and the price shown always comes from the App Store.
+
 ## Open questions
 
 - Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout? **Decided 2026-12-10: no Arabic in v1.** The app ships in English; layouts stay RTL-safe (R5.3) so Arabic can be added later.
 - Q2 iCloud sync between devices: v1 or later? **Decided 2026-12-04: later.** The V3 schema does not need CloudKit constraints; adding sync later needs its own migration.
 - Q3 Should a payment be editable/deletable after a month is "closed", or always? **Decided 2026-12-05: always.** Every payment can be edited or deleted at any time; deleting asks for confirmation. There is no "closed month".
 - Q4 Importing the Quip data (T12): a one-time converter that turns the Quip export into a Loomy backup file (quicker, fits this exact data), or an Import screen in the app that reads any spreadsheet with a column-matching step (reusable, more work)? Also needed: an export of the Quip tables (or a copy with made-up names) to see their columns and how the tables link.
+- Q5 Selling Loomy (T13): the final price (about 24.99 USD once is the plan, decided 2026-12-18), whether to sell in the EU from the start (a trader's address and contact details are shown there), and whether this repository stays public once the app is sold.
