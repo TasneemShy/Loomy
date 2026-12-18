@@ -54,6 +54,22 @@ struct ThemeContrastTests {
         #expect(colors.surface == normal.surface)
     }
 
+    /// Captions and amounts are the smallest text in the app, so they get more than the AA minimum.
+    @Test(arguments: cases)
+    func smallTextHasRoomToSpare(palette: ThemePalette, isDark: Bool) {
+        let colors = palette.colors(isDark: isDark)
+        #expect(colors.secondaryText.contrast(with: colors.surface) >= 5.5)
+        #expect(colors.secondaryText.contrast(with: colors.background) >= 5.5)
+    }
+
+    /// Easy on the eyes: dark mode is dark grey with off-white text, not near-black with white.
+    @Test(arguments: ThemePalette.allCases)
+    func darkModeDoesNotGlare(palette: ThemePalette) {
+        let colors = palette.colors(isDark: true)
+        #expect(colors.background.contrast(with: RGB(0x000000)) >= 1.15)
+        #expect(colors.text.contrast(with: colors.background) <= 16)
+    }
+
     @Test(arguments: cases)
     func textOnFilledAccentIsReadable(palette: ThemePalette, isDark: Bool) {
         let colors = palette.colors(isDark: isDark)
