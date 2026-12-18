@@ -205,10 +205,10 @@ struct StudentRow: View {
     /// ملخص الرصيد المالي وحالة الدفع
     private var financialSummaryView: some View {
         VStack(alignment: .trailing) {
-            Text(student.balance.formatted(currency: selectedCurrency))
+            Text(student.balanceLabel(currency: selectedCurrency))
                 .font(.subheadline)
                 .bold()
-                .foregroundStyle(student.balance >= 0 ? theme.success : theme.danger)
+                .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
             
             HStack(spacing: 4) {
                 Text(student.totalPaid.formatted(currency: selectedCurrency))

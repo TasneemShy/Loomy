@@ -144,18 +144,8 @@ extension StudentDetailView {
 
     // وسم حالة الرصيد
     private var balanceBadge: some View {
-        Group {
-            if student.balance < 0 {
-                Text("Need: \((-student.balance).formatted(currency: selectedCurrency))")
-                    .foregroundStyle(theme.danger)
-            } else if student.balance > 0 {
-                Text("Extra: \(student.balance.formatted(currency: selectedCurrency))")
-                    .foregroundStyle(theme.success)
-            } else {
-                Text("Settled")
-                    .foregroundStyle(theme.secondaryText)
-            }
-        }
+        Text(student.balanceLabel(currency: selectedCurrency))
+            .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
         .font(.caption2)
         .fontWeight(.bold)
         .padding(.horizontal, 6)
@@ -309,17 +299,16 @@ extension StudentDetailView {
                 
                 Spacer()
                 
-                HStack(spacing: 4) {
-                    if let isOnline = record.session?.isOnline {
-                        PlaceBadge(isOnline: isOnline)
-                    }
-                    
-                    if let studentCount = record.session?.attendanceRecords.count {
-                        GroupSizeBadge(count: studentCount)
-                    }
-                }
+                PaymentBadge(status: allocation.status(for: record.persistentModelID), agreed: record.agreedAmount, currency: selectedCurrency)
             }
             financialDetailRow(for: record, allocation: allocation)
+            
+            if let session = record.session {
+                HStack(spacing: 4) {
+                    PlaceBadge(isOnline: session.isOnline)
+                    GroupSizeBadge(count: session.attendanceRecords.count)
+                }
+            }
         }
         .padding(.vertical, 4)
     }
@@ -333,11 +322,8 @@ extension StudentDetailView {
             Text("•")
             Text("\(record.session?.hours.formatted() ?? "0")h")
             Spacer()
-            Text("Paid: \(allocation.paid(for: id).formatted(currency: selectedCurrency))")
-                .bold()
-                .foregroundStyle(allocation.status(for: id) == .paid ? theme.success : theme.danger)
-            Text("/")
-            Text(record.agreedAmount.formatted(currency: selectedCurrency)).bold()
+            Text("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
+                .accessibilityLabel("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)

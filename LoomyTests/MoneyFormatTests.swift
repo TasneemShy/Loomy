@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Loomy
 
@@ -26,5 +27,32 @@ struct MoneyFormatTests {
         let locale = Locale(identifier: "en_IL")
         #expect(Decimal(100).formatted(currency: .usd, locale: locale) == "$100")
         #expect(Decimal(string: "62.5")!.formatted(currency: .usd, locale: locale) == "$62.50")
+    }
+}
+
+struct PaymentLabelTests {
+    private func money(_ amount: Decimal) -> String { amount.formatted(currency: .ils) }
+
+    @Test func statusSaysPaidOrWhatIsLeft() {
+        #expect(PaymentStatus.paid.label(agreed: 160, currency: .ils) == "Paid")
+        #expect(PaymentStatus.partial(remaining: 60).label(agreed: 160, currency: .ils) == "\(money(60)) left")
+        #expect(PaymentStatus.unpaid.label(agreed: 160, currency: .ils) == "\(money(160)) left")
+    }
+
+    @Test func balanceSaysWhoOwesWhom() throws {
+        let container = try ModelContainer(for: Schema(versionedSchema: LoomySchemaV3.self),
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let student = Student(name: "Lina")
+        let session = Session()
+        context.insert(student)
+        context.insert(session)
+        #expect(student.balanceLabel(currency: .ils) == "Settled")
+
+        context.insert(Attendance(student: student, session: session, agreedAmount: 100))
+        #expect(student.balanceLabel(currency: .ils) == "Owes \(money(100))")
+
+        context.insert(Payment(amount: 150, date: .now, student: student, method: nil))
+        #expect(student.balanceLabel(currency: .ils) == "\(money(50)) credit")
     }
 }
