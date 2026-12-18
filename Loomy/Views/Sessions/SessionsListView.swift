@@ -62,7 +62,7 @@ struct SessionsListView: View {
                 if displayedSessions.isEmpty {
                     // حالة لا يوجد حصص (Empty State)
                     contentUnavailableView
-                        .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
+                        .listRowInsets(EdgeInsets(top: 28, leading: 0, bottom: 0, trailing: 0))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 } else {
@@ -129,27 +129,20 @@ extension SessionsListView {
 
 // MARK: - Logic & Helpers
 extension SessionsListView {
-    /// Short enough to sit between the calendar and the tab bar without scrolling.
+    /// Sits right under the calendar, so it shows above the tab bar without scrolling.
     private var contentUnavailableView: some View {
-        HStack(spacing: 14) {
+        VStack(spacing: 6) {
             Image(systemName: "calendar.badge.exclamationmark")
-                .font(.title2)
+                .font(.largeTitle)
                 .foregroundStyle(theme.accent)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Calendar.current.isDateInToday(selectedDate)
-                     ? "No sessions today"
-                     : "No sessions on \(selectedDate.formatted(date: .abbreviated, time: .omitted))")
-                    .font(.headline)
-                Text("Tap another date or add a new session.")
-                    .font(.caption)
-                    .foregroundStyle(theme.secondaryText)
-            }
+            Text(Calendar.current.isDateInToday(selectedDate)
+                 ? "No Sessions Today"
+                 : "No Sessions on \(selectedDate.formatted(date: .abbreviated, time: .omitted))")
+                .font(.headline)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
     
