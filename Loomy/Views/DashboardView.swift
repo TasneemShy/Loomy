@@ -19,6 +19,7 @@ struct DashboardView: View {
     @Query private var payments: [Payment]
     @Query private var subjects: [Subject]
     @State private var selectedMonth: String? = nil
+    @State private var chartPlotWidth: CGFloat = 0
     @AppStorage("dashboardPeriod") private var period: DashboardPeriod = .month
     /// Moves on at midnight, so "this month" and "up to today" stay true while the app is open.
     @State private var now = Date.now
@@ -271,12 +272,48 @@ extension DashboardView {
                 }
                 .chartYScale(domain: 0...yAxisUpperBound)
                 .chartYAxis { AxisMarks(position: .leading) }
+                .chartXAxis {
+                    AxisMarks { value in
+                        AxisGridLine()
+                        AxisValueLabel {
+                            if let label = value.as(String.self), let month = months.first(where: { $0.label == label }) {
+                                monthLabel(month, among: months)
+                                    .frame(width: chartPlotWidth / CGFloat(months.count))
+                            }
+                        }
+                    }
+                }
                 .chartXSelection(value: $selectedMonth)
+                // The axis does not tell its labels how much room a month has.
+                .chartBackground { proxy in
+                    Color.clear.onChange(of: proxy.plotSize.width, initial: true) { _, width in
+                        chartPlotWidth = width
+                    }
+                }
                 .frame(height: 250)
             }
         }
         .padding()
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// "Dec", in smaller type when the months are tight, and "D" only when that does not fit either.
+    private func monthLabel(_ month: MonthlyEarning, among months: [MonthlyEarning]) -> some View {
+        // As wide as the widest month, so all of them switch together.
+        func label(_ format: Date.FormatStyle, _ font: Font) -> some View {
+            ZStack {
+                ForEach(months) { Text($0.month, format: format).hidden() }
+                Text(month.month, format: format)
+            }
+            .font(font)
+            .lineLimit(1)
+        }
+        return ViewThatFits(in: .horizontal) {
+            label(.dateTime.month(.abbreviated), .caption)
+            label(.dateTime.month(.abbreviated), .caption2)
+            label(.dateTime.month(.narrow), .caption2)
+        }
+        .foregroundStyle(theme.secondaryText)
     }
 
     /// Amount shown above the bar the user is touching.
