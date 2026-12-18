@@ -46,10 +46,11 @@ struct StudentBalance: Identifiable {
 
 /// Hours taught, split by where.
 struct HoursSplit: Equatable {
-    var inPerson = 0.0
-    var online = 0.0
+    /// In-person hours.
+    var offlineHours = 0.0
+    var onlineHours = 0.0
 
-    var total: Double { inPerson + online }
+    var totalHours: Double { offlineHours + onlineHours }
 }
 
 /// How many sessions were taught for one subject.
@@ -112,7 +113,7 @@ enum DashboardStats {
     static func hours(of records: [Attendance]) -> HoursSplit {
         records.reduce(into: HoursSplit()) { split, record in
             guard let session = record.session else { return }
-            if session.isOnline { split.online += session.hours } else { split.inPerson += session.hours }
+            if session.isOnline { split.onlineHours += session.hours } else { split.offlineHours += session.hours }
         }
     }
 

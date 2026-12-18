@@ -210,9 +210,9 @@ struct DashboardStatsTests {
 
         #expect(DashboardStats.studentCount(in: records) == 2)
         #expect(DashboardStats.subjectCount(in: try context.fetch(FetchDescriptor<Session>())) == 1)
-        #expect(DashboardStats.hours(of: records) == HoursSplit(inPerson: 5, online: 1.5))
-        #expect(DashboardStats.hours(of: records).total == students.reduce(0) { $0 + $1.totalHours })
-        #expect(DashboardStats.hours(of: []).total == 0)
+        #expect(DashboardStats.hours(of: records) == HoursSplit(offlineHours: 5, onlineHours: 1.5))
+        #expect(DashboardStats.hours(of: records).totalHours == students.reduce(0) { $0 + $1.totalHours })
+        #expect(DashboardStats.hours(of: []).totalHours == 0)
     }
 
     // MARK: - Subjects

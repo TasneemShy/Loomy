@@ -143,7 +143,6 @@ extension DashboardView {
 
     /// توزيع الساعات
     private var quickStatsSection: some View {
-        let hours = DashboardStats.hours(of: periodAttendance)
         // All time counts everyone and everything; a month or a year, only what was taught in it.
         let studentCount = period == .all ? students.count : DashboardStats.studentCount(in: periodAttendance)
         let subjectCount = period == .all ? subjects.count : DashboardStats.subjectCount(in: periodSessions)
@@ -159,10 +158,10 @@ extension DashboardView {
                 statDivider
                 // The two kinds of hours belong to the total above them, so no divider in between.
                 VStack(spacing: 10) {
-                    statRow("Total Hours", value: hoursText(hours.total), icon: "clock.fill")
+                    statRow("Total Hours", value: hours(\.totalHours), icon: "clock.fill")
                         .padding(.bottom, -8)
-                    statRow("In person", value: hoursText(hours.inPerson), icon: "house.fill", detailColor: theme.inPerson)
-                    statRow("Online", value: hoursText(hours.online), icon: "globe", detailColor: theme.online)
+                    statRow("In person", value: hours(\.offlineHours), icon: "house.fill", detailColor: theme.inPerson)
+                    statRow("Online", value: hours(\.onlineHours), icon: "globe", detailColor: theme.online)
                 }
                 .padding(.bottom, 14)
                 statDivider
@@ -174,8 +173,8 @@ extension DashboardView {
         }
     }
 
-    private func hoursText(_ hours: Double) -> String {
-        "\(hours.formatted())h"
+    private func hours(_ kind: KeyPath<HoursSplit, Double>) -> String {
+        "\(DashboardStats.hours(of: periodAttendance)[keyPath: kind].formatted())h"
     }
     
     /// Money received per payment method, as share bars (R3.1).
