@@ -30,6 +30,7 @@ struct SubjectListView: View {
                 .onDelete(perform: deleteSubjects)
                 .listRowBackground(theme.surface)
             }
+            .startsAtTop(in: .subjects)
             .navigationTitle("Subjects")
             .toolbar { toolbarContent }
             .sheet(isPresented: $isShowingAddSheet) { AddSubjectView() }

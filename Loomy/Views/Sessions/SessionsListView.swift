@@ -78,6 +78,7 @@ struct SessionsListView: View {
                 }
             }
             .applyLoomyTheme() // تطبيق الثيم الموحد
+            .startsAtTop(in: .sessions)
             .navigationTitle("Schedule")
             .background(theme.background) // خلفية الصفحة كاملة
             .toolbar { toolbarContent }
