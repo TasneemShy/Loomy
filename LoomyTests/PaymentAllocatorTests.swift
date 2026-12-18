@@ -95,6 +95,18 @@ struct MoneyTests {
         #expect(Money.parse(text, locale: Locale(identifier: "en_US")) == nil)
     }
 
+    /// The Arabic keyboard types ٫ in every region; Israel and Egypt used to refuse it.
+    @Test(arguments: ["he_IL", "en_IL", "ar_EG", "ar_SA", "ar_AE", "en_US", "de_DE"])
+    func readsArabicSeparatorsInEveryRegion(region: String) {
+        let locale = Locale(identifier: region)
+        #expect(Money.parse("٦٢٫٥", locale: locale) == 62.5)
+        #expect(Money.parse("62٫5", locale: locale) == 62.5)
+        #expect(Money.parse("١٬٢٥٠٫٧٥", locale: locale) == 1250.75)
+        #expect(Money.parse("١٬٢٥٠", locale: locale) == 1250)
+        #expect(Money.parse("٦٢٫٥٫١", locale: locale) == nil)
+        #expect(Money.parse("٦٢٫٥abc", locale: locale) == nil)
+    }
+
     @Test func convertsLegacyDoublesToCents() {
         #expect(Money.decimal(0.1 + 0.2) == Decimal(string: "0.3"))
         #expect(Money.decimal(62.555) == Decimal(string: "62.56"))
