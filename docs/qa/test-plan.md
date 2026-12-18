@@ -1,14 +1,15 @@
 # Loomy: whole-app test plan
 
-Status: **waiting for the owner's approval. Nothing here has been run.**
-Written 2026-12-18 against commit `fc817fb`. Run it only after the dashboard and Edit Subject work is merged, on the
-merged `main`. The `manual-qa` agent first compares this plan with that code (mode plan), then runs it (mode run).
+Status: **run on 18 and 19 December 2026 against `847eb55`.** Simulator checks: 101 PASS, 13 FAIL, 0 BLOCKED. The eight
+iPhone checks are still to do. See [Last run](#last-run). Expected results below describe the app as merged at that commit.
+
+Before the next run, the `manual-qa` agent compares this plan with the code (mode plan), then runs it (mode run).
 
 Requirement ids (R2.4 and so on) come from [requirements.md](../specs/requirements.md).
 
 ## How to read it
 
-- Checks are in running order: money, data loss and restore first, looks later, unfinished work last.
+- Checks are in running order: money, data loss and restore first, looks later, the newest screens last.
 - **Where**: `Sim` = the agent does it alone in the iOS Simulator. `iPhone` = needs the owner's real iPhone.
 - **Suspected** marks a problem seen while reading the code. It is not confirmed until the check runs.
 - Each check ends as PASS, FAIL or BLOCKED, with a screenshot, screen text or exported file as evidence.
@@ -64,7 +65,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | MON-02 | Open Students and each student. | Balances and paid / owed totals match the table on the list and on the student page. | Sim |
 | MON-03 | Open Lina's Session History. | S1 "✓ Paid" (100 / 100), S2 `-₪137.50` (50 / 187.50), S3 "✓ Paid" (140 / 140): the PayPal payment went to S3, and the cash to the oldest sessions. | Sim |
 | MON-04 | Open S3 and S4 from Sessions. | Each student's label matches their own page. Omar is paid on both; Dana shows `-₪75` on S4. | Sim |
-| MON-05 | Read the four dashboard cards. | Received 630, Earned 772.50, Still owed 212.50, Paid in advance 70. Omar's credit does not reduce what others owe. | Sim |
+| MON-05 | Choose All time and read the four dashboard cards. | Received 630, Earned 772.50, Still owed 212.50, Paid in advance 70. Omar's credit does not reduce what others owe. | Sim |
 | MON-06 | Record 0.10 and then 0.20 from Noor. | Balance is exactly `+₪0.30`. | Sim |
 | MON-07 | Edit P1 from 150 to 100, then back to 150. | Lina's balance goes to `-₪187.50` and S2 to unpaid, then everything returns. Dashboard follows both times. | Sim |
 | MON-08 | Change Java's online group rate from 90 to 100. | No old price or balance changes. A new session uses 100. Put the rate back to 90 afterwards. | Sim |
@@ -77,10 +78,10 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 
 | Id | Steps | Expected | Where |
 |---|---|---|---|
-| DEL-01 | In Sessions pick the day of S1 (not the newest) and swipe to delete it. | S1 is gone; S2 to S5 and their payments are untouched. **Suspected**: deletes the newest session in the app instead, with any payment made only for it, because the row number is looked up in the full list. | Sim |
-| DEL-02 | Pick the 1st of M, sort by Subject, delete the first row. | The row that was swiped is the one removed. **Suspected**: same cause as DEL-01. | Sim |
-| DEL-03 | In Students, search "Omar" and delete the only result. | Omar is deleted and the others stay. **Suspected**: deletes the first student by name (Dana) with all their sessions and payments. | Sim |
-| DEL-04 | Sort students by Debt, then by Latest, and delete the second row each time. | The swiped student is the one removed. **Suspected**: same cause as DEL-03. | Sim |
+| DEL-01 | In Sessions pick the day of S1 (not the newest) and swipe to delete it. | S1 is gone; S2 to S5 and their payments are untouched. | Sim |
+| DEL-02 | Pick the 1st of M, sort by Subject, delete the first row. | The row that was swiped is the one removed. | Sim |
+| DEL-03 | In Students, search "Omar" and delete the only result. | Omar is deleted and the others stay. | Sim |
+| DEL-04 | Sort students by Debt, then by Latest, and delete the second row each time. | The swiped student is the one removed. | Sim |
 | DEL-05 | With the normal A to Z list, with two students under one letter, swipe the second one. | Either that exact student is deleted or no delete is offered. Never another student. | Sim |
 | DEL-06 | Delete Omar from a correct row. | Omar's payments go too. S3 keeps Lina and her price, and S4 keeps Dana. Nobody else's balance changes. | Sim |
 | DEL-07 | Delete S5 (paid in the session), then S3 (paid by P2). | Payments made only for that session go with it. General payments such as P1 and P3 stay as credit. | Sim |
@@ -107,7 +108,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | BAK-10 | Clear All Data and confirm both. Reopen the app. | All records are gone and every screen shows its empty state. Payment methods, currency, theme and App Lock stay. | Sim |
 | BAK-11 | Repeat BAK-10 with a student page open in Students. | No crash. | Sim |
 | BAK-12 | After BAK-10, restore Baseline. | The totals above are back. | Sim |
-| BAK-13 | Restore a made-up file with 60 students, 1,500 sessions and 1,200 payments. Open every tab, scroll, save a backup. | No crash or freeze. The dashboard totals equal the sums in the file. Waiting times are written down. | Sim |
+| BAK-13 | Restore a made-up file with 60 students, 1,500 sessions and 1,200 payments. Open every tab, scroll, save a backup. | No crash or freeze. With All time chosen, the dashboard totals equal the sums in the file. Waiting times are written down. | Sim |
 
 ## 4. Payments and methods (PAY)
 
@@ -131,7 +132,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 |---|---|---|---|
 | SES-01 | New Session without a subject, then without a student. | Save stays off until both are chosen. | Sim |
 | SES-02 | Choose one student, add a second, then remove one. | The price moves from solo to group rate and back. | Sim |
-| SES-03 | Type a price by hand, then change the hours or add a student. | The typed price is not lost without the tutor noticing. **Suspected**: it is replaced by the standard price (question 1). | Sim |
+| SES-03 | Type a price by hand, then change the hours or add a student. | The typed price is not lost without the tutor noticing. | Sim |
 | SES-04 | Type `abc` as one student's price, or `-5` as paid, and save. | The message names the student. No part of the session is saved. | Sim |
 | SES-05 | Use Quick Add inside New Session. | The student is created and can be chosen, and what was filled in stays. | Sim |
 | SES-06 | Move S5 to another day. | It moves in the calendar, the dots follow, and P4 takes the new date. | Sim |
@@ -162,7 +163,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | EXP-04 | Share Lina's statement. | The PDF has 3 sessions, 2 payments, 427.50 owed, 290 paid, "Still to pay: ₪137.50". | Sim |
 | EXP-05 | Statements for Omar and Noor. | "In credit: ₪70"; and one clean page saying there is nothing yet, "All paid". | Sim |
 | EXP-06 | Statement for a student with 60 sessions. | All 60 are there once, pages are numbered, and no row is cut. | Sim |
-| EXP-07 | Statement for a student with 45 payments. | Every payment and the totals are visible. **Suspected**: payments do not continue on a new page, so the end may be cut off. | Sim |
+| EXP-07 | Statement for a student with 45 payments. | Every payment and the totals are visible. | Sim |
 | EXP-08 | Share a statement in dark mode with the largest text. | Still black on white at normal size. | Sim |
 
 ## 8. App Lock (LCK)
@@ -215,35 +216,36 @@ Simulator checks use its simulated Face ID. If that can't be controlled they are
 | EMP-02 | Open New Session with no subjects and no students. | It is clear what to add first, and there is a way forward. | Sim |
 | EMP-03 | Open a student with nothing recorded. | "No sessions recorded yet.", "No payments yet." and `₪0`. | Sim |
 
-## 13. Dashboard as it is today (DSH)
+## 13. Dashboard: charts and numbers (DSH)
+
+All five are read with **All time** chosen.
 
 | Id | Steps | Expected | Where |
 |---|---|---|---|
 | DSH-01 | Read the Performance chart and tap a bar. | M-1 is 290 and M is 340, with an average of 315. The bubble shows the bar's amount. | Sim |
 | DSH-02 | Read Received by Method. | Bank transfer 300, Cash 150, PayPal 140, Not recorded 40, in that order, adding up to 630. | Sim |
-| DSH-03 | Read Quick Stats. | 4 students, 5 sessions, 2 subjects. Hours show 9 (5 in person, 4 online), counted per student, though 6 hours were taught (question 2). | Sim |
+| DSH-03 | Read Quick Stats. | 4 students, 5 sessions, 2 subjects. 6 hours: 3 in person, 3 online. A group session counts once, however many students came. | Sim |
 | DSH-04 | Read Subjects Breakdown, then add subjects until there are seven with sessions. | Math 3 (60%), Java 2 (40%). With seven, small ones are grouped and Show all lists every one; counts add up to all sessions. | Sim |
-| DSH-05 | Add payments in two months with an empty month between, and over more than 12 months. | The empty month shows as 0. Only the last 12 months show, in order. | Sim |
+| DSH-05 | Add payments in two months with an empty month between, and over more than 12 months. | The empty month shows as 0. Up to 12 months there is one bar per month; a longer span shows one bar per year, with an empty year as 0. | Sim |
 
-## 14. Work still in progress (NEW): run last
+## 14. Newest screens (NEW)
 
-These screens were not merged when this was written. Wording and exact steps must be confirmed against the merged code,
-and any change shown to the owner, before they run. If a section above changed with them, its check is updated too.
+The dashboard's periods and the lists behind its cards, Edit Subject, and how tabs open.
 
-| Id | Depends on | Steps | Expected | Where |
+| Id | Screen | Steps | Expected | Where |
 |---|---|---|---|---|
-| NEW-01 | Dashboard | Read who owes you. | Lina 137.50, then Dana 75. Omar and Noor are not listed. The sum equals Still owed, 212.50. | Sim |
+| NEW-01 | Dashboard | Choose This month and tap Still owed. | Dana 75 under "This month", Lina 137.50 under "Other months". Omar and Noor are not listed. The sum is 212.50. | Sim |
 | NEW-02 | Dashboard | Pay Lina's debt in full. | Lina leaves the list at once and the totals follow. | Sim |
-| NEW-03 | Dashboard | Switch between This month, This year and All time. | This month: Received 340, Earned 205. All time: 630 and 772.50. This year: only the dates in this calendar year, worked out again on the day of the run. | Sim |
+| NEW-03 | Dashboard | Switch between This month, This year and All time. | This month: Received 340, Earned 205, Still owed 75 with "₪212.50 in total" under it, Paid in advance 70. All time: 630, 772.50, 212.50 and 70. This year: Received and Earned count only dates in this calendar year, worked out again on the day of the run; the two balances are the whole ones. | Sim |
 | NEW-04 | Dashboard | Add a payment and a session on the first and last day of a month and of a year. | Each counts in exactly one month and one year. | Sim |
-| NEW-05 | Dashboard | Read the Earned vs Received chart. | M-2: 100 / 0. M-1: 467.50 / 290. M: 205 / 340. The two can be told apart without color. | Sim |
+| NEW-05 | Dashboard | Read the Performance chart in each period. | This month: one bar per week (1–7, 8–14 and so on), 340 in the first, no average line. This year and All time: one bar per month, M-1 290 and M 340, average 315, when all three months are in one year. | Sim |
 | NEW-06 | Dashboard | Choose a period with no data. | A clear empty message, no broken chart. | Sim |
 | NEW-07 | Dashboard | The new sections in 12 theme combinations, largest text, small iPhone, and their labels. | As in THM-01, ACC-01, ACC-03 and ACC-04. | Sim |
 | NEW-08 | Edit Subject | Create a subject with four different rates, and use each in a session. | Each price goes to the right type: in person or online, solo or group. | Sim |
-| NEW-09 | Edit Subject | Enter `62.5`, `62,5`, Arabic digits, letters, a negative number and nothing. | Valid rates are saved exactly. Others are refused clearly, never saved as 0 in silence. **Suspected** in today's New Subject page. | Sim |
+| NEW-09 | Edit Subject | Enter `62.5`, `62,5`, Arabic digits, letters, a negative number and nothing. | Valid rates are saved exactly. Others are refused clearly, never saved as 0 in silence. | Sim |
 | NEW-10 | Edit Subject | Change rates of a used subject, then leave by Cancel or back, and by Save. | Old sessions keep their price. What is saved matches what the page promises. An empty name can't be saved. | Sim |
 | NEW-11 | Edit Subject | The price table with 12 theme combinations, largest text, small iPhone, and its labels. | Each field says which rate it is. Nothing is cut. | Sim |
-| NEW-12 | Tabs (PR 21) | Scroll down or open a detail page, switch tab and come back. | The tab starts from the top, and nothing typed on a detail page is lost. | Sim |
+| NEW-12 | Tabs | Scroll down, or open a detail page and type in it; switch tab and come back. | The list starts from the top. An open detail page stays open, and nothing typed on it is lost. | Sim |
 
 ## 15. On your real iPhone (IPH)
 
@@ -253,7 +255,7 @@ don't send screenshots that show real students.
 | Id | Steps | Expected | Where |
 |---|---|---|---|
 | IPH-01 | Save a Backup to iCloud Drive. Look for it in Files. | The file is there with today's date. | iPhone |
-| IPH-02 | Write down the four dashboard amounts, install the new version over the old one, compare. | The same amounts. Nothing is missing. | iPhone |
+| IPH-02 | Write down the four dashboard amounts, install the new version over the old one, choose All time if it is offered, compare. | The same amounts. Nothing is missing. | iPhone |
 | IPH-03 | Restore from Backup, choose that file, read the numbers in the question, then press **Cancel**. | The numbers match your app. Nothing changes. | iPhone |
 | IPH-04 | Turn on App Lock. Leave and come back, once with Face ID and once with your face covered, using the passcode. | Both open the app. | iPhone |
 | IPH-05 | With App Lock on, open the app switcher. | No names or amounts are visible. | iPhone |
@@ -293,11 +295,54 @@ don't send screenshots that show real students.
 
 The run reports what the app does. These decide whether that is right.
 
-1. In New Session, should a price you typed stay when you then change the hours or add a student?
-2. Should Total Hours count a 2-hour group of three as 2 hours taught or 6 student hours? Today it is 6.
+1. In New Session, should a price you typed stay when you then change the hours or add a student? The run showed it does not (SES-03, SES-05).
+2. Should Total Hours count a 2-hour group of three as 2 hours taught or 6 student hours? **Answered: 2, the hours taught.** Changed and checked in DSH-03.
 3. Deleting a student, session or subject does not ask first, though deleting a payment does. Should it ask?
 4. A student's name and phone can't be changed after saving, and students can't be added to a saved session. Is that intended for v1?
 5. A backup does not hold the currency, theme or App Lock setting. Is that fine?
+
+## Last run
+
+18 and 19 December 2026, commit `847eb55`, iOS 26.2 Simulator (iPhone 17 and a small iPhone), made-up data.
+`scripts/check.sh` passed with 182 unit tests, and Loomy never crashed.
+
+| Section | PASS | FAIL |
+|---|---|---|
+| Money and balances (MON) | 12 | 0 |
+| Deleting (DEL) | 12 | 1 |
+| Backup and restore (BAK) | 12 | 1 |
+| Payments and methods (PAY) | 11 | 0 |
+| Sessions (SES) | 7 | 2 |
+| Students (STU) | 4 | 1 |
+| Subjects (SUB) | 3 | 0 |
+| Spreadsheets and PDF (EXP) | 7 | 1 |
+| App Lock (LCK) | 6 | 0 |
+| Currencies (CUR) | 2 | 1 |
+| Themes (THM) | 4 | 1 |
+| Text size, VoiceOver, small iPhone (ACC) | 2 | 4 |
+| Empty states (EMP) | 2 | 1 |
+| Dashboard (DSH) | 5 | 0 |
+| Newest screens (NEW) | 12 | 0 |
+| **All** | **101** | **13** |
+
+Failures, most serious first. "High" means lost data or a wrong amount.
+
+| Check | Serious | What happened |
+|---|---|---|
+| BAK-06 | High | A student or session page left open while a backup is restored stays open with wrong amounts. A payment recorded on the old student page looks saved but is lost. Clear All Data leaves a student page open too. |
+| SES-03, SES-05 | High | In New Session, a typed price goes back to the standard one without notice when the hours change or Quick Add saves a student. 130 was typed and 150 was saved. |
+| EXP-07 | Medium | Payments do not continue on a new page. With 45, the title, the student's name, the total paid and the final balance are cut off; with 38, the title is. |
+| ACC-01, ACC-05 | Medium | At the largest text on the small iPhone, names vanish from the Students list, amounts split in the middle, and Record Payment hides the session's subject and cuts its amount. The week labels under the dashboard chart are cut too. |
+| CUR-03 | Medium | Arabic digits with the Arabic decimal mark are refused when the region is Israel or Egypt. Whole Arabic numbers work, and nothing wrong is saved. |
+| DEL-09 | Low | A deleted subject has three names ("DELETED SUBJECT", "Unknown", "No subject") and is always shown as School. |
+| EMP-02 | Low | With no subjects, New Session does not say to add one first. |
+| STU-03 | Low | A search with no match is a blank page. |
+| THM-02 | Low | In Settings, the Currency and Appearance values keep the old color until a restart. |
+| ACC-02 | Low | Sort and plus say only "Sort" and "Add". Rate, Paid, Price, Note, the New Student fields and the method name have no label. |
+| ACC-06 | Low | Right-to-left: one arrow on Session Details points the wrong way, and the Students list swaps paid and price. |
+
+Not tried: the largest text on a bigger iPhone, editing a saved payment at the largest text or right-to-left, VoiceOver by
+ear, and exports in currencies other than ILS and GBP.
 
 ## Not covered
 
