@@ -29,7 +29,7 @@ struct AddSessionView: View {
     
     @State private var isShowingAddStudent = false
     @State private var selectedStudentIDs = Set<PersistentIdentifier>()
-    @State private var studentDetails: [PersistentIdentifier: (rate: String, paid: String)] = [:]
+    @State private var amounts: [PersistentIdentifier: SessionAmountsDraft] = [:]
     @State private var saveError: String?
     
     var preSelectedStudent: Student? = nil
@@ -67,7 +67,7 @@ extension AddSessionView {
     
     /// القسم الأول: تفاصيل الحصة (المادة، النوع، التاريخ، الساعات)
     private var sessionDetailsSection: some View {
-        Section("Session Details") {
+        Section {
             Picker("Subject", selection: $selectedSubject) {
                 Text("Select Subject").tag(nil as Subject?)
                 ForEach(subjects) { subject in
@@ -75,15 +75,18 @@ extension AddSessionView {
                         .tag(subject as Subject?)
                 }
             }
-            .onChange(of: selectedSubject) { updateAllRates() }
             
             Toggle("Online Session", isOn: $isOnline)
-                .onChange(of: isOnline) { updateAllRates() }
             
             DatePicker("Date", selection: $date, displayedComponents: .date)
             
             Stepper("Hours: \(hours, specifier: "%.1f")", value: $hours, in: 0.5...10, step: 0.5)
-                .onChange(of: hours) { updateAllRates() }
+        } header: {
+            Text("Session Details")
+        } footer: {
+            if subjects.isEmpty {
+                Text("Add a subject first, in the Subjects tab.")
+            }
         }.listRowBackground(theme.surface)
     }
     
@@ -107,7 +110,6 @@ extension AddSessionView {
                 .tint(theme.text)
                 .accessibilityAddTraits(selectedStudentIDs.contains(student.id) ? .isSelected : [])
             }
-            .onChange(of: allStudents) { updateAllRates() }
         } header: {
             HStack {
                 Text("Select Students")
@@ -129,13 +131,17 @@ extension AddSessionView {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(student.name).font(.subheadline).bold()
                             HStack {
-                                TextField("Rate", text: binding(for: student.id, type: .rate))
+                                // Cleared, it shows the standard price that will be used.
+                                TextField(standardPrice.map { Money.editingText($0) } ?? String(localized: "Price"),
+                                          text: priceText(for: student.id))
                                     .keyboardType(.decimalPad)
                                     .textFieldStyle(.roundedBorder)
+                                    .accessibilityLabel("Price for \(student.name)")
                                 
-                                TextField("Paid", text: binding(for: student.id, type: .paid))
+                                TextField("Paid", text: paidText(for: student.id))
                                     .keyboardType(.decimalPad)
                                     .textFieldStyle(.roundedBorder)
+                                    .accessibilityLabel("Paid by \(student.name)")
                             }
                         }
                         .padding(.vertical, 2)
@@ -164,7 +170,6 @@ extension AddSessionView {
     private func setupInitialData() {
         if let student = preSelectedStudent {
             selectedStudentIDs.insert(student.id)
-            updateAllRates()
         }
     }
     
@@ -174,66 +179,47 @@ extension AddSessionView {
         } else {
             selectedStudentIDs.insert(student.id)
         }
-        updateAllRates()
     }
 
-    private func updateAllRates() {
-        guard let subject = selectedSubject else { return }
-        
-        for id in selectedStudentIDs {
-            let totalExpectedRate = PricingCalculator.sessionPrice(
-                for: subject.rates,
-                isOnline: isOnline,
-                studentCount: selectedStudentIDs.count,
-                hours: hours
-            )
-            let currentPaid = studentDetails[id]?.paid ?? ""
-            
-            studentDetails[id] = (rate: Money.editingText(totalExpectedRate), paid: currentPaid)
+    /// What one student is charged by the subject's rates, for the choices made so far.
+    private var standardPrice: Decimal? {
+        guard let subject = selectedSubject else { return nil }
+        return PricingCalculator.sessionPrice(
+            for: subject.rates, isOnline: isOnline, studentCount: selectedStudentIDs.count, hours: hours
+        )
+    }
+
+    private func priceText(for id: PersistentIdentifier) -> Binding<String> {
+        Binding {
+            (amounts[id] ?? SessionAmountsDraft()).priceText(standard: standardPrice)
+        } set: {
+            amounts[id, default: SessionAmountsDraft()].editPrice($0, standard: standardPrice)
         }
     }
-    
-    private enum DetailType { case rate, paid }
-    
-    private func binding(for id: PersistentIdentifier, type: DetailType) -> Binding<String> {
-        Binding(
-            get: {
-                type == .rate ? (studentDetails[id]?.rate ?? "") : (studentDetails[id]?.paid ?? "")
-            },
-            set: { newValue in
-                var current = studentDetails[id] ?? (rate: "", paid: "")
-                if type == .rate { current.rate = newValue }
-                else { current.paid = newValue }
-                studentDetails[id] = current
-            }
-        )
+
+    private func paidText(for id: PersistentIdentifier) -> Binding<String> {
+        Binding { amounts[id]?.paid ?? "" } set: { amounts[id, default: SessionAmountsDraft()].paid = $0 }
     }
 
     private func saveSession() {
-        guard let subject = selectedSubject else { return }
-        let chosen = allStudents.filter { selectedStudentIDs.contains($0.id) }
-        let standardPrice = PricingCalculator.sessionPrice(
-            for: subject.rates, isOnline: isOnline, studentCount: chosen.count, hours: hours
-        )
+        guard let subject = selectedSubject, let standardPrice else { return }
 
         // Check every amount before inserting anything.
-        var amounts: [(student: Student, price: Decimal, paid: Decimal)] = []
-        for student in chosen {
-            let details = studentDetails[student.id] ?? (rate: "", paid: "")
-            let price = details.rate.isEmpty ? standardPrice : Money.parse(details.rate)
-            let paid = details.paid.isEmpty ? 0 : Money.parse(details.paid)
-            guard let price, let paid, price >= 0, paid >= 0 else {
+        var checked: [(student: Student, price: Decimal, paid: Decimal)] = []
+        for student in allStudents where selectedStudentIDs.contains(student.id) {
+            let draft = amounts[student.id] ?? SessionAmountsDraft()
+            guard let price = draft.price(standard: standardPrice), let paid = draft.paidAmount() else {
                 saveError = String(localized: "Check the amounts for \(student.name): enter numbers, for example 62.5.")
                 return
             }
-            amounts.append((student, Money.rounded(price), paid))
+            checked.append((student, price, paid))
         }
 
         let newSession = Session(date: date, hours: hours, isOnline: isOnline)
         newSession.subject = subject
         modelContext.insert(newSession)
 
-        for (student, price, paid) in amounts {
+        for (student, price, paid) in checked {
             let attendance = Attendance(student: student, session: newSession, agreedAmount: price, isCustomPrice: price != standardPrice)
             modelContext.insert(attendance)
             SessionPayments.setRecordedAmount(paid, for: attendance, in: modelContext)
