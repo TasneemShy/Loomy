@@ -162,14 +162,8 @@ struct StudentRow: View {
     /// وسم الجامعة أو المدرسة (آمن من الكراش)
     @ViewBuilder
     private var badgeView: some View {
-        let validRecords = student.attendanceRecords.filter { $0.session != nil }
-        
-        if let lastRecord = validRecords.sorted(by: { ($0.session?.date ?? .distantPast) > ($1.session?.date ?? .distantPast) }).first,
-           let subject = lastRecord.session?.subject {
-            
+        if let subject = StudentRows.latestSubject(of: student) {
             LevelBadge(isUniversity: subject.isUniversity)
-        } else {
-            EmptyView()
         }
     }
     

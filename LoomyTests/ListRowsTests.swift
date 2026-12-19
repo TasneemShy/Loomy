@@ -43,6 +43,19 @@ struct ListRowsTests {
         return student
     }
 
+    /// Whatever order the sessions are stored in, so the level badge is the same on every launch.
+    @Test(arguments: [["Java", "Math"], ["Math", "Java"]])
+    func latestSubjectIsStableWhenSessionsShareATime(order: [String]) {
+        let student = addStudent("Dana")
+        addSession("Art", on: yesterday, hour: 9, student: student)
+        for subject in order { addSession(subject, on: today, hour: 9, student: student) }
+        #expect(StudentRows.latestSubject(of: student)?.name == "Java")
+
+        addSession("Zoology", on: today, hour: 10, student: student)
+        #expect(StudentRows.latestSubject(of: student)?.name == "Zoology")
+        #expect(StudentRows.latestSubject(of: addStudent("New")) == nil)
+    }
+
     // The same order as the views' queries.
 
     private func allSessions() throws -> [Session] {
