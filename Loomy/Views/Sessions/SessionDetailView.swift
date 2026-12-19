@@ -19,7 +19,10 @@ struct SessionDetailView: View {
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     
     // MARK: - State Properties
+    @Query(sort: \Subject.name) private var subjects: [Subject]
     @State private var selectedAttendance: Attendance?
+    @State private var recordToRemove: Attendance?
+    @State private var isShowingAddStudents = false
 
     // MARK: - Main Body
     var body: some View {
@@ -36,6 +39,7 @@ struct SessionDetailView: View {
         .sheet(item: $selectedAttendance) { record in
             EditPaymentView(attendance: record)
         }
+        .sheet(isPresented: $isShowingAddStudents) { AddStudentsView(session: session) }
         .closesWhenGone(session)
         .applyLoomyTheme()
     }
@@ -47,19 +51,15 @@ extension SessionDetailView {
     /// القسم الأول: معلومات الحصة الأساسية (المادة، التوقيت، المدة)
     private var sessionInfoSection: some View {
         Section("Session Info") {
-            LargeTextStack {
-                Label("Subject", systemImage: "book")
-                RowSpacer()
-                Text(session.subject?.name ?? Subject.missingName)
-                    .bold()
-            }
-            
-            if let subject = session.subject {
-                LargeTextStack {
-                    Label("Level", systemImage: "graduationcap")
-                    RowSpacer()
-                    LevelBadge(isUniversity: subject.isUniversity)
+            Picker(selection: subjectChoice) {
+                if session.subject == nil {
+                    Text(Subject.missingName).tag(nil as Subject?)
                 }
+                ForEach(subjects) { subject in
+                    Text("\(subject.name) (\(subject.isUniversity ? "Uni" : "School"))").tag(subject as Subject?)
+                }
+            } label: {
+                Label("Subject", systemImage: "book")
             }
             
             Toggle(isOn: $session.isOnline) {
@@ -86,7 +86,25 @@ extension SessionDetailView {
             } else {
                 ForEach(session.attendanceRecords) { record in
                     attendanceRow(for: record)
+                        .swipeActions {
+                            // No destructive role: it makes the row leave at once, taking the question with it.
+                            Button("Remove", systemImage: "person.badge.minus") { recordToRemove = record }
+                                .tint(theme.danger)
+                        }
+                        .confirmationDialog("Remove this student?", isPresented: Binding(
+                            get: { recordToRemove == record }, set: { if !$0 { recordToRemove = nil } }
+                        ), titleVisibility: .visible) {
+                            Button("Remove \(record.student?.name ?? "Unknown Student")", role: .destructive) { remove(record) }
+                        } message: {
+                            let paid = SessionPayments.recordedAmount(for: record)
+                            if paid > 0 {
+                                Text("The \(paid.formatted(currency: selectedCurrency)) paid stays on their balance.")
+                            }
+                        }
                 }
+            }
+            Button { isShowingAddStudents = true } label: {
+                Label("Add Students", systemImage: "person.badge.plus")
             }
         }.listRowBackground(theme.surface)
     }
@@ -128,7 +146,17 @@ extension SessionDetailView {
 
 // MARK: - Logic & Helpers
 extension SessionDetailView {
-    
+    private var subjectChoice: Binding<Subject?> {
+        Binding { session.subject } set: { subject in
+            if let subject { SessionChanges.setSubject(subject, of: session) }
+        }
+    }
+
+    private func remove(_ record: Attendance) {
+        SessionChanges.remove(record, in: modelContext)
+        saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't remove the student."))
+    }
+
     /// Re-prices everyone after the session's hours or type changed; custom prices keep their own rate.
     private func repriceAttendances(previousHours: Double) {
         SessionPayments.repriceAttendances(of: session, previousHours: previousHours)

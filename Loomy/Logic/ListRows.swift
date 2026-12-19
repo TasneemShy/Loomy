@@ -24,12 +24,6 @@ enum SessionRows {
         }
         return result
     }
-
-    static func delete(at offsets: IndexSet, from rows: [Session], in context: ModelContext) {
-        for index in offsets {
-            SessionPayments.delete(rows[index], in: context)
-        }
-    }
 }
 
 enum StudentRows {

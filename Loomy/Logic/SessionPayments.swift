@@ -53,15 +53,19 @@ enum SessionPayments {
     /// Deletes a session with the payments made only for it, so a session entered by mistake takes its money
     /// with it (as before payments existed). Payments that also cover other sessions stay, as credit.
     static func delete(_ session: Session, in context: ModelContext) {
-        let records = Set(session.attendanceRecords.map(\.persistentModelID))
-        let ownPayments = session.attendanceRecords.flatMap(\.payments).filter { payment in
-            !payment.attendances.isEmpty && payment.attendances.allSatisfy { records.contains($0.persistentModelID) }
-        }
-        var seen = Set<PersistentIdentifier>()
-        for payment in ownPayments where seen.insert(payment.persistentModelID).inserted {
-            context.delete(payment)
-        }
+        paymentsDeleted(with: session).forEach(context.delete)
         context.delete(session)
+    }
+
+    /// The payments `delete` takes with the session: those made only for it.
+    static func paymentsDeleted(with session: Session) -> [Payment] {
+        let records = Set(session.attendanceRecords.map(\.persistentModelID))
+        var seen = Set<PersistentIdentifier>()
+        return session.attendanceRecords.flatMap(\.payments).filter { payment in
+            !payment.attendances.isEmpty
+                && payment.attendances.allSatisfy { records.contains($0.persistentModelID) }
+                && seen.insert(payment.persistentModelID).inserted
+        }
     }
 
     /// Keeps payments made for this session on the session's date when the date changes.

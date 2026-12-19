@@ -78,7 +78,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 
 | Id | Steps | Expected | Where |
 |---|---|---|---|
-| DEL-01 | In Sessions pick the day of S1 (not the newest) and swipe to delete it. | S1 is gone; S2 to S5 and their payments are untouched. | Sim |
+| DEL-01 | In Sessions pick the day of S1 (not the newest) and swipe to delete it. Cancel the question once first. | It asks first and names what was paid. S1 is gone; S2 to S5 and their payments are untouched. | Sim |
 | DEL-02 | Pick the 1st of M, sort by Subject, delete the first row. | The row that was swiped is the one removed. | Sim |
 | DEL-03 | In Students, search "Omar" and delete the only result. | Omar is deleted and the others stay. | Sim |
 | DEL-04 | Sort students by Debt, then by Latest, and delete the second row each time. | The swiped student is the one removed. | Sim |
@@ -139,6 +139,9 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | SES-07 | Open S3 for Lina, whose payment also covers other sessions (record one first). | The Paid field is off, with the reason shown. | Sim |
 | SES-08 | Pick days with and without sessions; change month. | Dots only on days with sessions. The list follows the chosen day, and an empty day says so. New Session starts on the chosen day. | Sim |
 | SES-09 | Sort a day with several sessions by Latest, Subject, In person/Online. | The order matches the choice and no session is missing. | Sim |
+| SES-10 | Change a saved session's subject, with one student on a price set by hand. | Standard prices become the new subject's. The price set by hand stays. | Sim |
+| SES-11 | Add a second student to a solo session, then remove the first one, who paid. | Both move to the group price, then the one left returns to the solo price. Removing asks first, and the money stays on the student's balance. | Sim |
+| SES-12 | Choose a subject for a session whose subject was deleted. | The name appears and no price changes. | Sim |
 | STU-01 | Add a student with every field, one with only a name, and try spaces only. | The first two save, the third can't. Phone and parent show on the row. | Sim |
 | STU-02 | Add two students with the same name, one Arabic name, and one very long name. | All are kept apart. Nothing is cut off so badly that it can't be told apart. | Sim |
 | STU-03 | Search part of a name in capitals, then text that matches nobody. | The first finds the student. The second makes clear there are no matches. | Sim |
@@ -279,6 +282,7 @@ don't send screenshots that show real students.
 | R2.1 payment record | MON-01, MON-07, MON-11, PAY-03, DEL-10 |
 | R2.2 payment methods | PAY-05 to PAY-11 |
 | R2.3 which sessions a payment covers | MON-03, PAY-01, PAY-02, PAY-04, DEL-07, DEL-08, SES-07 |
+| R9 correcting a session | SES-06, SES-10 to SES-12, DEL-01, DEL-07 |
 | R2.4 balance and history | MON-02, MON-06, STU-04, ACC-03 |
 | R2.5 paid status per student | MON-03, MON-04 |
 | R2.6 old data keeps its balances | DEL-13, IPH-02 |
@@ -301,8 +305,8 @@ The run reports what the app does. These decide whether that is right.
 
 1. In New Session, should a price you typed stay when you then change the hours or add a student? The run showed it does not (SES-03, SES-05).
 2. Should Total Hours count a 2-hour group of three as 2 hours taught or 6 student hours? **Answered: 2, the hours taught.** Changed and checked in DSH-03.
-3. Deleting a student, session or subject does not ask first, though deleting a payment does. Should it ask?
-4. Students can't be added to a saved session. Is that intended for v1? (Changing a student's name and phone came with T17.)
+3. Deleting a student, session or subject does not ask first, though deleting a payment does. Should it ask? **Sessions ask since T19.** Students and subjects still don't.
+4. Students can't be added to a saved session. Is that intended for v1? **Answered: no.** They can since T19. (Changing a student's name and phone came with T17.)
 5. A backup does not hold the currency, theme or App Lock setting. Is that fine?
 
 ## Last run

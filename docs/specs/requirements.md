@@ -68,6 +68,13 @@ online and in person, paid per session, in advance or late, by different payment
 - R8.3 The tutor can call or message the student or the parent from the student's page.
 - R8.4 Loomy says so before a second student with the same name is saved, and still allows it.
 
+## R9 Sessions
+
+- R9.1 A saved session can be corrected: its subject, students, date, duration and place.
+- R9.2 Standard prices follow such a change, also between solo and group. A price set by hand stays.
+- R9.3 Taking a student out of a session keeps what they paid, as credit.
+- R9.4 Deleting a session asks first and names the payments that go with it.
+
 ## Open questions
 
 - Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout? **Decided 2026-12-10: no Arabic in v1.** The app ships in English; layouts stay RTL-safe (R5.3) so Arabic can be added later. **Updated 2026-12-19:** Arabic and Hebrew are planned (T15) and may come before the App Store release, without holding it up.
