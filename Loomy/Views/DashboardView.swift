@@ -333,8 +333,8 @@ extension DashboardView {
     }
 
     private func spokenLabel(_ bar: MonthlyEarning) -> String {
-        guard let name = bar.name else { return bar.month.formatted(.dateTime.month(.wide).year()) }
-        return period == .month ? "\(name) \(bar.month.formatted(.dateTime.month(.wide)))" : name
+        guard let name = bar.name else { return bar.month.formatted(.gregorian.month(.wide).year()) }
+        return period == .month ? "\(name) \(bar.month.formatted(.gregorian.month(.wide)))" : name
     }
 
     /// "Dec", in smaller type when the months are tight, and "D" only when that does not fit either.
@@ -349,12 +349,12 @@ extension DashboardView {
             .lineLimit(1)
         }
         return ViewThatFits(in: .horizontal) {
-            label(.dateTime.month(.abbreviated), .caption)
-            label(.dateTime.month(.abbreviated), .caption2)
-            label(.dateTime.month(.narrow), .caption2)
+            label(.gregorian.month(.abbreviated), .caption)
+            label(.gregorian.month(.abbreviated), .caption2)
+            label(.gregorian.month(.narrow), .caption2)
             // The axis has a fixed width: smaller text rather than "1…". VoiceOver reads the bar itself.
-            label(.dateTime.month(.narrow), .caption2).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            label(.dateTime.month(.narrow), .caption2).dynamicTypeSize(...DynamicTypeSize.large)
+            label(.gregorian.month(.narrow), .caption2).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            label(.gregorian.month(.narrow), .caption2).dynamicTypeSize(...DynamicTypeSize.large)
         }
         .foregroundStyle(theme.secondaryText)
     }
