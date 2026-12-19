@@ -50,7 +50,9 @@ struct AddSessionView: View {
             }
             .navigationTitle("New Session")
             .onAppear(perform: setupInitialData)
-            .sheet(isPresented: $isShowingAddStudent) { AddStudentView() }
+            .sheet(isPresented: $isShowingAddStudent) {
+                StudentFormView { selectedStudentIDs.insert($0.id) }
+            }
             .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
