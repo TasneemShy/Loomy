@@ -85,7 +85,6 @@ nonisolated struct Statement: Equatable {
 extension Statement {
     /// A4 in points.
     static let pageSize = CGSize(width: 595, height: 842)
-    static let sessionRowsPerPage = 24
 
     /// Draws the statement on as many A4 pages as it needs.
     @MainActor
@@ -101,6 +100,7 @@ extension Statement {
                 .environment(\.colorScheme, .light)
                 .environment(\.dynamicTypeSize, .large))
             renderer.proposedSize = ProposedViewSize(Self.pageSize)
+            renderer.scale = 2 // at 1 the half-point lines between rows round to nothing
             renderer.render { _, draw in
                 context.beginPDFPage(nil)
                 draw(context)
@@ -111,50 +111,104 @@ extension Statement {
         return data as Data
     }
 
+    /// Fixed heights, in points, of everything on a page, so what fits is known before drawing.
+    enum Layout {
+        static let margin: CGFloat = 40
+        static let gap: CGFloat = 14
+        static let header: CGFloat = 84
+        static let runningHeader: CGFloat = 14
+        static let sectionTitle: CGFloat = 20
+        static let row: CGFloat = 18
+        static let summary: CGFloat = 54
+        static let pageNumber: CGFloat = 12
+
+        /// Room for the tables and the summary.
+        static func body(onFirstPage isFirst: Bool) -> CGFloat {
+            pageSize.height - 2 * margin - (isFirst ? header : runningHeader) - gap - pageNumber - gap
+        }
+
+        /// A table with `rows` rows under its title and column names, and the gap after it.
+        /// An empty table says so in one row.
+        static func table(rows: Int) -> CGFloat {
+            sectionTitle + row * CGFloat(1 + max(rows, 1)) + gap
+        }
+
+        static func rowsFitting(in space: CGFloat) -> Int {
+            max(Int((space - sectionTitle - row - gap) / row), 0)
+        }
+    }
+
     struct Page: Equatable {
         var number: Int
         var count: Int
-        var lines: Range<Int>
-        /// The summary and payments go on the last page.
+        /// Which sessions and payments are printed here; nil leaves that table off the page.
+        var lines: Range<Int>?
+        var payments: Range<Int>?
+        /// The totals go on the last page.
         var isLast: Bool { number == count }
     }
 
-    /// Session lines split over pages; the last page keeps room for the payments and totals.
+    /// All sessions, then all payments, then the totals, on as many pages as they need.
     func pages() -> [Page] {
-        let perPage = Self.sessionRowsPerPage
-        let lastPageRows = max(perPage - 6 - payments.count, 4)
-        var ranges: [Range<Int>] = []
-        var start = 0
-        while lines.count - start > lastPageRows {
-            let end = min(start + perPage, lines.count)
-            ranges.append(start..<end)
-            start = end
+        /// Rows kept together, so a table doesn't start at the bottom of a page and the totals don't stand alone.
+        let together = 3
+        var pages: [(lines: Range<Int>?, payments: Range<Int>?)] = [(nil, nil)]
+        var space = Layout.body(onFirstPage: true)
+        func startPage() {
+            pages.append((nil, nil))
+            space = Layout.body(onFirstPage: false)
         }
-        ranges.append(start..<lines.count)
-        return ranges.enumerated().map { Page(number: $0.offset + 1, count: ranges.count, lines: $0.element) }
+
+        var next = 0
+        repeat {
+            if next > 0 { startPage() }
+            let end = min(next + Layout.rowsFitting(in: space), lines.count)
+            pages[pages.count - 1].lines = next..<end
+            space -= Layout.table(rows: end - next)
+            next = end
+        } while next < lines.count
+
+        next = 0
+        let smallest = Layout.table(rows: min(payments.count, together)) + (payments.count <= together ? Layout.summary : 0)
+        if space < smallest { startPage() }
+        repeat {
+            if next > 0 { startPage() }
+            var end = min(next + Layout.rowsFitting(in: space), payments.count)
+            if end == payments.count, end - next > together, space < Layout.table(rows: end - next) + Layout.summary {
+                end -= together
+            }
+            pages[pages.count - 1].payments = next..<end
+            space -= Layout.table(rows: end - next)
+            next = end
+        } while next < payments.count
+
+        return pages.enumerated().map {
+            Page(number: $0.offset + 1, count: pages.count, lines: $0.element.lines, payments: $0.element.payments)
+        }
     }
 }
 
 /// One printed page. Plain black on white so it prints and faxes well, whatever the app theme.
 private struct StatementPageView: View {
+    private typealias Layout = Statement.Layout
+
     let statement: Statement
     let page: Statement.Page
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if page.number == 1 { header }
-            sessionsTable
-            if page.isLast {
-                paymentsTable
-                summary
-            }
+        VStack(alignment: .leading, spacing: Layout.gap) {
+            if page.number == 1 { header } else { runningHeader }
+            if let lines = page.lines { sessionsTable(lines) }
+            if let payments = page.payments { paymentsTable(payments) }
+            if page.isLast { summary }
             Spacer(minLength: 0)
             Text("Page \(page.number) of \(page.count)")
                 .font(.system(size: 8))
                 .foregroundStyle(.gray)
                 .frame(maxWidth: .infinity, alignment: .center)
+                .frame(height: Layout.pageNumber)
         }
-        .padding(40)
+        .padding(Layout.margin)
         .foregroundStyle(.black)
         .background(.white)
     }
@@ -169,16 +223,36 @@ private struct StatementPageView: View {
             Text("Created \(statement.createdAt.formatted(date: .long, time: .omitted))")
                 .font(.system(size: 10)).foregroundStyle(.gray)
         }
+        .lineLimit(1)
+        .frame(height: Layout.header, alignment: .top)
     }
 
-    private var sessionsTable: some View {
+    /// Says whose statement a later page belongs to.
+    private var runningHeader: some View {
+        Text("Statement – \(statement.studentName)")
+            .font(.system(size: 10, weight: .semibold))
+            .lineLimit(1)
+            .frame(height: Layout.runningHeader)
+    }
+
+    private func sectionTitle(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.system(size: 12, weight: .semibold))
+            .frame(height: Layout.sectionTitle, alignment: .top)
+    }
+
+    private func emptyRow(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.system(size: 10)).frame(height: Layout.row)
+    }
+
+    private func sessionsTable(_ lines: Range<Int>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(page.number == 1 ? "Sessions" : "Sessions (continued)").font(.system(size: 12, weight: .semibold)).padding(.bottom, 4)
+            sectionTitle(lines.lowerBound == 0 ? "Sessions" : "Sessions (continued)")
             if statement.lines.isEmpty {
-                Text("No sessions yet.").font(.system(size: 10))
+                emptyRow("No sessions yet.")
             } else {
                 row(["Date", "Subject", "Type", "Hours", "Price", "Paid", "Status"], bold: true)
-                ForEach(page.lines, id: \.self) { index in
+                ForEach(lines, id: \.self) { index in
                     let line = statement.lines[index]
                     row([line.date.formatted(date: .abbreviated, time: .omitted), line.subject,
                          line.isOnline ? String(localized: "Online") : String(localized: "In person"),
@@ -190,14 +264,14 @@ private struct StatementPageView: View {
         }
     }
 
-    private var paymentsTable: some View {
+    private func paymentsTable(_ payments: Range<Int>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Payments").font(.system(size: 12, weight: .semibold)).padding(.bottom, 4)
+            sectionTitle(payments.lowerBound == 0 ? "Payments" : "Payments (continued)")
             if statement.payments.isEmpty {
-                Text("No payments yet.").font(.system(size: 10))
+                emptyRow("No payments yet.")
             } else {
                 row(["Date", "Method", "Amount", "Note"], bold: true, widths: [1.2, 1.2, 1, 2.6])
-                ForEach(statement.payments.indices, id: \.self) { index in
+                ForEach(payments, id: \.self) { index in
                     let payment = statement.payments[index]
                     row([payment.date.formatted(date: .abbreviated, time: .omitted), payment.method,
                          payment.amount.formatted(currency: statement.currency), payment.note],
@@ -214,7 +288,9 @@ private struct StatementPageView: View {
             Text(statement.balanceText).font(.system(size: 13, weight: .bold))
         }
         .font(.system(size: 11))
+        .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .trailing)
+        .frame(height: Layout.summary, alignment: .top)
     }
 
     private func row(_ cells: [String], bold: Bool = false, widths: [CGFloat] = [1.3, 1.6, 1, 0.7, 1, 1, 1.1]) -> some View {
@@ -227,13 +303,13 @@ private struct StatementPageView: View {
             }
         }
         .font(.system(size: 9, weight: bold ? .semibold : .regular))
-        .padding(.vertical, 3)
+        .frame(height: Layout.row)
         .overlay(alignment: .bottom) { Rectangle().fill(.gray.opacity(bold ? 0.6 : 0.2)).frame(height: 0.5) }
     }
 
     /// The page width inside the margins, shared out by weight.
     private func columnWidth(_ index: Int, of widths: [CGFloat]) -> CGFloat {
-        let usable = Statement.pageSize.width - 80 - 6 * CGFloat(widths.count - 1)
+        let usable = Statement.pageSize.width - 2 * Layout.margin - 6 * CGFloat(widths.count - 1)
         return usable * widths[index] / widths.reduce(0, +)
     }
 }
