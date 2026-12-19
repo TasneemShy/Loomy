@@ -15,11 +15,11 @@ I built Loomy because I tutor university students in programming, and my classes
 
 ## Features
 
-- **Students**: profiles with contact and parent details, notes, total hours (online vs in person) and a running balance showing what each student still owes or has paid in advance.
-- **Payments**: record what a student paid, by method (cash, bank transfer, wallet…), against the sessions it covers. Each session shows whether it is paid, partly paid or unpaid.
-- **Subjects with flexible pricing**: each subject has four hourly rates (solo or group × online or in person). A new session fills in each student's price from the right rate × hours, and you can still adjust it per student.
+- **Students**: add a student by hand or from Contacts (Loomy sees only the contact you choose), edit their details at any time, and call, message or WhatsApp them or a parent. Each page shows notes, hours online and in person, and a running balance: what they still owe, or have paid in advance.
+- **Payments**: record what a student paid, by a method you choose (cash, PayPal, bank transfer or your own), against the sessions it covers. Money paid in advance covers the oldest unpaid sessions first, and each session shows whether it is paid or how much is missing.
+- **Subjects with flexible pricing**: each subject has four hourly rates (solo or group × online or in person). A new session fills in each student's price from the right rate × hours, and a price you type yourself is kept.
 - **Sessions**: one-to-one or group sessions with per-student attendance and payment, shown on a custom calendar that marks the days you taught.
-- **Dashboard**: earned vs collected per month (Swift Charts), a subject breakdown, payments by method, quick stats and an hours breakdown.
+- **Dashboard**: received, earned, still owed and paid in advance for this month, this year or all time, with lists of who owes and who paid ahead, an earnings chart, a subject breakdown, payments by method and hours taught.
 - **Backup & export**: back up everything to one file in Files or iCloud Drive and restore it later; export students, sessions and payments as spreadsheets (CSV); share a PDF statement per student.
 - **Settings**: 5 currencies (₪, $, €, £, JD), 6 color palettes with light and dark variants (stronger colors when iOS Increase Contrast is on), and an optional **Face ID lock** with passcode fallback.
 - **Private by design**: all data stays on the device (SwiftData). No account, no server, no tracking; the privacy manifest declares that no data is collected.
@@ -30,11 +30,11 @@ I built Loomy because I tutor university students in programming, and my classes
 Loomy/
 ├── Models/            SwiftData @Model classes: Student, Subject, Session, Attendance, Payment, PaymentMethod
 ├── Persistence/       versioned schemas, migration plan, store setup, saving that never fails silently
-├── Logic/             pricing, balances, payment allocation, dashboard stats, backup, CSV, PDF statements, app lock
+├── Logic/             pricing, balances, payment allocation, dashboard stats, forms, phone links, backup, CSV, PDF statements, app lock
 ├── Theme/             color tokens per palette, contrast-checked (WCAG AA, AAA with Increase Contrast)
 ├── Views/             Students, Sessions (with LoomyCalendar), Subjects, Payments, Settings, Dashboard, lock screen
 └── LoomyApp.swift     model container, theme, app lock and save-error alert
-LoomyTests/            Swift Testing: pricing, balances, allocation, migration, theme contrast, backup and export
+LoomyTests/            Swift Testing: pricing, balances, allocation, migration, forms, theme contrast, backup and export
 ```
 
 **Data model.** `Attendance` is the join between a `Student` and a `Session`, and it stores what was agreed and what was paid for that student in that session. This one record is what makes group sessions, partial payments and per-student balances work:
@@ -58,6 +58,7 @@ Student 1 ── * Attendance * ── 1 Session * ── 1 Subject
 | UI | SwiftUI |
 | Persistence | SwiftData |
 | Charts | Swift Charts |
+| Contacts | ContactsUI (no access to the address book) |
 | Security | LocalAuthentication (Face ID, passcode fallback) |
 | Preferences | `@AppStorage` |
 | Tests and CI | Swift Testing, GitHub Actions (`scripts/check.sh`) |
@@ -81,6 +82,8 @@ To build and run the tests from the command line, as CI does:
 
 ## Roadmap
 
+- A layout made for iPad (the app already runs there)
+- A usual subject and price per student
 - Import existing records from spreadsheets (T12)
 - Arabic and Hebrew (layouts are already right-to-left safe)
 - Wording for other people who work alone and charge per session, such as trainers and coaches
