@@ -46,10 +46,24 @@ jobs:
         # Simulator builds need no signing; the project's team ID is not available on CI runners.
         run: scripts/check.sh CODE_SIGNING_ALLOWED=NO
 
+      # A crash in the tests is reported only as "Test crashed"; the report says where.
+      - name: Collect crash reports
+        if: failure()
+        run: scripts/collect-crashes.sh build/crashes
+
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: xcresult
           path: build/Check.xcresult
+          retention-days: 7
+
+      - name: Upload crash reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: crash-reports
+          path: build/crashes
+          if-no-files-found: ignore
           retention-days: 7
