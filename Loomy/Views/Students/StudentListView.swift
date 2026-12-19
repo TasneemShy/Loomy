@@ -189,49 +189,32 @@ struct StudentRow: View {
         }
     }
     
-    /// One line, or a line for each number at the accessibility text sizes so none is cut or split.
+    /// A line for each number, so neither is cut. A long parent name gives way to the number.
     @ViewBuilder
     private var contactInfo: some View {
-        if let displayInfo = formattedContactInfo {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    if let phone = student.phoneNumber, !phone.isEmpty {
-                        Text(phone).wholeAmount()
+        let phone = student.phoneNumber ?? ""
+        let parentPhone = student.parentPhoneNumber ?? ""
+        let parentName = student.parentName ?? ""
+        if !phone.isEmpty || !parentPhone.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                if !phone.isEmpty {
+                    Text(phone).wholeAmount()
+                }
+                if !parentPhone.isEmpty {
+                    LargeTextStack(spacing: 4) {
+                        if !parentName.isEmpty {
+                            Text("\(parentName):")
+                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        }
+                        Text(parentPhone)
+                            .wholeAmount()
+                            .layoutPriority(1)
                     }
-                    if let parentPhone = student.parentPhoneNumber, !parentPhone.isEmpty {
-                        if let name = student.parentName, !name.isEmpty { Text("\(name):") }
-                        Text(parentPhone).wholeAmount()
-                    }
-                } else {
-                    Text(displayInfo).lineLimit(1)
                 }
             }
             .font(.caption2)
             .foregroundStyle(theme.secondaryText)
         }
-    }
-
-    // دالة مساعدة لتنسيق النص (رقم الطالب ، رقم الأهل)
-    private var formattedContactInfo: String? {
-        var info: [String] = []
-        
-        // 1. إضافة رقم الطالب إذا وجد
-        if let phone = student.phoneNumber, !phone.isEmpty {
-            info.append(phone)
-        }
-        
-        // 2. إضافة معلومات ولي الأمر (الاسم + الرقم) إذا وجدوا
-        if let parentPhone = student.parentPhoneNumber, !parentPhone.isEmpty {
-            if let pName = student.parentName, !pName.isEmpty {
-                // شكل النص: "اسم الأهل: الرقم"
-                info.append("\(pName): \(parentPhone)")
-            } else {
-                // في حال وجود الرقم بدون اسم
-                info.append(parentPhone)
-            }
-        }
-        
-        return info.isEmpty ? nil : info.joined(separator: " , ")
     }
 }
 

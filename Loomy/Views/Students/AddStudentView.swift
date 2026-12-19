@@ -61,7 +61,7 @@ extension AddStudentView {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save") {
+            SaveButton {
                 saveStudent()
             }
             .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)

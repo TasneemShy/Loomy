@@ -45,7 +45,7 @@ extension AddSubjectView {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save") { saveSubject() }
+            SaveButton { saveSubject() }
                 .disabled(draft.validName == nil || !draft.hasValidRates())
         }
         
