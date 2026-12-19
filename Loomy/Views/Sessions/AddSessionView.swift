@@ -80,7 +80,8 @@ extension AddSessionView {
             
             DatePicker("Date", selection: $date, displayedComponents: .date)
             
-            Stepper("Hours: \(hours, specifier: "%.1f")", value: $hours, in: 0.5...10, step: 0.5)
+            Stepper("Duration: \(hours.formatted(.number.precision(.fractionLength(0...1))))h",
+                    value: $hours, in: 0.5...10, step: 0.5)
         } header: {
             Text("Session Details")
         } footer: {
