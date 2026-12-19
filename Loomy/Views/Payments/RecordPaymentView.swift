@@ -179,7 +179,7 @@ extension RecordPaymentView {
             Button("Cancel") { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save", action: save)
+            SaveButton(action: save)
                 .disabled(amountText.trimmingCharacters(in: .whitespaces).isEmpty)
         }
     }

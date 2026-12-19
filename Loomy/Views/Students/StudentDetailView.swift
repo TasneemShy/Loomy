@@ -26,6 +26,7 @@ struct StudentDetailView: View {
     /// Set by the edit sheet's Delete button; deleted once the sheet has closed.
     @State private var paymentDeletedFromSheet: Payment?
     @State private var errorMessage: String?
+    @FocusState private var isEditingNotes: Bool
     @ScaledMetric(relativeTo: .subheadline) private var paymentIconSize: CGFloat = 32
 
     /// The record-payment sheet, for a new payment or an existing one.
@@ -49,6 +50,7 @@ struct StudentDetailView: View {
             paymentsSection
             notesSection
         }
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(student.name)
         // Edits here are made in place; save them when leaving instead of trusting autosave (R3.4).
         .onDisappear {
@@ -240,20 +242,21 @@ extension StudentDetailView {
     // 2. قسم الملاحظات
     private var notesSection: some View {
         Section("Student Notes") {
-            TextEditor(text: Bindable(student).notes)
-                .accessibilityLabel("Student Notes")
-                .frame(minHeight: 100)
-                .font(.body)
-                .overlay(
-                    Group {
-                        if student.notes.isEmpty {
-                            Text("Add study plan, weaknesses, or contact info...")
-                                .foregroundStyle(theme.secondaryText)
-                                .padding(.leading, 4)
-                                .padding(.top, 8)
-                        }
-                    }, alignment: .topLeading
-                )
+            // A stack, not an overlay, so the box grows with the hint at large text sizes.
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: Bindable(student).notes)
+                    .accessibilityLabel("Student Notes")
+                    .focused($isEditingNotes)
+                    .frame(minHeight: 100)
+                    .font(.body)
+                if student.notes.isEmpty {
+                    Text("Add study plan, weaknesses, or contact info...")
+                        .foregroundStyle(theme.secondaryText)
+                        .padding(.leading, 4)
+                        .padding(.vertical, 8)
+                        .onTapGesture { isEditingNotes = true }
+                }
+            }
         }.listRowBackground(theme.surface)
     }
     
@@ -331,6 +334,11 @@ extension StudentDetailView {
     // محتوى الـ Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
+        // The notes are the only text typed on this page, and Return adds a line there.
+        ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button("Done") { isEditingNotes = false }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             let statement = Statement(student: student, currency: selectedCurrency)
             ShareLink(item: StatementFile(statement: statement), preview: SharePreview(statement.fileName + ".pdf")) {
