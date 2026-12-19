@@ -189,6 +189,7 @@ extension StudentDetailView {
                 .buttonStyle(.plain)
                 .swipeActions {
                     Button("Delete", systemImage: "trash", role: .destructive) { paymentToDelete = payment }
+                        .tint(theme.danger)
                 }
             }
         }

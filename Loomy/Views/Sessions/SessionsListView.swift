@@ -16,7 +16,9 @@ struct SessionsListView: View {
     @Query(sort: \Session.date, order: .reverse) private var sessions: [Session]
     
     // MARK: - State Properties
+    @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     @State private var isShowingAddSheet = false
+    @State private var sessionToDelete: Session?
     @State private var sortOption: SessionSortOption = .date
     @State private var selectedDate = Date() // التاريخ المختار
     
@@ -51,13 +53,27 @@ struct SessionsListView: View {
                 } else {
                     // عرض الحصص المفلترة
                     Section("Sessions for \(selectedDate.formatted(.gregorian(date: .abbreviated, time: .omitted)))") {
-                        let rows = displayedSessions
-                        ForEach(rows) { session in
+                        ForEach(displayedSessions) { session in
                             NavigationLink(destination: SessionDetailView(session: session)) {
                                 SessionRow(session: session)
                             }
+                            .swipeActions {
+                                // No destructive role: it makes the row leave at once, taking the question with it.
+                                Button("Delete", systemImage: "trash") { sessionToDelete = session }
+                                    .tint(theme.danger)
+                            }
+                            // On the row, so the question points at the session it is about.
+                            .confirmationDialog("Delete this session?", isPresented: Binding(
+                                get: { sessionToDelete == session }, set: { if !$0 { sessionToDelete = nil } }
+                            ), titleVisibility: .visible) {
+                                Button("Delete Session", role: .destructive) { delete(session) }
+                            } message: {
+                                let paid = SessionPayments.paymentsDeleted(with: session).reduce(0) { $0 + $1.amount }
+                                if paid > 0 {
+                                    Text("The \(paid.formatted(currency: selectedCurrency)) paid for it will be deleted too.")
+                                }
+                            }
                         }
-                        .onDelete { deleteSessions(at: $0, from: rows) }
                         .listRowBackground(theme.surface)
                     }
                 }
@@ -122,8 +138,8 @@ extension SessionsListView {
         .accessibilityElement(children: .combine)
     }
     
-    private func deleteSessions(at offsets: IndexSet, from rows: [Session]) {
-        SessionRows.delete(at: offsets, from: rows, in: modelContext)
+    private func delete(_ session: Session) {
+        SessionPayments.delete(session, in: modelContext)
         saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the session."))
     }
 }

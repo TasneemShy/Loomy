@@ -49,6 +49,11 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Choose from Contacts uses Apple's picker, so there is no Contacts permission. Call, Messages and WhatsApp on the student's page; WhatsApp shows only when the number's country is known (written with +, or a local number in a region listed in `ContactLink`).
   - Quick Add in New Session selects the student it adds. Phone numbers are kept in the digits 0-9.
   - No stored property changed, so no migration.
+- [x] **T19 `feat/edit-saved-session`**: correct a saved session instead of deleting it and starting again. _R9_
+  - Change the subject, add students (with search) and remove them (swipe). Deleting a session and removing a student ask first.
+  - A session whose subject was deleted keeps its prices when a subject is chosen for it.
+  - No stored property changed, so no migration.
+- [ ] **T20 `feat/faster-new-session`**: repeat an earlier session, recent students first with a search box, and "paid in full" in one tap. _After T19._
 - [ ] **T18 `feat/student-defaults`**: a usual subject and an own price per student, filled in by New Session. _After T17. Needs a schema version with a migration test, and the backup format must carry the new fields._
 - [ ] **T15 `feat/arabic-hebrew`**: Loomy in Arabic and Hebrew, next to English. _After the QA fixes settle the wording. Can be done before the App Store release, but does not hold it up. R7.1, R7.2_
   - Move every text into one String Catalog. Many texts can already be translated; some can't yet because they are plain strings: the sort choices, "Unknown", "Uni" and "School", and lines that join words and numbers.

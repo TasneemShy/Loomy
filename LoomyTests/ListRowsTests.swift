@@ -91,7 +91,7 @@ struct ListRowsTests {
         let rows = SessionRows.rows(of: try allSessions(), on: yesterday, sortedBy: .date)
         #expect(rows.map { $0.subject?.name } == ["Zoology", "Algebra", "Math"])
 
-        SessionRows.delete(at: [0], from: rows, in: context)
+        SessionPayments.delete(rows[0], in: context)
         try context.save()
 
         #expect(try subjectNames() == ["Physics", "History", "Algebra", "Math"])
@@ -108,7 +108,7 @@ struct ListRowsTests {
         let rows = SessionRows.rows(of: try allSessions(), on: yesterday, sortedBy: option)
         #expect(rows.map { $0.subject?.name } == shown)
 
-        SessionRows.delete(at: [1], from: rows, in: context)
+        SessionPayments.delete(rows[1], in: context)
         try context.save()
 
         #expect(try Set(subjectNames()) == Set(["Physics", "History", "Zoology", "Algebra", "Math"]).subtracting([shown[1]]))
