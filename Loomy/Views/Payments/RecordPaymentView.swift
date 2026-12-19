@@ -18,7 +18,6 @@ struct RecordPaymentView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     @Query private var methods: [PaymentMethod]
 
@@ -62,7 +61,7 @@ struct RecordPaymentView: View {
             .confirmationDialog("Delete this payment?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                 Button("Delete Payment", role: .destructive, action: deletePayment)
             } message: {
-                Text("\(student.name)'s balance goes back up by this amount.")
+                Text("This amount will no longer count as paid.")
             }
         }
         .closesWhenGone(student)
@@ -96,7 +95,7 @@ extension RecordPaymentView {
     private var methodSection: some View {
         Section("Method") {
             Picker("Paid with", selection: $methodID) {
-                Text("Not recorded").tag(PersistentIdentifier?.none)
+                Text(PaymentMethod.missingName).tag(PersistentIdentifier?.none)
                 ForEach(offeredMethods) { method in
                     Label(method.name, systemImage: method.systemImage)
                         .tag(Optional(method.persistentModelID))
@@ -110,7 +109,7 @@ extension RecordPaymentView {
     private var sessionsSection: some View {
         Section {
             if linkable.isEmpty {
-                Text("No unpaid sessions. The payment is kept as credit.")
+                Text("No unpaid sessions. This will be paid in advance.")
                     .font(.callout)
                     .foregroundStyle(theme.secondaryText)
             } else {
@@ -132,7 +131,6 @@ extension RecordPaymentView {
     private func sessionRow(_ record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
         let id = record.persistentModelID
         let isSelected = selectedSessionIDs.contains(id)
-        let owed = max(record.agreedAmount - allocation.paid(for: id), 0)
         return Button {
             if isSelected { selectedSessionIDs.remove(id) } else { selectedSessionIDs.insert(id) }
             suggestAmount()
@@ -143,18 +141,14 @@ extension RecordPaymentView {
                     .foregroundStyle(isSelected ? theme.accent : theme.secondaryText)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(record.session?.subject?.name ?? String(localized: "No subject"))
+                    Text(record.session?.subject?.name ?? Subject.missingName)
                         .foregroundStyle(theme.text)
                     Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
                         .font(.caption)
                         .foregroundStyle(theme.secondaryText)
                 }
                 RowSpacer()
-                Text(owed > 0 ? "Owes \(owed.formatted(currency: selectedCurrency))" : "Paid")
-                    .font(.caption.bold())
-                    .foregroundStyle(owed > 0 ? theme.danger : theme.success)
-                    .wholeAmount()
-                    .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+                PaymentBadge(status: allocation.status(for: id), agreed: record.agreedAmount, currency: selectedCurrency)
             }
             .contentShape(Rectangle())
         }

@@ -257,7 +257,7 @@ struct ExportBackupTests {
         #expect(statement.parentName == "Rana")
 
         omar.payments.first?.amount = 150
-        #expect(Statement(student: omar, currency: .ils).balanceText == "In credit: \(Decimal(50).formatted(currency: .ils))")
+        #expect(Statement(student: omar, currency: .ils).balanceText == "Paid in advance: \(Decimal(50).formatted(currency: .ils))")
         omar.payments.first?.amount = 100
         #expect(Statement(student: omar, currency: .ils).balanceText == "All paid")
     }

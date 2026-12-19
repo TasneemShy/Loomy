@@ -125,7 +125,7 @@ extension StudentListView {
 // MARK: - Supporting Types
 enum SortOption: String, CaseIterable {
     case name = "Name"
-    case debt = "Debt"
+    case debt = "Still owed"
     case recent = "Latest"
 }
 

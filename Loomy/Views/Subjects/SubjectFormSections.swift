@@ -194,7 +194,7 @@ private struct PriceField: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         HStack(spacing: 4) {
-            Text(selectedCurrency.rawValue)
+            Text(selectedCurrency.symbol)
                 .foregroundStyle(theme.secondaryText)
                 .accessibilityHidden(true)
             TextField("0", text: $text)

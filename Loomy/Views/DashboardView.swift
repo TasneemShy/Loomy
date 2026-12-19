@@ -203,7 +203,7 @@ extension DashboardView {
     /// Money received per payment method, as share bars (R3.1).
     @ViewBuilder
     private var receivedByMethodSection: some View {
-        let totals = DashboardStats.receivedByMethod(periodPayments, unrecordedName: String(localized: "Not recorded"))
+        let totals = DashboardStats.receivedByMethod(periodPayments, unrecordedName: PaymentMethod.missingName)
         if !totals.isEmpty {
             let largest = totals.map(\.amount).max() ?? 1
             VStack(alignment: .leading, spacing: 14) {
@@ -375,7 +375,7 @@ extension DashboardView {
 
     private var subjectDistributionChart: some View {
         let sessions = periodSessions
-        let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: String(localized: "No subject"))
+        let stats = DashboardStats.sessionsPerSubject(sessions, noSubjectName: Subject.missingName)
         let slices = subjectSlices(stats)
 
         return VStack(alignment: .leading, spacing: 10) {

@@ -86,7 +86,7 @@ struct StudentDetailView: View {
                 deletePayment(payment)
             }
         } message: { _ in
-            Text("\(student.name)'s balance goes back up by this amount.")
+            Text("This amount will no longer count as paid.")
         }
         .closesWhenGone(student)
         .applyLoomyTheme()
@@ -195,7 +195,7 @@ extension StudentDetailView {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(payment.method?.name ?? String(localized: "Method not recorded"))
+                Text(payment.method?.name ?? PaymentMethod.missingName)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.text)
                 Text(paymentDetails(payment))
@@ -286,7 +286,7 @@ extension StudentDetailView {
     private func historyRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             LargeTextStack {
-                Text(record.session?.subject?.name ?? "Unknown")
+                Text(record.session?.subject?.name ?? Subject.missingName)
                     .font(.headline)
                 
                 if let isUni = record.session?.subject?.isUniversity {

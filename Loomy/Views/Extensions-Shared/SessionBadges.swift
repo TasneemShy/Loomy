@@ -7,6 +7,11 @@
 
 import SwiftUI
 
+extension Subject {
+    /// Stands in for the name once a session's subject was deleted.
+    nonisolated static var missingName: String { String(localized: "No subject") }
+}
+
 /// University or school.
 struct LevelBadge: View {
     @Environment(\.theme) private var theme

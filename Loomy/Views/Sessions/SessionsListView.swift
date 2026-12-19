@@ -75,18 +75,6 @@ struct SessionsListView: View {
 // MARK: - Subviews
 extension SessionsListView {
     
-    /// واجهة تظهر عندما لا توجد حصص مسجلة
-    @ViewBuilder
-    private var emptyStateOverlay: some View {
-        if sessions.isEmpty {
-            ContentUnavailableView(
-                "No Sessions",
-                systemImage: "calendar.badge.plus",
-                description: Text("Record your first tutoring session to start tracking.")
-            )
-        }
-    }
-    
     /// أزرار التحكم العلوي (الترتيب والإضافة)
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -154,10 +142,12 @@ struct SessionRow: View {
         VStack(alignment: .leading, spacing: 5) {
             // السطر الأول: المادة والمستوى والتاريخ
             LargeTextStack {
-                Text(session.subject?.name ?? "DELETED SUBJECT")
+                Text(session.subject?.name ?? Subject.missingName)
                     .font(.headline)
                 
-                LevelBadge(isUniversity: session.subject?.isUniversity == true)
+                if let subject = session.subject {
+                    LevelBadge(isUniversity: subject.isUniversity)
+                }
                 
                 RowSpacer()
                 

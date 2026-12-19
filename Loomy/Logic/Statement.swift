@@ -38,7 +38,7 @@ nonisolated struct Statement: Equatable {
     var totalOwed: Decimal
     var totalPaid: Decimal
 
-    /// Positive: in credit. Negative: still owed.
+    /// Positive: paid in advance. Negative: still owed.
     var balance: Decimal { totalPaid - totalOwed }
 
     @MainActor
@@ -51,7 +51,7 @@ nonisolated struct Statement: Equatable {
         lines = student.attendanceRecords
             .map { attendance in
                 Line(date: attendance.session?.date ?? .distantPast,
-                     subject: attendance.session?.subject?.name ?? String(localized: "No subject"),
+                     subject: attendance.session?.subject?.name ?? Subject.missingName,
                      isOnline: attendance.session?.isOnline ?? false,
                      hours: attendance.session?.hours ?? 0,
                      price: attendance.agreedAmount,
@@ -60,7 +60,7 @@ nonisolated struct Statement: Equatable {
             }
             .sorted { $0.date < $1.date }
         payments = student.payments
-            .map { PaymentLine(date: $0.date, method: $0.method?.name ?? String(localized: "Not recorded"), amount: $0.amount, note: $0.note) }
+            .map { PaymentLine(date: $0.date, method: $0.method?.name ?? PaymentMethod.missingName, amount: $0.amount, note: $0.note) }
             .sorted { $0.date < $1.date }
         totalOwed = student.totalAgreed
         totalPaid = student.totalPaid
@@ -75,7 +75,7 @@ nonisolated struct Statement: Equatable {
     /// The balance in words, as it reads at the bottom of the statement.
     @MainActor var balanceText: String {
         if balance < 0 { return String(localized: "Still to pay: \((-balance).formatted(currency: currency))") }
-        if balance > 0 { return String(localized: "In credit: \(balance.formatted(currency: currency))") }
+        if balance > 0 { return String(localized: "Paid in advance: \(balance.formatted(currency: currency))") }
         return String(localized: "All paid")
     }
 }

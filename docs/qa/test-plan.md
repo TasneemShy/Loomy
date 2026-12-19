@@ -87,7 +87,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | DEL-07 | Delete S5 (paid in the session), then S3 (paid by P2). | Payments made only for that session go with it. General payments such as P1 and P3 stay as credit. | Sim |
 | DEL-08 | Record one payment for two sessions, then delete one of them. | The payment stays and still covers the other session; the rest is credit. | Sim |
 | DEL-09 | Delete the subject Math. | No crash. Sessions, prices and balances stay. Sessions, student pages, dashboard and exports show a "no subject" text. | Sim |
-| DEL-10 | Delete a payment by swiping, and another from its edit page. Cancel once first. | Both ask first. Cancel keeps it. After deleting, the balance goes back up by that amount. | Sim |
+| DEL-10 | Delete a payment by swiping, and another from its edit page. Cancel once first. | Both ask first. Cancel keeps it. After deleting, the amount no longer counts as paid. | Sim |
 | DEL-11 | Type student notes, edit a session date, then go to the Home Screen and force-quit. | Both edits are there on reopening. | Sim |
 | DEL-12 | Fill in New Student, New Session and Record Payment, and press Cancel. | Nothing is created. | Sim |
 | DEL-13 | Install a build from before payments were their own records (`212a61e`), enter students and paid, part-paid and custom-price sessions, then install the new build over it. | Every student, session, total and balance is the same after the update. | Sim |
@@ -117,7 +117,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | PAY-01 | Record a payment and choose two unpaid sessions. | The amount fills with what those two still owe, and follows the choice until an amount is typed. | Sim |
 | PAY-02 | Pay more than a chosen session costs. | The session is paid and the rest covers the oldest unpaid session, then shows as credit. | Sim |
 | PAY-03 | Edit date, method, sessions and note of a payment from M-2. | All changes are kept. Old payments are never locked. | Sim |
-| PAY-04 | Open Record Payment for a student with nothing unpaid. | It says the payment is kept as credit. The balance shows `+`. | Sim |
+| PAY-04 | Open Record Payment for a student with nothing unpaid. | It says the payment will be paid in advance. The balance shows `+`. | Sim |
 | PAY-05 | Record two payments from one student with different methods. | The next new payment starts with the method of the latest one. | Sim |
 | PAY-06 | Fresh install: open Payment Methods. | Cash, PayPal and Bank transfer, in that order. | Sim |
 | PAY-07 | Add "Card", rename it, change its type, reorder, quit and reopen. | All kept. Record Payment offers the same order. | Sim |
@@ -161,7 +161,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | EXP-02 | Use a name with a comma, quotes and Arabic, a note starting with `=1+1`, and a note with two lines. | Each stays in one cell, readable, and nothing runs as a formula. | Sim |
 | EXP-03 | Record a payment, go back to Backup & Export and share again. | The new payment is in the file. | Sim |
 | EXP-04 | Share Lina's statement. | The PDF has 3 sessions, 2 payments, 427.50 owed, 290 paid, "Still to pay: ₪137.50". | Sim |
-| EXP-05 | Statements for Omar and Noor. | "In credit: ₪70"; and one clean page saying there is nothing yet, "All paid". | Sim |
+| EXP-05 | Statements for Omar and Noor. | "Paid in advance: ₪70"; and one clean page saying there is nothing yet, "All paid". | Sim |
 | EXP-06 | Statement for a student with 60 sessions. | All 60 are there once, pages are numbered, and no row is cut. | Sim |
 | EXP-07 | Statement for a student with 45 payments. | Every payment and the totals are visible. | Sim |
 | EXP-08 | Share a statement in dark mode with the largest text. | Still black on white at normal size. | Sim |
