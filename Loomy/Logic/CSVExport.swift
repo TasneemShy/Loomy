@@ -88,7 +88,7 @@ nonisolated struct CSVExport {
                 let date = attendance.session?.date ?? .distantPast
                 let paid = allocation.paid(for: attendance.persistentModelID)
                 sessionRows.append((date, student.name, [
-                    .date(date), .text(attendance.session?.subject?.name ?? String(localized: "No subject")),
+                    .date(date), .text(attendance.session?.subject?.name ?? Subject.missingName),
                     .text(student.name), .text(attendance.session?.isOnline == true ? String(localized: "Online") : String(localized: "In person")),
                     .hours(attendance.session?.hours ?? 0), .number(attendance.agreedAmount), .number(paid),
                     .text(Self.statusText(allocation.status(for: attendance.persistentModelID))),
@@ -105,7 +105,7 @@ nonisolated struct CSVExport {
             header: ["Date", "Student", "Amount (\(code))", "Method", "For sessions", "Note"],
             rows: payments.map { payment in
                 [.date(payment.date), .text(payment.student?.name ?? ""), .number(payment.amount),
-                 .text(payment.method?.name ?? String(localized: "Not recorded")),
+                 .text(payment.method?.name ?? PaymentMethod.missingName),
                  .text(payment.attendances.compactMap { $0.session?.date }.sorted()
                     .map { CSV.Cell.date($0).escaped }.joined(separator: " ")),
                  .text(payment.note)]

@@ -57,4 +57,13 @@ struct PaymentLabelTests {
         #expect(student.balanceLabel(currency: .ils) == "+₪50")
         #expect(student.spokenBalance(currency: .ils) == "Paid \(money(50)) ahead")
     }
+
+    /// The saved raw value "JD" is never shown next to amounts that say "JOD".
+    @Test func everyCurrencyIsShownTheWayItsAmountsAre() {
+        #expect(Currency.allCases.map(\.pickerLabel) == ["₪ (ILS)", "$ (USD)", "€ (EUR)", "£ (GBP)", "JOD"])
+        #expect(Currency(rawValue: "JD") == .jod)
+        for currency in Currency.allCases {
+            #expect(Decimal(5).formatted(currency: currency).contains(currency.symbol))
+        }
+    }
 }

@@ -27,6 +27,11 @@ extension PaymentStatus {
     }
 }
 
+extension PaymentMethod {
+    /// Stands in for the method of a payment saved without one.
+    nonisolated static var missingName: String { String(localized: "Not recorded") }
+}
+
 extension Student {
     /// "-₪80" when the student owes, "+₪140" when they paid ahead, "₪0" when even.
     func balanceLabel(currency: Currency) -> String {

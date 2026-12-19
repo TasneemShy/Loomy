@@ -24,4 +24,10 @@ enum Currency: String, CaseIterable, Codable {
         case .jod: return "JOD"
         }
     }
+
+    /// What amounts show. The raw value is what is saved, so "JD" has to stay there.
+    var symbol: String { self == .jod ? name : rawValue }
+
+    /// "₪ (ILS)", or just "JOD", which has no symbol of its own.
+    var pickerLabel: String { symbol == name ? name : "\(symbol) (\(name))" }
 }

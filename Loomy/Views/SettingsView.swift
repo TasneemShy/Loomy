@@ -31,7 +31,7 @@ struct SettingsView: View {
                     Picker("Currency", selection: $selectedCurrency) {
                         // Loops through all your enum cases automatically
                         ForEach(Currency.allCases, id: \.self) { currency in
-                            Text("\(currency.rawValue) (\(currency.name))").tag(currency)
+                            Text(currency.pickerLabel).tag(currency)
                         }
                     }
                     

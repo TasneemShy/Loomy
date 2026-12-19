@@ -49,15 +49,16 @@ extension SessionDetailView {
             LargeTextStack {
                 Label("Subject", systemImage: "book")
                 RowSpacer()
-                Text(session.subject?.name ?? "Unknown")
+                Text(session.subject?.name ?? Subject.missingName)
                     .bold()
             }
             
-            LargeTextStack {
-                Label("Level", systemImage: "graduationcap")
-                RowSpacer()
-                Text(session.subject?.isUniversity == true ? "University" : "School")
-                    .foregroundStyle(session.subject?.isUniversity == true ? theme.university : theme.school)
+            if let subject = session.subject {
+                LargeTextStack {
+                    Label("Level", systemImage: "graduationcap")
+                    RowSpacer()
+                    LevelBadge(isUniversity: subject.isUniversity)
+                }
             }
             
             Toggle(isOn: $session.isOnline) {
