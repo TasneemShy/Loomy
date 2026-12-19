@@ -162,6 +162,7 @@ struct SettingsView: View {
             }
             .startsAtTop(in: .settings)
             .navigationTitle("Settings")
+            .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(isPresented: $isShowingBackup) { BackupView() }
             .applyLoomyTheme()
         }

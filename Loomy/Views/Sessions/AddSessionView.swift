@@ -49,6 +49,7 @@ struct AddSessionView: View {
                 pricingSection
             }
             .navigationTitle("New Session")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: setupInitialData)
             .sheet(isPresented: $isShowingAddStudent) {
                 StudentFormView { selectedStudentIDs.insert($0.id) }

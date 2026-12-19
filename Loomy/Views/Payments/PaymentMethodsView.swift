@@ -84,6 +84,7 @@ struct PaymentMethodsView: View {
         }
         .applyLoomyTheme()
         .navigationTitle("Payment Methods")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
         .sheet(item: $editing) { target in
             switch target {

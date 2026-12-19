@@ -65,6 +65,7 @@ struct SessionsListView: View {
             .applyLoomyTheme() // تطبيق الثيم الموحد
             .startsAtTop(in: .sessions)
             .navigationTitle("Schedule")
+            .toolbarTitleDisplayMode(.inlineLarge)
             .background(theme.background) // خلفية الصفحة كاملة
             .toolbar { toolbarContent }
             .sheet(isPresented: $isShowingAddSheet) { AddSessionView(initialDate: selectedDate) }

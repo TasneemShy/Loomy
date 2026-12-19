@@ -33,6 +33,7 @@ struct BackupView: View {
             spreadsheetsSection
         }
         .navigationTitle("Backup & Export")
+        .navigationBarTitleDisplayMode(.inline)
         .task { makeSpreadsheets() }
         .fileExporter(
             isPresented: Binding(get: { backupToSave != nil }, set: { if !$0 { backupToSave = nil } }),
