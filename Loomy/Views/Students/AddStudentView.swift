@@ -27,14 +27,18 @@ struct AddStudentView: View {
             Form {
                 Section("Basic Info") {
                     TextField("Student Name", text: $name)
+                        .accessibilityLabel("Student Name")
                         .textInputAutocapitalization(.words)
                     TextField("Phone Number", text: $phoneNumber)
+                        .accessibilityLabel("Phone Number")
                         .keyboardType(.phonePad)
                     }.listRowBackground(theme.surface)
                                 
                 Section("Parent Info (Optional)") {
                     TextField("Parent Name", text: $parentName)
+                        .accessibilityLabel("Parent Name")
                     TextField("Parent Phone", text: $parentPhoneNumber)
+                        .accessibilityLabel("Parent Phone")
                         .keyboardType(.phonePad)
                     }.listRowBackground(theme.surface)
             }

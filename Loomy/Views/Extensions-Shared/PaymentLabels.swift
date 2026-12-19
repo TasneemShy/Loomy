@@ -73,6 +73,19 @@ struct PaymentBadge: View {
     }
 }
 
+/// "₪290 / ₪427.50". One text, so right-to-left layouts can't swap the two amounts.
+struct PaidOfPrice: View {
+    let paid: Decimal
+    let price: Decimal
+    let currency: Currency
+
+    var body: some View {
+        Text("\(paid.formatted(currency: currency)) / \(price.formatted(currency: currency))")
+            .wholeAmount()
+            .accessibilityLabel("\(paid.formatted(currency: currency)) paid of \(price.formatted(currency: currency))")
+    }
+}
+
 extension View {
     /// The soft badge look with an outline, so money stands out from the category badges without a solid fill.
     func paymentBadgeStyle(_ color: Color, theme: ThemeTokens) -> some View {

@@ -102,6 +102,7 @@ extension StudentListView {
                 }
             } label: {
                 Image(systemName: "arrow.up.arrow.down.circle")
+                    .accessibilityLabel("Sort Students")
             }
 
             // زر إضافة طالب جديد
@@ -109,6 +110,7 @@ extension StudentListView {
                 isShowingAddSheet = true
             } label: {
                 Image(systemName: "plus")
+                    .accessibilityLabel("New Student")
             }
         }
     }
@@ -179,14 +181,9 @@ struct StudentRow: View {
                 .wholeAmount()
                 .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
             
-            HStack(spacing: 4) {
-                Text(student.totalPaid.formatted(currency: selectedCurrency))
-                Text("/")
-                Text(student.totalAgreed.formatted(currency: selectedCurrency))
-            }
-            .font(.caption)
-            .wholeAmount()
-            .foregroundStyle(theme.secondaryText)
+            PaidOfPrice(paid: student.totalPaid, price: student.totalAgreed, currency: selectedCurrency)
+                .font(.caption)
+                .foregroundStyle(theme.secondaryText)
         }
     }
     

@@ -88,6 +88,7 @@ extension SessionsListView {
                 }
             } label: {
                 Image(systemName: "arrow.up.arrow.down.circle")
+                    .accessibilityLabel("Sort Sessions")
             }
 
             // زر إضافة حصة جديدة
@@ -95,6 +96,7 @@ extension SessionsListView {
                 isShowingAddSheet = true
             } label: {
                 Image(systemName: "plus")
+                    .accessibilityLabel("New Session")
             }
         }
     }

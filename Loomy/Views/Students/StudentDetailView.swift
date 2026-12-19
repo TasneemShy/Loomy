@@ -103,10 +103,9 @@ extension StudentDetailView {
                 Text("Current Balance")
                 RowSpacer()
                 VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                    Text("\(student.totalPaid.formatted(currency: selectedCurrency)) / \(student.totalAgreed.formatted(currency: selectedCurrency))")
+                    PaidOfPrice(paid: student.totalPaid, price: student.totalAgreed, currency: selectedCurrency)
                         .font(.subheadline)
                         .bold()
-                        .wholeAmount()
                     
                     balanceBadge
                 }
@@ -242,6 +241,7 @@ extension StudentDetailView {
     private var notesSection: some View {
         Section("Student Notes") {
             TextEditor(text: Bindable(student).notes)
+                .accessibilityLabel("Student Notes")
                 .frame(minHeight: 100)
                 .font(.body)
                 .overlay(
@@ -322,9 +322,7 @@ extension StudentDetailView {
                 Text("\(record.session?.hours.formatted() ?? "0")h")
             }
             RowSpacer()
-            Text("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
-                .accessibilityLabel("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
-                .wholeAmount()
+            PaidOfPrice(paid: allocation.paid(for: id), price: record.agreedAmount, currency: selectedCurrency)
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)
@@ -346,6 +344,7 @@ extension StudentDetailView {
                 isShowingAddSession = true
             } label: {
                 Image(systemName: "plus")
+                    .accessibilityLabel("New Session")
             }
         }
     }

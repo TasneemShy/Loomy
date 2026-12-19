@@ -176,6 +176,7 @@ private struct PaymentMethodEditor: View {
             Form {
                 Section {
                     TextField("Name, for example Bit", text: $name)
+                        .accessibilityLabel("Name")
                         .textInputAutocapitalization(.words)
                         .focused($nameFocused)
                         .submitLabel(.done)
