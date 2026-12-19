@@ -359,6 +359,12 @@ struct DashboardStatsTests {
     @Test func noSessionsMeansNoSubjects() {
         #expect(DashboardStats.sessionsPerSubject([], noSubjectName: "No subject").isEmpty)
     }
+
+    @Test func anEmptyPeriodDoesNotClaimThereWereNeverPayments() {
+        #expect(DashboardPeriod.allCases.map { $0.noPaymentsText(hasOtherPayments: true) }
+            == ["No payments this month.", "No payments this year.", "No payments yet."])
+        #expect(DashboardPeriod.allCases.allSatisfy { $0.noPaymentsText(hasOtherPayments: false) == "No payments yet." })
+    }
 }
 
 private extension Calendar {

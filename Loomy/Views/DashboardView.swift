@@ -264,7 +264,7 @@ extension DashboardView {
         return VStack(alignment: .leading, spacing: 14) {
             periodTitle("Performance")
             if received.isEmpty {
-                Text("No payments yet.")
+                Text(period.noPaymentsText(hasOtherPayments: !payments.isEmpty))
                     .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, minHeight: 120)
             } else {
@@ -286,6 +286,11 @@ extension DashboardView {
                     }
 
                     if let average, months.count > 1, period != .month {
+                        // Clears a strip in the bars, where the dashes would nearly vanish in dark mode.
+                        RuleMark(y: .value("Average", Money.double(average)))
+                            .lineStyle(StrokeStyle(lineWidth: 6))
+                            .foregroundStyle(theme.surface)
+                            .accessibilityHidden(true)
                         RuleMark(y: .value("Average", Money.double(average)))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
                             .foregroundStyle(theme.secondaryText)
@@ -293,6 +298,8 @@ extension DashboardView {
                                 Text("Avg \(average.formatted(currency: selectedCurrency))")
                                     .font(.caption2.bold())
                                     .foregroundStyle(theme.secondaryText)
+                                    .padding(.horizontal, 3)
+                                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 4))
                             }
                             .accessibilityLabel("Average")
                             .accessibilityValue(average.formatted(currency: selectedCurrency))
