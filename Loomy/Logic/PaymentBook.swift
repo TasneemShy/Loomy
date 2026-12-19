@@ -13,7 +13,7 @@ enum PaymentBook {
     enum Problem: Error, Equatable {
         case amountNotPositive
         case sessionOfAnotherStudent
-        /// The payment lost its student (should not happen: deleting a student deletes their payments).
+        /// The student was deleted, or replaced by a restore; a payment saved now would belong to nobody.
         case noStudent
     }
 
@@ -30,6 +30,7 @@ enum PaymentBook {
     /// Adds a payment from `student`.
     @discardableResult
     static func record(_ draft: Draft, for student: Student, in context: ModelContext) throws -> Payment {
+        guard !student.isGone else { throw Problem.noStudent }
         let amount = try validatedAmount(draft, for: student)
         // Insert first, then connect relationships: SwiftData needs both ends in the context.
         let payment = Payment(amount: amount, date: draft.date, note: trimmed(draft.note))
@@ -42,7 +43,7 @@ enum PaymentBook {
 
     /// Replaces everything about an existing payment except who paid it.
     static func update(_ payment: Payment, with draft: Draft) throws {
-        guard let student = payment.student else { throw Problem.noStudent }
+        guard !payment.isGone, let student = payment.student, !student.isGone else { throw Problem.noStudent }
         let amount = try validatedAmount(draft, for: student)
         payment.amount = amount
         payment.date = draft.date

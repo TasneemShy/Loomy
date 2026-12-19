@@ -34,6 +34,7 @@ struct SessionDetailView: View {
         .sheet(item: $selectedAttendance) { record in
             EditPaymentView(attendance: record)
         }
+        .closesWhenGone(session)
         .applyLoomyTheme()
     }
 }

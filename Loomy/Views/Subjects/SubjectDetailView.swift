@@ -13,7 +13,6 @@ struct SubjectDetailView: View {
     // MARK: - Dependencies
     let subject: Subject
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(SaveErrorReporter.self) private var saveErrors
     
@@ -43,7 +42,7 @@ struct SubjectDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Saved when leaving instead of trusting autosave (R3.4).
         .onDisappear(perform: saveChanges)
-        .onAppear { if isGone { dismiss() } }
+        .closesWhenGone(subject)
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { saveChanges() }
         }
@@ -55,7 +54,7 @@ struct SubjectDetailView: View {
 extension SubjectDetailView {
     /// What was taught so far.
     private var summarySection: some View {
-        let summary = SubjectSummary(sessions: isGone ? [] : subject.sessions)
+        let summary = SubjectSummary(sessions: subject.isGone ? [] : subject.sessions)
         let hours = summary.hours.formatted(.number.precision(.fractionLength(0...1)))
         let earned = summary.earned.formatted(currency: selectedCurrency)
         let sessions = summary.sessionCount == 1 ? "1 session" : "\(summary.sessionCount) sessions"
@@ -80,13 +79,8 @@ extension SubjectDetailView {
 
 // MARK: - Logic & Helpers
 extension SubjectDetailView {
-    /// True once the data was cleared or restored from the Settings tab while this page was open.
-    private var isGone: Bool {
-        subject.modelContext == nil || subject.isDeleted
-    }
-
     private func saveChanges() {
-        guard !isGone else { return }
+        guard !subject.isGone else { return }
         draft.apply(to: subject)
         saveErrors.saveEdits(modelContext, failure: String(localized: "Couldn't save your changes to the subject."))
     }
