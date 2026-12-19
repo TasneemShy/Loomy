@@ -211,6 +211,7 @@ extension StudentDetailView {
                 .fixedSize()
         }
         .padding(.vertical, 2)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens the payment to edit or delete it")
     }
@@ -307,6 +308,7 @@ extension StudentDetailView {
             }
         }
         .padding(.vertical, 4)
+        .contentShape(Rectangle()) // a plain button ignores taps on its blank parts
     }
     
     // تفاصيل المبلغ والتوقيت أسفل الحصة

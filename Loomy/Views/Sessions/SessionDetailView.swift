@@ -120,6 +120,7 @@ extension SessionDetailView {
                         .accessibilityHidden(true)
                 }
             }
+            .contentShape(Rectangle()) // a plain button ignores taps on its blank parts
         }
         .buttonStyle(.plain)
     }
