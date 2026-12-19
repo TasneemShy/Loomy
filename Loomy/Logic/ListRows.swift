@@ -55,6 +55,17 @@ enum StudentRows {
         return result
     }
 
+    /// The subject of the student's latest session, whose level the row shows; nil when it was deleted.
+    /// Sessions at the same time go by subject name, so the badge doesn't change from one launch to the next.
+    static func latestSubject(of student: Student) -> Subject? {
+        student.attendanceRecords.compactMap(\.session).min { a, b in
+            if a.date != b.date { return a.date > b.date }
+            guard let first = a.subject, let second = b.subject else { return a.subject != nil && b.subject == nil }
+            if first.name != second.name { return first.name < second.name }
+            return first.isUniversity && !second.isUniversity
+        }?.subject
+    }
+
     /// `rows` grouped by first letter for the A to Z list.
     static func sections(of rows: [Student]) -> [(key: Character, value: [Student])] {
         let grouped = Dictionary(grouping: rows) { student in

@@ -342,6 +342,22 @@ struct DashboardStatsTests {
 
         #expect(stats.map(\.count) == [2, 1])
         #expect(stats.first?.id == uniMath.persistentModelID)
+        #expect(stats.map(\.name) == ["Math (Uni)", "Math (School)"])
+    }
+
+    /// The level would not tell them apart, so it is left out.
+    @Test func sameNameAndLevelStaysAsTyped() throws {
+        let context = try makeContext()
+        let sessions = (0..<2).map { _ in
+            let session = Session()
+            context.insert(session)
+            let subject = Subject(name: "Math", isUniversity: true)
+            context.insert(subject)
+            session.subject = subject
+            return session
+        }
+
+        #expect(DashboardStats.sessionsPerSubject(sessions, noSubjectName: "No subject").map(\.name) == ["Math", "Math"])
     }
 
     /// Shades of one color stop being distinct after about five, so the smallest subjects share a slice.

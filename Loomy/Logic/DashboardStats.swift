@@ -227,13 +227,21 @@ enum DashboardStats {
     }
 
     /// Sessions per subject, most taught first; ties in name order so the chart is stable.
-    /// Subjects are told apart by identity, so two with the same name stay separate.
+    /// Subjects are told apart by identity, so two with the same name stay separate,
+    /// with the level added where it tells them apart: "Math (Uni)" and "Math (School)".
     /// Sessions without a subject are grouped under `noSubjectName`.
     static func sessionsPerSubject(_ sessions: [Session], noSubjectName: String) -> [SubjectSessionCount] {
         let grouped = Dictionary(grouping: sessions) { $0.subject?.persistentModelID }
+        let levels = Dictionary(grouping: grouped.values.compactMap { $0.first?.subject }, by: \.name)
+            .mapValues { Set($0.map(\.isUniversity)) }
+        func name(of subject: Subject?) -> String {
+            guard let subject else { return noSubjectName }
+            guard levels[subject.name]?.count == 2 else { return subject.name }
+            return subject.isUniversity ? String(localized: "\(subject.name) (Uni)") : String(localized: "\(subject.name) (School)")
+        }
         return grouped
             .map { id, sessions in
-                SubjectSessionCount(id: id, name: sessions.first?.subject?.name ?? noSubjectName, count: sessions.count)
+                SubjectSessionCount(id: id, name: name(of: sessions.first?.subject), count: sessions.count)
             }
             .sorted { ($0.count, $1.name) > ($1.count, $0.name) }
     }

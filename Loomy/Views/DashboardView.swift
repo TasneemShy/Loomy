@@ -468,7 +468,7 @@ extension DashboardView {
                 .frame(width: 10, height: 10)
             Text(row.name)
                 .font(.subheadline)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2) // room for the level after a long name
             Spacer(minLength: 8)
             Text(row.count, format: .number)
                 .font(.subheadline.bold())
