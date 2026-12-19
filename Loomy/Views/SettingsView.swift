@@ -23,6 +23,7 @@ struct SettingsView: View {
     @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var modelContext
     @Environment(SaveErrorReporter.self) private var saveErrors
+    @ScaledMetric(relativeTo: .body) private var swatchSize: CGFloat = 22
     @State private var isConfirmingClear = false
     @State private var isConfirmingClearAgain = false
     @State private var isShowingBackup = false
@@ -48,17 +49,18 @@ struct SettingsView: View {
                         Text("Payment Methods")
                     }
 
-                    Picker("Theme", selection: $palette) {
-                        ForEach(ThemePalette.allCases) { palette in
-                            Label {
-                                Text(palette.name)
-                            } icon: {
+                    NavigationLink {
+                        ThemePickerView()
+                    } label: {
+                        LabeledContent("Theme") {
+                            HStack(spacing: 8) {
                                 ThemeSwatch(palette: palette)
+                                    .frame(width: swatchSize, height: swatchSize)
+                                Text(palette.name)
                             }
-                            .tag(palette)
+                            .foregroundStyle(theme.text)
                         }
                     }
-                    .pickerStyle(.navigationLink)
 
                     Picker("Appearance", selection: $appearance) {
                         ForEach(Appearance.allCases) { appearance in
@@ -182,6 +184,37 @@ extension SettingsView {
         } catch {
             saveErrors.report(String(localized: "Couldn't delete your data. Nothing was changed. Try again, and restart Loomy if it keeps happening."))
         }
+    }
+}
+
+/// The list of themes. A page of our own, because the one a navigation-link picker makes ignores the theme.
+private struct ThemePickerView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(ThemeSettings.paletteKey) private var palette = ThemePalette.default
+    @ScaledMetric(relativeTo: .body) private var swatchSize: CGFloat = 22
+
+    var body: some View {
+        List {
+            Picker("Theme", selection: $palette) {
+                ForEach(ThemePalette.allCases) { palette in
+                    Label {
+                        Text(palette.name)
+                    } icon: {
+                        ThemeSwatch(palette: palette)
+                            .frame(width: swatchSize, height: swatchSize)
+                    }
+                    .tag(palette)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            .listRowBackground(theme.surface)
+        }
+        .navigationTitle("Theme")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: palette) { dismiss() }
+        .applyLoomyTheme()
     }
 }
 

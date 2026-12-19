@@ -93,6 +93,17 @@ struct ThemeContrastTests {
         #expect(colors.onAccent.contrast(with: colors.accent) >= 4.5)
     }
 
+    /// The knob is always white, also on the pale accents of dark mode.
+    @Test(arguments: cases)
+    func switchThatIsOnIsReadable(palette: ThemePalette, isDark: Bool) {
+        let normal = palette.colors(isDark: isDark)
+        for colors in [normal, normal.increasedContrast()] {
+            #expect(colors.switchTrack.contrast(with: RGB(0xFFFFFF)) >= 3, "knob on track")
+            #expect(colors.switchTrack.contrast(with: colors.surface) >= 3, "track on surface")
+        }
+        if !isDark { #expect(normal.switchTrack == normal.accent) }
+    }
+
     /// Cards must be told apart from the screen behind them by more than color alone would suggest.
     @Test(arguments: cases)
     func surfaceDiffersFromBackground(palette: ThemePalette, isDark: Bool) {
