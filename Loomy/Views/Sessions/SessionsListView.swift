@@ -50,7 +50,7 @@ struct SessionsListView: View {
                         .listRowSeparator(.hidden)
                 } else {
                     // عرض الحصص المفلترة
-                    Section("Sessions for \(selectedDate.formatted(date: .abbreviated, time: .omitted))") {
+                    Section("Sessions for \(selectedDate.formatted(.gregorian(date: .abbreviated, time: .omitted)))") {
                         let rows = displayedSessions
                         ForEach(rows) { session in
                             NavigationLink(destination: SessionDetailView(session: session)) {
@@ -113,7 +113,7 @@ extension SessionsListView {
                 .accessibilityHidden(true)
             Text(Calendar.current.isDateInToday(selectedDate)
                  ? "No Sessions Today"
-                 : "No Sessions on \(selectedDate.formatted(date: .abbreviated, time: .omitted))")
+                 : "No Sessions on \(selectedDate.formatted(.gregorian(date: .abbreviated, time: .omitted)))")
                 .font(.headline)
         }
         .multilineTextAlignment(.center)
@@ -153,7 +153,7 @@ struct SessionRow: View {
                 
                 RowSpacer()
                 
-                Text(session.date.formatted(date: .abbreviated, time: .omitted))
+                Text(session.date.formatted(.gregorian(date: .abbreviated, time: .omitted)))
                     .font(.caption)
                     .foregroundStyle(theme.secondaryText)
             }

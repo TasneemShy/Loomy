@@ -220,7 +220,7 @@ private struct StatementPageView: View {
             if let parent = statement.parentName {
                 Text("Parent: \(parent)").font(.system(size: 10))
             }
-            Text("Created \(statement.createdAt.formatted(date: .long, time: .omitted))")
+            Text("Created \(statement.createdAt.formatted(.gregorian(date: .long, time: .omitted)))")
                 .font(.system(size: 10)).foregroundStyle(.gray)
         }
         .lineLimit(1)
@@ -254,7 +254,7 @@ private struct StatementPageView: View {
                 row(["Date", "Subject", "Type", "Hours", "Price", "Paid", "Status"], bold: true)
                 ForEach(lines, id: \.self) { index in
                     let line = statement.lines[index]
-                    row([line.date.formatted(date: .abbreviated, time: .omitted), line.subject,
+                    row([line.date.formatted(.gregorian(date: .abbreviated, time: .omitted)), line.subject,
                          line.isOnline ? String(localized: "Online") : String(localized: "In person"),
                          line.hours.formatted(.number.precision(.fractionLength(0...2))),
                          line.price.formatted(currency: statement.currency), line.paid.formatted(currency: statement.currency),
@@ -273,7 +273,7 @@ private struct StatementPageView: View {
                 row(["Date", "Method", "Amount", "Note"], bold: true, widths: [1.2, 1.2, 1, 2.6])
                 ForEach(payments, id: \.self) { index in
                     let payment = statement.payments[index]
-                    row([payment.date.formatted(date: .abbreviated, time: .omitted), payment.method,
+                    row([payment.date.formatted(.gregorian(date: .abbreviated, time: .omitted)), payment.method,
                          payment.amount.formatted(currency: statement.currency), payment.note],
                         widths: [1.2, 1.2, 1, 2.6])
                 }
