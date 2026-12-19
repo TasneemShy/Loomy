@@ -156,7 +156,7 @@ extension AddSessionView {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save") { saveSession() }
+            SaveButton { saveSession() }
                 .disabled(selectedSubject == nil || selectedStudentIDs.isEmpty)
         }
         ToolbarItem(placement: .cancellationAction) {
