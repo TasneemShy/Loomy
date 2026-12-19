@@ -287,11 +287,6 @@ extension DashboardView {
                     }
 
                     if let average, months.count > 1, period != .month {
-                        // Clears a strip in the bars, where the dashes would nearly vanish in dark mode.
-                        RuleMark(y: .value("Average", Money.double(average)))
-                            .lineStyle(StrokeStyle(lineWidth: 6))
-                            .foregroundStyle(theme.surface)
-                            .accessibilityHidden(true)
                         RuleMark(y: .value("Average", Money.double(average)))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
                             .foregroundStyle(theme.secondaryText)
