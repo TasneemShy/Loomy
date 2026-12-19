@@ -229,7 +229,7 @@ extension StudentDetailView {
 
     /// "1 Dec 2026 · for Java, Math · note". Each subject is named once.
     private func paymentDetails(_ payment: Payment) -> String {
-        var parts = [payment.date.formatted(date: .abbreviated, time: .omitted)]
+        var parts = [payment.date.formatted(.gregorian(date: .abbreviated, time: .omitted))]
         var seen = Set<String>()
         let subjects = payment.attendances.compactMap { $0.session?.subject?.name }.filter { seen.insert($0).inserted }
         if !subjects.isEmpty {
@@ -320,7 +320,7 @@ extension StudentDetailView {
         return
         LargeTextStack {
             HStack {
-                Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
+                Text(record.session?.date.formatted(.gregorian(date: .abbreviated, time: .omitted)) ?? "")
                 Text("•")
                 Text("\(record.session?.hours.formatted() ?? "0")h")
             }

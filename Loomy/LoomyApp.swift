@@ -39,6 +39,7 @@ struct LoomyApp: App {
                     .environment(saveErrors)
                     .saveErrorAlert(saveErrors)
                     .loomyThemeRoot()
+                    .environment(\.calendar, .gregorianMonths) // for the date pickers
                     .modelContainer(container)
                     .onChange(of: appLock.hidesContent, initial: true) {
                         lockWindow.update(for: appLock)

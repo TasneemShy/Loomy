@@ -380,9 +380,21 @@ struct DashboardStatsTests {
 
         #expect(DashboardStats.monthlyEarnings([paid(290, on: november), paid(340, on: december)]).map(\.amount) == [290, 340])
         #expect(!DashboardPeriod.month.contains(november, now: december))
-        let style = Date.FormatStyle.gregorian.month(.abbreviated).year()
-        #expect(december.formatted(style.locale(Locale(identifier: "en_SA"))).contains("Dec"))
-        #expect(december.formatted(style.locale(Locale(identifier: "en_SA"))).contains("2026"))
+        for style in [Date.FormatStyle.gregorian.month(.abbreviated).year(), .gregorian(date: .abbreviated, time: .omitted)] {
+            let text = december.formatted(style.locale(Locale(identifier: "en_SA")))
+            #expect(text.contains("Dec") && text.contains("2026"))
+        }
+    }
+
+    /// Choosing the calendar ourselves must not change how dates look where it is already Gregorian.
+    @Test func datesLookTheSameInGregorianRegions() {
+        let now = Date.now
+        #expect(Calendar.gregorianMonths.firstWeekday == Calendar.current.firstWeekday)
+        for identifier in ["en_US", "en_IL", "de_DE", "ar_EG"] {
+            let locale = Locale(identifier: identifier)
+            let usual = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)
+            #expect(now.formatted(.gregorian(date: .abbreviated, time: .omitted).locale(locale)) == now.formatted(usual))
+        }
     }
 
     @Test func noSessionsMeansNoSubjects() {

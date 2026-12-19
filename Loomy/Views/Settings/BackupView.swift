@@ -67,7 +67,7 @@ struct BackupView: View {
             Button("Replace All Data", role: .destructive) { restore(backup) }
         } message: { backup in
             let summary = backup.summary
-            Text("This backup is from \(summary.createdAt.formatted(date: .long, time: .shortened)) and has \(summary.students) students, \(summary.sessions) sessions and \(summary.payments) payments. Everything in Loomy now will be replaced, and this can't be undone. Save a backup first if you might need your current data.")
+            Text("This backup is from \(summary.createdAt.formatted(.gregorian(date: .long, time: .shortened))) and has \(summary.students) students, \(summary.sessions) sessions and \(summary.payments) payments. Everything in Loomy now will be replaced, and this can't be undone. Save a backup first if you might need your current data.")
         }
         .alert(item: $notice) { notice in
             Alert(title: Text(notice.title), message: Text(notice.message))

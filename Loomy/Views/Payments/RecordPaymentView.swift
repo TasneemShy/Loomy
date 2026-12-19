@@ -143,7 +143,7 @@ extension RecordPaymentView {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(record.session?.subject?.name ?? Subject.missingName)
                         .foregroundStyle(theme.text)
-                    Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
+                    Text(record.session?.date.formatted(.gregorian(date: .abbreviated, time: .omitted)) ?? "")
                         .font(.caption)
                         .foregroundStyle(theme.secondaryText)
                 }

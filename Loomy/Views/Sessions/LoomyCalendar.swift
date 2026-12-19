@@ -37,7 +37,7 @@ struct LoomyCalendar: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.parent = self
         let accent = UIColor(context.environment.theme.accent)
-        let days = Set(sessions.map { Calendar.current.dateComponents([.year, .month, .day], from: $0.date) })
+        let days = Set(sessions.map { Calendar.gregorianMonths.dateComponents([.year, .month, .day], from: $0.date) })
         let accentChanged = accent != coordinator.accent
         guard accentChanged || days != coordinator.sessionDays else { return }
         // Redraw the dots that appeared or disappeared, or all of them when the theme changed.
