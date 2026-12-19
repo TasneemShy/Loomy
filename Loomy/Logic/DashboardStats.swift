@@ -22,6 +22,16 @@ enum DashboardPeriod: String, CaseIterable, Identifiable {
         case .all: true
         }
     }
+
+    /// Shown in place of the chart when the period has no payments; "yet" only when there are none at all.
+    func noPaymentsText(hasOtherPayments: Bool) -> String {
+        guard hasOtherPayments else { return String(localized: "No payments yet.") }
+        return switch self {
+        case .month: String(localized: "No payments this month.")
+        case .year: String(localized: "No payments this year.")
+        case .all: String(localized: "No payments yet.")
+        }
+    }
 }
 
 /// Money received in one bar of the chart: a calendar month, a week of one, or a year.
