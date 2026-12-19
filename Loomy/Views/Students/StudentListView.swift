@@ -86,6 +86,8 @@ extension StudentListView {
                 systemImage: "person.2",
                 description: Text("Add your first Student to start tracking.")
             )
+        } else if filteredAndSortedStudents.isEmpty {
+            ContentUnavailableView.search(text: searchText)
         }
     }
 
