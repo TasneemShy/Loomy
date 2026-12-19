@@ -32,6 +32,14 @@ nonisolated enum Money {
     static func parse(_ text: String, locale: Locale = .current) -> Decimal? {
         var trimmed = text.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return nil }
+        // The Arabic keyboard types its own separators in every region, but only some regions read them.
+        if trimmed.contains("\u{066B}") || trimmed.contains("\u{066C}") {
+            let latin = trimmed
+                .replacingOccurrences(of: "\u{066C}", with: ",")
+                .replacingOccurrences(of: "\u{066B}", with: ".")
+                .map { $0.wholeNumberValue.map(String.init) ?? String($0) }.joined()
+            return parse(latin, locale: Locale(identifier: "en_US"))
+        }
         // "62,5" in a locale that groups with "," is a decimal typed the other way, not 625:
         // a grouping separator must be followed by exactly three digits.
         if let grouping = locale.groupingSeparator, let decimal = locale.decimalSeparator, !grouping.isEmpty,
