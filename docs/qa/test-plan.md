@@ -134,7 +134,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | SES-02 | Choose one student, add a second, then remove one. | The price moves from solo to group rate and back. | Sim |
 | SES-03 | Type a price by hand, then change the hours or add a student. | The typed price is not lost without the tutor noticing. | Sim |
 | SES-04 | Type `abc` as one student's price, or `-5` as paid, and save. | The message names the student. No part of the session is saved. | Sim |
-| SES-05 | Use Quick Add inside New Session. | The student is created and can be chosen, and what was filled in stays. | Sim |
+| SES-05 | Use Quick Add inside New Session. | The student is created and already selected, and what was filled in stays. | Sim |
 | SES-06 | Move S5 to another day. | It moves in the calendar, the dots follow, and P4 takes the new date. | Sim |
 | SES-07 | Open S3 for Lina, whose payment also covers other sessions (record one first). | The Paid field is off, with the reason shown. | Sim |
 | SES-08 | Pick days with and without sessions; change month. | Dots only on days with sessions. The list follows the chosen day, and an empty day says so. New Session starts on the chosen day. | Sim |
@@ -144,6 +144,10 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | STU-03 | Search part of a name in capitals, then text that matches nobody. | The first finds the student. The second makes clear there are no matches. | Sim |
 | STU-04 | Sort by Debt and by Latest. | Largest debt first (Lina, Dana, Noor, Omar); most recent session first. | Sim |
 | STU-05 | Read the hours on each student page. | Lina 3 in person, 1.5 online, 4.5 total; Omar 2, 1, 3; Dana 0, 1.5, 1.5. | Sim |
+| STU-06 | Add a student with a name that is already there, in other capitals or with an extra space. Cancel, then Add Anyway. | Loomy says the name is taken. Cancel goes back to the form; Add Anyway saves. | Sim |
+| STU-07 | On a student with sessions and payments, use the pencil to change the name, phone and parent, then open Dashboard and Sessions. | The new details show everywhere. Amounts, sessions and notes are the same. | Sim |
+| STU-08 | Choose from Contacts for the student and for the parent: a contact with one number, one with several, and cancel once. | Name and number are filled in, several numbers ask which one, and cancel changes nothing. No permission question. | Sim |
+| STU-09 | Call, Messages and WhatsApp for the student and the parent. | The right app opens with the right number. | iPhone |
 
 ## 6. Subjects and prices (SUB)
 
@@ -298,7 +302,7 @@ The run reports what the app does. These decide whether that is right.
 1. In New Session, should a price you typed stay when you then change the hours or add a student? The run showed it does not (SES-03, SES-05).
 2. Should Total Hours count a 2-hour group of three as 2 hours taught or 6 student hours? **Answered: 2, the hours taught.** Changed and checked in DSH-03.
 3. Deleting a student, session or subject does not ask first, though deleting a payment does. Should it ask?
-4. A student's name and phone can't be changed after saving, and students can't be added to a saved session. Is that intended for v1?
+4. Students can't be added to a saved session. Is that intended for v1? (Changing a student's name and phone came with T17.)
 5. A backup does not hold the currency, theme or App Lock setting. Is that fine?
 
 ## Last run

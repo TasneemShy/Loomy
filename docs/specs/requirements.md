@@ -38,7 +38,7 @@ online and in person, paid per session, in advance or late, by different payment
 
 - R4.1 Optional app lock with Face ID / Touch ID and device-passcode fallback; the user can never be locked out.
 - R4.2 The app locks again after going to the background and hides its content in the app switcher.
-- R4.3 No data leaves the device except through the user's own export/backup. Privacy manifest declares this.
+- R4.3 No data leaves the device except through the user's own export/backup, or when the user taps to call or message a number. Privacy manifest declares this.
 
 ## R5 Quality
 
@@ -60,6 +60,13 @@ online and in person, paid per session, in advance or late, by different payment
 - R7.2 Arabic and Hebrew run right to left, and amounts, dates, plurals and typed numbers are correct in each language.
 - R7.3 The user can choose their kind of work in Settings, and the app's words follow it everywhere.
 - R7.4 Changing the language or the kind of work never changes saved records or amounts.
+
+## R8 Students
+
+- R8.1 A student's name, phone and parent can be changed at any time, without touching their sessions or payments.
+- R8.2 Name and phone can be filled in from Contacts. Loomy gets only the contact that was chosen and never asks for access to the rest.
+- R8.3 The tutor can call or message the student or the parent from the student's page.
+- R8.4 Loomy says so before a second student with the same name is saved, and still allows it.
 
 ## Open questions
 
