@@ -63,6 +63,7 @@ extension SubjectListView {
                 isShowingAddSheet = true
             } label: {
                 Image(systemName: "plus")
+                    .accessibilityLabel("New Subject")
             }
         }
     }

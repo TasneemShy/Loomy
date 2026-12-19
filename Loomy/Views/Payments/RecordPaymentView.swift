@@ -159,6 +159,7 @@ extension RecordPaymentView {
     private var noteSection: some View {
         Section("Note") {
             TextField("Optional", text: $note, axis: .vertical)
+                .accessibilityLabel("Note")
                 .lineLimit(1...4)
         }
         .listRowBackground(theme.surface)

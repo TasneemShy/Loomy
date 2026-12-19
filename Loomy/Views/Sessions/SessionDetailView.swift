@@ -108,14 +108,12 @@ extension SessionDetailView {
                 
                 VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                     PaymentBadge(status: status, agreed: record.agreedAmount, currency: selectedCurrency)
-                    Text("\(paid.formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
+                    PaidOfPrice(paid: paid, price: record.agreedAmount, currency: selectedCurrency)
                         .font(.caption)
-                        .wholeAmount()
                         .foregroundStyle(theme.secondaryText)
-                        .accessibilityLabel("\(paid.formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
                 }
                 if !dynamicTypeSize.isAccessibilitySize {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.forward")
                         .font(.caption2)
                         .foregroundStyle(theme.secondaryText)
                         .accessibilityHidden(true)
