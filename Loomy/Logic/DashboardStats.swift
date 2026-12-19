@@ -15,7 +15,7 @@ enum DashboardPeriod: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// Whether `date` falls in the calendar month or year that `now` is in. Always true for `.all`.
-    func contains(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    func contains(_ date: Date, now: Date, calendar: Calendar = .gregorianMonths) -> Bool {
         switch self {
         case .month: calendar.isDate(date, equalTo: now, toGranularity: .month)
         case .year: calendar.isDate(date, equalTo: now, toGranularity: .year)
@@ -45,7 +45,7 @@ struct MonthlyEarning: Identifiable, Equatable {
     var id: Date { month }
 
     /// Short axis label, e.g. "Dec 26".
-    var label: String { name ?? month.formatted(.dateTime.month(.abbreviated).year(.twoDigits)) }
+    var label: String { name ?? month.formatted(.gregorian.month(.abbreviated).year(.twoDigits)) }
 }
 
 /// A student and their balance: negative when they owe, positive when they paid ahead.
@@ -83,17 +83,17 @@ enum DashboardStats {
     // MARK: - Period
 
     /// Today's sessions count as taught; from tomorrow on they are only planned.
-    static func isTaught(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    static func isTaught(_ date: Date, now: Date, calendar: Calendar = .gregorianMonths) -> Bool {
         date < now || calendar.isDate(date, inSameDayAs: now)
     }
 
     /// Sessions taught in the period, up to and including today.
-    static func sessions(_ sessions: [Session], in period: DashboardPeriod, now: Date, calendar: Calendar = .current) -> [Session] {
+    static func sessions(_ sessions: [Session], in period: DashboardPeriod, now: Date, calendar: Calendar = .gregorianMonths) -> [Session] {
         sessions.filter { isTaught($0.date, now: now, calendar: calendar) && period.contains($0.date, now: now, calendar: calendar) }
     }
 
     /// Attendance at the sessions taught in the period, up to and including today.
-    static func attendance(_ records: [Attendance], in period: DashboardPeriod, now: Date, calendar: Calendar = .current) -> [Attendance] {
+    static func attendance(_ records: [Attendance], in period: DashboardPeriod, now: Date, calendar: Calendar = .gregorianMonths) -> [Attendance] {
         records.filter { record in
             guard let date = record.session?.date else { return false }
             return isTaught(date, now: now, calendar: calendar) && period.contains(date, now: now, calendar: calendar)
@@ -102,7 +102,7 @@ enum DashboardStats {
 
     /// Payments dated in the period. One dated later in it still counts: paying for a planned session
     /// dates the payment on that session, and the money is already here.
-    static func payments(_ payments: [Payment], in period: DashboardPeriod, now: Date, calendar: Calendar = .current) -> [Payment] {
+    static func payments(_ payments: [Payment], in period: DashboardPeriod, now: Date, calendar: Calendar = .gregorianMonths) -> [Payment] {
         payments.filter { period.contains($0.date, now: now, calendar: calendar) }
     }
 
@@ -128,7 +128,7 @@ enum DashboardStats {
 
     /// `owing` split in two: what lessons dated in the month of `now` still owe, and the rest of the debt.
     /// Both together are always everything owed, so a short period never hides an older debt.
-    static func owingByMonth(_ students: [Student], now: Date, calendar: Calendar = .current) -> BalanceSplit {
+    static func owingByMonth(_ students: [Student], now: Date, calendar: Calendar = .gregorianMonths) -> BalanceSplit {
         split(owing(students)) { student in
             let allocation = student.allocation
             return student.attendanceRecords.reduce(Decimal(0)) { due, record in
@@ -139,7 +139,7 @@ enum DashboardStats {
     }
 
     /// `paidAhead` split in two. Older money is used up first, so what is left over came from the newest payments.
-    static func paidAheadByMonth(_ students: [Student], now: Date, calendar: Calendar = .current) -> BalanceSplit {
+    static func paidAheadByMonth(_ students: [Student], now: Date, calendar: Calendar = .gregorianMonths) -> BalanceSplit {
         split(paidAhead(students)) { student in
             payments(student.payments, in: .month, now: now, calendar: calendar).reduce(0) { $0 + $1.amount }
         }
@@ -179,7 +179,7 @@ enum DashboardStats {
 
     /// Money received per month (by payment date), oldest first, for the last `limit` months up to the latest
     /// month with a payment. Months in between with nothing received are 0 so the axis has no gaps.
-    static func monthlyEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .current, limit: Int = 12) -> [MonthlyEarning] {
+    static func monthlyEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .gregorianMonths, limit: Int = 12) -> [MonthlyEarning] {
         func startOfMonth(_ date: Date) -> Date { calendar.dateInterval(of: .month, for: date)?.start ?? date }
 
         let totals = Dictionary(grouping: payments) { startOfMonth($0.date) }
@@ -197,7 +197,7 @@ enum DashboardStats {
     }
 
     /// Money received in the month of `now`, in weeks counted from the 1st, so the last one can be shorter.
-    static func weeklyEarnings(_ payments: [(date: Date, amount: Decimal)], now: Date, calendar: Calendar = .current) -> [MonthlyEarning] {
+    static func weeklyEarnings(_ payments: [(date: Date, amount: Decimal)], now: Date, calendar: Calendar = .gregorianMonths) -> [MonthlyEarning] {
         guard let month = calendar.dateInterval(of: .month, for: now),
               let dayCount = calendar.range(of: .day, in: .month, for: now)?.count else { return [] }
         return stride(from: 1, through: dayCount, by: 7).compactMap { first in
@@ -210,7 +210,7 @@ enum DashboardStats {
     }
 
     /// Everything received: per month, or per year once the months no longer fit the chart.
-    static func allEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .current, limit: Int = 12) -> [MonthlyEarning] {
+    static func allEarnings(_ payments: [(date: Date, amount: Decimal)], calendar: Calendar = .gregorianMonths, limit: Int = 12) -> [MonthlyEarning] {
         let months = monthlyEarnings(payments, calendar: calendar, limit: .max)
         guard months.count > limit else { return months }
         return Dictionary(grouping: months) { calendar.component(.year, from: $0.month) }

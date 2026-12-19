@@ -356,6 +356,19 @@ struct DashboardStatsTests {
         #expect(slices.shown + slices.others == stats) // nothing lost, order kept
     }
 
+    /// In Saudi Arabia the iPhone uses a Hijri calendar, in which 20 November and 5 December 2026 are one month.
+    @Test func monthsAreGregorianInEveryRegion() {
+        let november = Calendar.gregorianMonths.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 12))!
+        let december = Calendar.gregorianMonths.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 12))!
+        #expect(Calendar(identifier: .islamicUmmAlQura).isDate(november, equalTo: december, toGranularity: .month))
+
+        #expect(DashboardStats.monthlyEarnings([paid(290, on: november), paid(340, on: december)]).map(\.amount) == [290, 340])
+        #expect(!DashboardPeriod.month.contains(november, now: december))
+        let style = Date.FormatStyle.gregorian.month(.abbreviated).year()
+        #expect(december.formatted(style.locale(Locale(identifier: "en_SA"))).contains("Dec"))
+        #expect(december.formatted(style.locale(Locale(identifier: "en_SA"))).contains("2026"))
+    }
+
     @Test func noSessionsMeansNoSubjects() {
         #expect(DashboardStats.sessionsPerSubject([], noSubjectName: "No subject").isEmpty)
     }
