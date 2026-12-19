@@ -92,8 +92,8 @@ extension DashboardView {
     }
 
     /// Title of a card that follows the period switch, with the period spelled out next to it.
-    private func periodTitle(_ title: LocalizedStringKey) -> some View {
-        DashboardSectionTitle(title: title, detail: period.title)
+    private func periodTitle(_ title: LocalizedStringKey, average: String? = nil) -> some View {
+        DashboardSectionTitle(title: title, detail: period.title, average: average)
     }
 
     /// كروت المبالغ الكلية (ديون وأرباح)
@@ -257,13 +257,13 @@ extension DashboardView {
         case .year: DashboardStats.monthlyEarnings(received)
         case .all: DashboardStats.allEarnings(received)
         }
-        let average = DashboardStats.averageEarnings(of: months)
+        let average = months.count > 1 && period != .month ? DashboardStats.averageEarnings(of: months) : nil
         // 25% headroom above the tallest bar so the selected-month bubble fits.
         let maxAmount = Money.double(months.map(\.amount).max() ?? 0)
         let yAxisUpperBound = maxAmount == 0 ? 100 : maxAmount * 1.25
 
         return VStack(alignment: .leading, spacing: 14) {
-            periodTitle("Performance")
+            periodTitle("Performance", average: average?.formatted(currency: selectedCurrency))
             if received.isEmpty {
                 Text(period.noPaymentsText(hasOtherPayments: !payments.isEmpty))
                     .foregroundStyle(theme.secondaryText)
@@ -286,24 +286,11 @@ extension DashboardView {
                         }
                     }
 
-                    if let average, months.count > 1, period != .month {
-                        // Clears a strip in the bars, where the dashes would nearly vanish in dark mode.
-                        RuleMark(y: .value("Average", Money.double(average)))
-                            .lineStyle(StrokeStyle(lineWidth: 6))
-                            .foregroundStyle(theme.surface)
-                            .accessibilityHidden(true)
+                    if let average {
                         RuleMark(y: .value("Average", Money.double(average)))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
                             .foregroundStyle(theme.secondaryText)
-                            .annotation(position: .top, alignment: .leading) {
-                                Text("Avg \(average.formatted(currency: selectedCurrency))")
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(theme.secondaryText)
-                                    .padding(.horizontal, 3)
-                                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 4))
-                            }
-                            .accessibilityLabel("Average")
-                            .accessibilityValue(average.formatted(currency: selectedCurrency))
+                            .accessibilityHidden(true) // the title says it
                     }
                 }
                 .chartYScale(domain: 0...yAxisUpperBound)

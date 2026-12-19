@@ -20,6 +20,8 @@ struct DashboardSectionTitle: View {
     @Environment(\.theme) private var theme
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
+    /// The average amount, shown after the detail.
+    var average: String?
 
     var body: some View {
         LargeTextStack(alignment: .firstTextBaseline) {
@@ -27,9 +29,16 @@ struct DashboardSectionTitle: View {
                 .font(.headline)
                 .foregroundStyle(theme.text)
             RowSpacer()
-            Text(detail)
-                .font(.caption)
-                .foregroundStyle(theme.secondaryText)
+            Group {
+                if let average {
+                    Text("\(Text(detail)) · Avg \(average)")
+                        .accessibilityLabel(Text("\(Text(detail)), average \(average)"))
+                } else {
+                    Text(detail)
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(theme.secondaryText)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
