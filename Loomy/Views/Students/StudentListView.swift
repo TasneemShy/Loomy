@@ -58,6 +58,7 @@ struct StudentListView: View {
             }
             .startsAtTop(in: .students)
             .navigationTitle("Students")
+            .toolbarTitleDisplayMode(.inlineLarge)
             .searchable(text: $searchText, prompt: "Search for a student...")
             .toolbar { toolbarContent }
             .sheet(isPresented: $isShowingAddSheet) { StudentFormView() }

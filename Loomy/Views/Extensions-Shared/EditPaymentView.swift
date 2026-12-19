@@ -35,6 +35,7 @@ struct EditPaymentView: View {
             }
             .applyLoomyTheme()
             .navigationTitle("Edit Info")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: setupInitialData)
             .toolbar { toolbarContent }
             .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {

@@ -55,6 +55,7 @@ struct DashboardView: View {
             }
             .startsAtTop(in: .dashboard)
             .navigationTitle("Dashboard")
+            .toolbarTitleDisplayMode(.inlineLarge)
             .background(theme.background) // لون الخلفية الجديد
             .navigationDestination(item: $openedStudent) { StudentDetailView(student: $0) }
             // The student's page opens once the sheet has closed, so it can show its own sheets and alerts.
