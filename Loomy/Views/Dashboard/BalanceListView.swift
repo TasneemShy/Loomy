@@ -23,6 +23,7 @@ enum BalanceList: String, Identifiable {
 struct BalanceListView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let list: BalanceList
     let balances: BalanceSplit
     let period: DashboardPeriod
@@ -60,19 +61,22 @@ struct BalanceListView: View {
             Button {
                 onPick(balance.student)
             } label: {
-                HStack(spacing: 12) {
+                LargeTextStack(spacing: 12) {
                     Text(balance.student.name)
                         .foregroundStyle(theme.text)
-                    Spacer()
+                    RowSpacer()
                     Text(balance.amount.formatted(currency: currency, showsPlus: true))
                         .bold()
                         .monospacedDigit()
+                        .wholeAmount()
                         .foregroundStyle(balance.amount < 0 ? theme.danger : theme.success)
                         .accessibilityLabel(balance.amount.spokenBalance(currency: currency))
-                    Image(systemName: "chevron.forward")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.secondaryText)
-                        .accessibilityHidden(true)
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Image(systemName: "chevron.forward")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.secondaryText)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
             .listRowBackground(theme.surface)

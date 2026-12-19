@@ -147,18 +147,19 @@ enum SessionSortOption: String, CaseIterable {
 // MARK: - SessionRow Component
 struct SessionRow: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let session: Session
     
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             // السطر الأول: المادة والمستوى والتاريخ
-            HStack {
+            LargeTextStack {
                 Text(session.subject?.name ?? "DELETED SUBJECT")
                     .font(.headline)
                 
                 LevelBadge(isUniversity: session.subject?.isUniversity == true)
                 
-                Spacer()
+                RowSpacer()
                 
                 Text(session.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
@@ -166,17 +167,17 @@ struct SessionRow: View {
             }
             
             // السطر الثاني: أسماء الطلاب وحالة الحصة
-            HStack {
+            LargeTextStack {
                 if !session.attendanceRecords.isEmpty {
                     Text(session.attendanceRecords.compactMap { $0.student?.name }.joined(separator: ", "))
                         .font(.caption)
                         .foregroundStyle(theme.secondaryText)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 }
                 
-                Spacer()
+                RowSpacer()
                 
-                HStack(spacing: 4) {
+                LargeTextStack(spacing: 4) {
                     PlaceBadge(isOnline: session.isOnline)
                     GroupSizeBadge(count: session.attendanceRecords.count)
                 }

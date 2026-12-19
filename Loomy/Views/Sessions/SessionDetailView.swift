@@ -13,6 +13,7 @@ struct SessionDetailView: View {
     // MARK: - Dependencies
     @Bindable var session: Session
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SaveErrorReporter.self) private var saveErrors
     
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -45,16 +46,16 @@ extension SessionDetailView {
     /// القسم الأول: معلومات الحصة الأساسية (المادة، التوقيت، المدة)
     private var sessionInfoSection: some View {
         Section("Session Info") {
-            HStack {
+            LargeTextStack {
                 Label("Subject", systemImage: "book")
-                Spacer()
+                RowSpacer()
                 Text(session.subject?.name ?? "Unknown")
                     .bold()
             }
             
-            HStack {
+            LargeTextStack {
                 Label("Level", systemImage: "graduationcap")
-                Spacer()
+                RowSpacer()
                 Text(session.subject?.isUniversity == true ? "University" : "School")
                     .foregroundStyle(session.subject?.isUniversity == true ? theme.university : theme.school)
             }
@@ -98,23 +99,26 @@ extension SessionDetailView {
         return Button {
             selectedAttendance = record
         } label: {
-            HStack {
+            LargeTextStack {
                 Text(record.student?.name ?? "Unknown Student")
                     .font(.headline)
                 
-                Spacer()
+                RowSpacer()
                 
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                     PaymentBadge(status: status, agreed: record.agreedAmount, currency: selectedCurrency)
                     Text("\(paid.formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
                         .font(.caption)
+                        .wholeAmount()
                         .foregroundStyle(theme.secondaryText)
                         .accessibilityLabel("\(paid.formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
                 }
-                Image(systemName: "chevron.right")
-                    .font(.caption2)
-                    .foregroundStyle(theme.secondaryText)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .foregroundStyle(theme.secondaryText)
+                        .accessibilityHidden(true)
+                }
             }
         }
         .buttonStyle(.plain)

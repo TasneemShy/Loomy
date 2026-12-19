@@ -108,14 +108,14 @@ struct PaymentMethodsView: View {
     }
 
     private func row(_ method: PaymentMethod) -> some View {
-        HStack(spacing: 12) {
+        LargeTextStack(spacing: 12) {
             Image(systemName: method.systemImage)
                 .foregroundStyle(method.isArchived ? theme.secondaryText : theme.accent)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             Text(method.name)
                 .foregroundStyle(method.isArchived ? theme.secondaryText : theme.text)
-            Spacer()
+            RowSpacer()
             let count = method.payments.count
             if count > 0 {
                 Text("^[\(count) payment](inflect: true)")

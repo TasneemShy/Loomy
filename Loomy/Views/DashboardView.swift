@@ -220,7 +220,7 @@ extension DashboardView {
 
     private func methodRow(_ total: MethodTotal, share: Double) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+            LargeTextStack(spacing: 8) {
                 Image(systemName: total.systemImage)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(total.id == nil ? theme.secondaryText : theme.accent)
@@ -229,7 +229,7 @@ extension DashboardView {
                 Text(total.name)
                     .font(.subheadline)
                     .foregroundStyle(total.id == nil ? theme.secondaryText : theme.text)
-                Spacer()
+                RowSpacer()
                 Text(total.amount.formatted(currency: selectedCurrency))
                     .font(.subheadline.bold())
                     .fixedSize()
@@ -345,6 +345,9 @@ extension DashboardView {
             label(.dateTime.month(.abbreviated), .caption)
             label(.dateTime.month(.abbreviated), .caption2)
             label(.dateTime.month(.narrow), .caption2)
+            // The axis has a fixed width: smaller text rather than "1…". VoiceOver reads the bar itself.
+            label(.dateTime.month(.narrow), .caption2).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            label(.dateTime.month(.narrow), .caption2).dynamicTypeSize(...DynamicTypeSize.large)
         }
         .foregroundStyle(theme.secondaryText)
     }
@@ -458,7 +461,7 @@ extension DashboardView {
                 .frame(width: 10, height: 10)
             Text(row.name)
                 .font(.subheadline)
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             Spacer(minLength: 8)
             Text(row.count, format: .number)
                 .font(.subheadline.bold())

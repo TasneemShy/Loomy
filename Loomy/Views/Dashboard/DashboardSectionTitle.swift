@@ -22,11 +22,11 @@ struct DashboardSectionTitle: View {
     let detail: LocalizedStringKey
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        LargeTextStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(theme.text)
-            Spacer()
+            RowSpacer()
             Text(detail)
                 .font(.caption)
                 .foregroundStyle(theme.secondaryText)

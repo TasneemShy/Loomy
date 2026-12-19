@@ -132,28 +132,24 @@ enum SortOption: String, CaseIterable {
 // MARK: - StudentRow Component
 struct StudentRow: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let student: Student
     
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
 
     var body: some View {
-        HStack {
+        LargeTextStack {
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
+                LargeTextStack {
                     Text(student.name)
                         .font(.headline)
                     badgeView
                 }
                 // إظهار الأرقام إذا كانت موجودة
-                    if let displayInfo = formattedContactInfo {
-                        Text(displayInfo)
-                            .font(.caption2)
-                            .foregroundStyle(theme.secondaryText)
-                            .lineLimit(1)
-                        }
+                contactInfo
             }
             
-            Spacer()
+            RowSpacer()
             
             financialSummaryView
         }
@@ -175,11 +171,12 @@ struct StudentRow: View {
     
     /// ملخص الرصيد المالي وحالة الدفع
     private var financialSummaryView: some View {
-        VStack(alignment: .trailing) {
+        VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing) {
             Text(student.balanceLabel(currency: selectedCurrency))
                 .accessibilityLabel(student.spokenBalance(currency: selectedCurrency))
                 .font(.subheadline)
                 .bold()
+                .wholeAmount()
                 .foregroundStyle(student.balance == 0 ? theme.secondaryText : (student.balance < 0 ? theme.danger : theme.success))
             
             HStack(spacing: 4) {
@@ -188,10 +185,33 @@ struct StudentRow: View {
                 Text(student.totalAgreed.formatted(currency: selectedCurrency))
             }
             .font(.caption)
+            .wholeAmount()
             .foregroundStyle(theme.secondaryText)
         }
     }
     
+    /// One line, or a line for each number at the accessibility text sizes so none is cut or split.
+    @ViewBuilder
+    private var contactInfo: some View {
+        if let displayInfo = formattedContactInfo {
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    if let phone = student.phoneNumber, !phone.isEmpty {
+                        Text(phone).wholeAmount()
+                    }
+                    if let parentPhone = student.parentPhoneNumber, !parentPhone.isEmpty {
+                        if let name = student.parentName, !name.isEmpty { Text("\(name):") }
+                        Text(parentPhone).wholeAmount()
+                    }
+                } else {
+                    Text(displayInfo).lineLimit(1)
+                }
+            }
+            .font(.caption2)
+            .foregroundStyle(theme.secondaryText)
+        }
+    }
+
     // دالة مساعدة لتنسيق النص (رقم الطالب ، رقم الأهل)
     private var formattedContactInfo: String? {
         var info: [String] = []
