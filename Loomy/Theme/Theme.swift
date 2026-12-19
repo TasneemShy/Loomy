@@ -124,6 +124,21 @@ extension ThemeColors {
     }
 }
 
+extension ThemeColors {
+    /// The track of a switch that is on: the accent, darkened where the white knob would be lost on it
+    /// (the pale dark-mode accents). 3:1 is the WCAG minimum for controls.
+    nonisolated var switchTrack: RGB {
+        let knob = RGB(0xFFFFFF)
+        var shade = 0.0
+        var track = accent
+        while track.contrast(with: knob) < 3, shade < 1 {
+            shade += 0.02
+            track = accent.overlaid(with: RGB(0x000000), opacity: shade)
+        }
+        return track
+    }
+}
+
 // MARK: - User choices
 
 /// The curated color palettes. Values live in ThemePalette+Colors.swift.
@@ -211,6 +226,7 @@ struct ThemeTokens {
     let background, surface, text, secondaryText, accent, onAccent: Color
     let success, danger, info: Color
     let online, inPerson, school, university: Color
+    let switchTrack: Color
 
     init(_ colors: ThemeColors) {
         background = colors.background.color
@@ -226,6 +242,7 @@ struct ThemeTokens {
         inPerson = colors.inPerson.color
         school = colors.school.color
         university = colors.university.color
+        switchTrack = colors.switchTrack.color
     }
 
     init(palette: ThemePalette, colorScheme: ColorScheme, increasedContrast: Bool = false) {
@@ -268,6 +285,7 @@ private struct ResolvedTheme<Content: View>: View {
         content
             .environment(\.theme, theme)
             .tint(theme.accent)
+            .toggleStyle(SwitchToggleStyle(tint: theme.switchTrack))
             .foregroundStyle(theme.text)
     }
 }
