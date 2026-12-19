@@ -21,6 +21,7 @@ struct StudentDetailView: View {
     // MARK: - State Properties
     @State private var selectedAttendance: Attendance?
     @State private var isShowingAddSession = false
+    @State private var isShowingEdit = false
     @State private var paymentSheet: PaymentSheet?
     @State private var paymentToDelete: Payment?
     /// Set by the edit sheet's Delete button; deleted once the sheet has closed.
@@ -46,6 +47,7 @@ struct StudentDetailView: View {
     var body: some View {
         List {
             financialSummarySection
+            StudentContactSection(student: student)
             sessionHistorySection
             paymentsSection
             notesSection
@@ -53,12 +55,14 @@ struct StudentDetailView: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(student.name)
         // Edits here are made in place; save them when leaving instead of trusting autosave (R3.4).
-        .onDisappear {
-            saveErrors.saveEdits(modelContext, failure: String(localized: "Couldn't save your changes to the student's notes."))
-        }
+        .onDisappear { saveNotes() }
         .toolbar { toolbarContent }
         .sheet(item: $selectedAttendance) { record in
             EditPaymentView(attendance: record)
+        }
+        .sheet(isPresented: $isShowingEdit) {
+            StudentFormView(student: student)
+                .closesWhenGone(student)
         }
         .sheet(isPresented: $isShowingAddSession) {
             AddSessionView(preSelectedStudent: student)
@@ -97,6 +101,10 @@ struct StudentDetailView: View {
 
 // MARK: - Subviews
 extension StudentDetailView {
+    @discardableResult
+    private func saveNotes() -> Bool {
+        saveErrors.saveEdits(modelContext, failure: String(localized: "Couldn't save your changes to the student's notes."))
+    }
     
     // 1. القسم المالي (الرصيد وإحصائيات الساعات)
     private var financialSummarySection: some View {
@@ -338,6 +346,15 @@ extension StudentDetailView {
         ToolbarItemGroup(placement: .keyboard) {
             Spacer()
             Button("Done") { isEditingNotes = false }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                // A failed save in the form undoes everything unsaved, so the notes go first.
+                if saveNotes() { isShowingEdit = true }
+            } label: {
+                Image(systemName: "pencil")
+            }
+            .accessibilityLabel("Edit Student")
         }
         ToolbarItem(placement: .topBarTrailing) {
             let statement = Statement(student: student, currency: selectedCurrency)

@@ -60,7 +60,7 @@ struct StudentListView: View {
             .navigationTitle("Students")
             .searchable(text: $searchText, prompt: "Search for a student...")
             .toolbar { toolbarContent }
-            .sheet(isPresented: $isShowingAddSheet) { AddStudentView() }
+            .sheet(isPresented: $isShowingAddSheet) { StudentFormView() }
             .overlay { emptyStateView }
             .applyLoomyTheme()
         }
@@ -192,7 +192,7 @@ struct StudentRow: View {
         if !phone.isEmpty || !parentPhone.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 if !phone.isEmpty {
-                    Text(phone).wholeAmount()
+                    Text(ContactLink.display(phone)).wholeAmount()
                 }
                 if !parentPhone.isEmpty {
                     LargeTextStack(spacing: 4) {
@@ -200,7 +200,7 @@ struct StudentRow: View {
                             Text("\(parentName):")
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                         }
-                        Text(parentPhone)
+                        Text(ContactLink.display(parentPhone))
                             .wholeAmount()
                             .layoutPriority(1)
                     }

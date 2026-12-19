@@ -44,6 +44,12 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Check every screen, sheet and form in portrait, landscape and a narrow window, light and dark, and add iPad checks to `docs/qa/test-plan.md`. Settings, the forms and the student page have not been looked at on iPad yet.
   - App Store: iPad screenshots are needed too.
   - Not included: syncing between iPhone and iPad (Q2, later). Each device keeps its own data, and restoring a backup replaces what is there instead of combining it, so say this clearly to people who use both.
+- [x] **T17 `feat/student-form`**: a better student form, done before T14. _R8_
+  - One form for New and Edit Student (pencil on the student's page): keyboard ready on the name, parent fields only when wanted, notes for a new student, a warning when the name is already taken.
+  - Choose from Contacts uses Apple's picker, so there is no Contacts permission. Call, Messages and WhatsApp on the student's page; WhatsApp shows only when the number's country is known (written with +, or a local number in a region listed in `ContactLink`).
+  - Quick Add in New Session selects the student it adds. Phone numbers are kept in the digits 0-9.
+  - No stored property changed, so no migration.
+- [ ] **T18 `feat/student-defaults`**: a usual subject and an own price per student, filled in by New Session. _After T17. Needs a schema version with a migration test, and the backup format must carry the new fields._
 - [ ] **T15 `feat/arabic-hebrew`**: Loomy in Arabic and Hebrew, next to English. _After the QA fixes settle the wording. Can be done before the App Store release, but does not hold it up. R7.1, R7.2_
   - Move every text into one String Catalog. Many texts can already be translated; some can't yet because they are plain strings: the sort choices, "Unknown", "Uni" and "School", and lines that join words and numbers.
   - Plurals through the catalog: Arabic has six forms ("1 session", "2 sessions", "3 sessions" and "11 sessions" all differ).
