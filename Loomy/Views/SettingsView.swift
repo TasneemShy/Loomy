@@ -8,6 +8,12 @@
 import SwiftData
 import SwiftUI
 
+/// A menu picker keeps the tint it was first drawn with, so a new accent has to make a new picker.
+private struct MenuPickerID: Hashable {
+    let name: String
+    let accent: Color
+}
+
 struct SettingsView: View {
     @Environment(\.theme) private var theme
     // MARK: - Persistent Settings (AppStorage)
@@ -34,6 +40,7 @@ struct SettingsView: View {
                             Text(currency.pickerLabel).tag(currency)
                         }
                     }
+                    .id(MenuPickerID(name: "currency", accent: theme.accent))
                     
                     NavigationLink {
                         PaymentMethodsView()
@@ -58,6 +65,7 @@ struct SettingsView: View {
                             Text(appearance.name).tag(appearance)
                         }
                     }
+                    .id(MenuPickerID(name: "appearance", accent: theme.accent))
                 }
                 .listRowBackground(theme.surface)
                 
