@@ -44,3 +44,18 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Check every screen, sheet and form in portrait, landscape and a narrow window, light and dark, and add iPad checks to `docs/qa/test-plan.md`. Settings, the forms and the student page have not been looked at on iPad yet.
   - App Store: iPad screenshots are needed too.
   - Not included: syncing between iPhone and iPad (Q2, later). Each device keeps its own data, and restoring a backup replaces what is there instead of combining it, so say this clearly to people who use both.
+- [ ] **T15 `feat/arabic-hebrew`**: Loomy in Arabic and Hebrew, next to English. _After the QA fixes settle the wording. Can be done before the App Store release, but does not hold it up. R7.1, R7.2_
+  - Move every text into one String Catalog. Many texts can already be translated; some can't yet because they are plain strings: the sort choices, "Unknown", "Uni" and "School", and lines that join words and numbers.
+  - Plurals through the catalog: Arabic has six forms ("1 session", "2 sessions", "3 sessions" and "11 sessions" all differ).
+  - Translate everything the user meets: screens, alerts, VoiceOver labels, Face ID text, the PDF statement and the CSV headers. The PDF must also run right to left.
+  - Amounts typed in Arabic digits, with the Arabic decimal mark, are accepted (found by the QA run, CUR-03).
+  - Payment methods created on first launch get a translated name; names the user typed are never changed. Backup files stay the same in every language.
+  - The language follows the iPhone and can be changed for Loomy alone in the iPhone's Settings, so no switch is needed in the app.
+  - Check every screen in both languages, small iPhone and largest text included, and have a native speaker read each one. Add the checks to `docs/qa/test-plan.md`.
+  - Q6 first: which language comes first.
+- [ ] **T16 `feat/business-type`**: a Settings row for the kind of work, so Loomy also fits other people who work alone and charge per session. _After the App Store release, and after T15, which gathers the texts in one place. R7.3, R7.4_
+  - Three choices to start: Tutor (the default), Trainer or coach, Other. The choice changes the words, for example Student / Session / Subject to Client / Session / Training type, on every screen, in the PDF, the CSV files and VoiceOver, in every language.
+  - Tutor-only parts are hidden for the other choices: School/University and the parent's details. Hidden details are kept, and come back when Tutor is chosen again.
+  - Only words and visibility change: the same models, no migration, the same money rules, and the same backup format.
+  - Before building: show the idea to two or three people who do these jobs and ask what they would miss.
+  - Not included: clinics (appointment times, several staff members, shared data and health-privacy laws), times of day for sessions, and a price per service instead of per hour. Revisit the last two if users ask for them.
