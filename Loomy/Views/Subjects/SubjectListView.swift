@@ -86,7 +86,7 @@ struct SubjectRow: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack {
+            LargeTextStack {
                 Text(subject.name)
                     .font(.headline)
                 

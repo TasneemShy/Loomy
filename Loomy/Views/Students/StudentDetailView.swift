@@ -13,6 +13,7 @@ struct StudentDetailView: View {
     // MARK: - Dependencies
     let student: Student
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SaveErrorReporter.self) private var saveErrors
     
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -98,13 +99,14 @@ extension StudentDetailView {
     // 1. القسم المالي (الرصيد وإحصائيات الساعات)
     private var financialSummarySection: some View {
         Section("Financial Summary") {
-            HStack {
+            LargeTextStack {
                 Text("Current Balance")
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
+                RowSpacer()
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                     Text("\(student.totalPaid.formatted(currency: selectedCurrency)) / \(student.totalAgreed.formatted(currency: selectedCurrency))")
                         .font(.subheadline)
                         .bold()
+                        .wholeAmount()
                     
                     balanceBadge
                 }
@@ -116,11 +118,11 @@ extension StudentDetailView {
     
     // شريط إحصائيات الساعات (أفقي)
     private var hoursStatsBar: some View {
-        HStack(alignment: .center) {
+        LargeTextStack {
             hourStatItem(label: "In person", value: student.offlineHours, color: theme.inPerson)
-            Divider().frame(height: 30)
+            if !dynamicTypeSize.isAccessibilitySize { Divider().frame(height: 30) }
             hourStatItem(label: "Online", value: student.onlineHours, color: theme.online)
-            Divider().frame(height: 30)
+            if !dynamicTypeSize.isAccessibilitySize { Divider().frame(height: 30) }
             hourStatItem(label: "Total", value: student.totalHours, color: .primary)
         }
         .padding(.vertical, 8)
@@ -184,7 +186,7 @@ extension StudentDetailView {
     }
 
     private func paymentRow(_ payment: Payment) -> some View {
-        HStack(spacing: 12) {
+        LargeTextStack(spacing: 12) {
             Image(systemName: payment.method?.systemImage ?? "questionmark.circle")
                 .font(.callout)
                 .foregroundStyle(theme.success)
@@ -201,7 +203,7 @@ extension StudentDetailView {
                     .foregroundStyle(theme.secondaryText)
             }
 
-            Spacer()
+            RowSpacer()
 
             Text(payment.amount.formatted(currency: selectedCurrency))
                 .font(.subheadline.bold())
@@ -283,7 +285,7 @@ extension StudentDetailView {
     // سطر الحصة الواحدة في السجل
     private func historyRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack {
+            LargeTextStack {
                 Text(record.session?.subject?.name ?? "Unknown")
                     .font(.headline)
                 
@@ -291,14 +293,14 @@ extension StudentDetailView {
                     LevelBadge(isUniversity: isUni)
                 }
                 
-                Spacer()
+                RowSpacer()
                 
                 PaymentBadge(status: allocation.status(for: record.persistentModelID), agreed: record.agreedAmount, currency: selectedCurrency)
             }
             financialDetailRow(for: record, allocation: allocation)
             
             if let session = record.session {
-                HStack(spacing: 4) {
+                LargeTextStack(spacing: 4) {
                     PlaceBadge(isOnline: session.isOnline)
                     GroupSizeBadge(count: session.attendanceRecords.count)
                 }
@@ -311,13 +313,16 @@ extension StudentDetailView {
     private func financialDetailRow(for record: Attendance, allocation: PaymentAllocation<PersistentIdentifier>) -> some View {
         let id = record.persistentModelID
         return
-        HStack {
-            Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
-            Text("•")
-            Text("\(record.session?.hours.formatted() ?? "0")h")
-            Spacer()
+        LargeTextStack {
+            HStack {
+                Text(record.session?.date.formatted(date: .abbreviated, time: .omitted) ?? "")
+                Text("•")
+                Text("\(record.session?.hours.formatted() ?? "0")h")
+            }
+            RowSpacer()
             Text("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) / \(record.agreedAmount.formatted(currency: selectedCurrency))")
                 .accessibilityLabel("\(allocation.paid(for: id).formatted(currency: selectedCurrency)) paid of \(record.agreedAmount.formatted(currency: selectedCurrency))")
+                .wholeAmount()
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)

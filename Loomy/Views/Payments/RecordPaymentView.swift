@@ -18,6 +18,7 @@ struct RecordPaymentView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     @Query private var methods: [PaymentMethod]
 
@@ -136,7 +137,7 @@ extension RecordPaymentView {
             if isSelected { selectedSessionIDs.remove(id) } else { selectedSessionIDs.insert(id) }
             suggestAmount()
         } label: {
-            HStack(spacing: 12) {
+            LargeTextStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .foregroundStyle(isSelected ? theme.accent : theme.secondaryText)
@@ -148,11 +149,12 @@ extension RecordPaymentView {
                         .font(.caption)
                         .foregroundStyle(theme.secondaryText)
                 }
-                Spacer()
+                RowSpacer()
                 Text(owed > 0 ? "Owes \(owed.formatted(currency: selectedCurrency))" : "Paid")
                     .font(.caption.bold())
                     .foregroundStyle(owed > 0 ? theme.danger : theme.success)
-                    .fixedSize()
+                    .wholeAmount()
+                    .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
             }
             .contentShape(Rectangle())
         }
