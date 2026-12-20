@@ -76,6 +76,14 @@ online and in person, paid per session, in advance or late, by different payment
 - R9.3 Taking a student out of a session keeps what they paid, as credit.
 - R9.4 Deleting a session, a student or a subject asks first and says what goes with it or stays.
 
+## R10 Smart entry
+
+- R10.1 The user can say or type what happened in a lesson, in English, and Loomy fills in the session: subject, students (new ones too), date, length, place and what was paid.
+- R10.2 Nothing is saved until the user has seen it and pressed Save, and everything can be changed first. Cancel leaves no trace.
+- R10.3 Prices and balances come from the same tested rules as New Session, never from the AI.
+- R10.4 Speech and text are processed on the device and are not kept. No server.
+- R10.5 Where smart entry can't run, the rest of the app works exactly as before.
+
 ## Open questions
 
 - Q1 Is Arabic localization (RTL) required for v1, or only RTL-safe layout? **Decided 2026-12-10: no Arabic in v1.** The app ships in English; layouts stay RTL-safe (R5.3) so Arabic can be added later. **Updated 2026-12-19:** Arabic and Hebrew are planned (T15) and may come before the App Store release, without holding it up.
@@ -84,3 +92,4 @@ online and in person, paid per session, in advance or late, by different payment
 - Q4 Importing the Quip data (T12): a one-time converter that turns the Quip export into a Loomy backup file (quicker, fits this exact data), or an Import screen in the app that reads any spreadsheet with a column-matching step (reusable, more work)? Also needed: an export of the Quip tables (or a copy with made-up names) to see their columns and how the tables link.
 - Q5 Selling Loomy (T13): the final price (about 24.99 USD once is the plan, decided 2026-12-18), whether to sell in the EU from the start (a trader's address and contact details are shown there), and whether this repository stays public once the app is sold.
 - Q6 Languages (T15): Arabic or Hebrew first, or both together? And who reads each translation before it ships?
+- Q7 Smart entry (T21): is it only for Loomy Pro, as planned on 2026-12-20? R6.1 and T13 now promise every feature for free up to 5 students, so that wording must change before the first sale. A few free tries may help people see what it does. Not every iPhone can run it, so the upgrade page must say so before anyone pays.

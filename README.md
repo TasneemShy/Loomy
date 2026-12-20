@@ -128,6 +128,7 @@ RESULT_BUNDLE=build/Check.xcresult ./scripts/check.sh -enableCodeCoverage YES
 - Import existing records from spreadsheets (T12)
 - Arabic and Hebrew (layouts are already right-to-left safe)
 - Wording for other people who work alone and charge per session, such as trainers and coaches
+- Smart entry: say or type what happened in a lesson, and Loomy fills in the session for you to check and save (English first, on iPhones with Apple Intelligence)
 - iCloud sync between devices
 
 ## Author
