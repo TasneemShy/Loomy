@@ -67,6 +67,7 @@ online and in person, paid per session, in advance or late, by different payment
 - R8.2 Name and phone can be filled in from Contacts. Loomy gets only the contact that was chosen and never asks for access to the rest.
 - R8.3 The tutor can call or message the student or the parent from the student's page.
 - R8.4 Loomy says so before a second student with the same name is saved, and still allows it.
+- R8.5 The student's page stays short however long the history is: money first, then the latest sessions and payments with the rest one tap away, then notes and contact.
 
 ## R9 Sessions
 
