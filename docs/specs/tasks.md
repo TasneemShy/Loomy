@@ -70,3 +70,12 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Only words and visibility change: the same models, no migration, the same money rules, and the same backup format.
   - Before building: show the idea to two or three people who do these jobs and ask what they would miss.
   - Not included: clinics (appointment times, several staff members, shared data and health-privacy laws), times of day for sessions, and a price per service instead of per hour. Revisit the last two if users ask for them.
+- [ ] **T21 `feat/smart-entry`**: say or type what happened in a lesson, and Loomy fills in the session. _An advanced idea, planned for Loomy Pro. After T20 and the App Store release. R10_
+  - A round button with a microphone floats above the tab bar. It opens a small sheet to speak or type in, for example "Two hours of Java with Lina and Omar yesterday, online. Omar is new. Lina paid 100."
+  - Then a summary of what Loomy understood: subject, students (new ones marked), date, length, place, prices and payments. Every part can be changed, and only Save writes anything, all of it in one save.
+  - The AI only picks out the details, through Apple's Foundation Models on the device: no server and no cost per use. Loomy's own code matches names to students and works out prices. A name that fits two students, or a subject that doesn't exist, is asked about, never guessed.
+  - Speech: an app can't start the keyboard's own microphone, so the button uses Apple's Speech framework, which needs microphone permission. Typing, or the keyboard's microphone, works without it.
+  - Limits: English only for now, because Apple Intelligence has no Arabic or Hebrew (checked 2026-12-20). It needs an iPhone 15 Pro, or an iPhone 16 or later, with Apple Intelligence turned on. On other phones the button is hidden and New Session stays as it is.
+  - First step, before any design: a small typing-only trial against about 30 real sentences with made-up names. Go on only if the details are right nearly every time.
+  - Arabic and Hebrew would probably need an online AI and a server, which changes the privacy promise and adds running costs. Only if tutors ask for it.
+  - Q7 first: what is free and what is Pro.
