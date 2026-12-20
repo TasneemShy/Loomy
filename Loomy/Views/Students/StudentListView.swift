@@ -16,6 +16,7 @@ struct StudentListView: View {
     @Environment(SaveErrorReporter.self) private var saveErrors
     
     // MARK: - State Properties
+    @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     @State private var searchText = ""
     @State private var isShowingAddSheet = false
     @State private var sortOption: SortOption = .name
@@ -41,18 +42,13 @@ struct StudentListView: View {
                             ForEach(section.value) { student in
                                 studentLink(for: student)
                             }
-                            .onDelete { deleteStudents(at: $0, from: section.value) }
                         }
                     }
                     .listRowBackground(theme.surface)
                 } else {
-                    let rows = filteredAndSortedStudents
-                    ForEach(rows) { student in
-                        NavigationLink(destination: StudentDetailView(student: student)) {
-                            StudentRow(student: student)
-                        }
+                    ForEach(filteredAndSortedStudents) { student in
+                        studentLink(for: student)
                     }
-                    .onDelete { deleteStudents(at: $0, from: rows) }
                     .listRowBackground(theme.surface)
                 }
             }
@@ -75,6 +71,17 @@ extension StudentListView {
     private func studentLink(for student: Student) -> some View {
         NavigationLink(destination: StudentDetailView(student: student)) {
             StudentRow(student: student)
+        }
+        .swipeToDelete(question: "Delete \(student.name)?", confirm: "Delete Student") {
+            if student.totalPaid > 0 {
+                Text("The \(student.totalPaid.formatted(currency: selectedCurrency)) they paid will be deleted too, and they will be removed from every session.")
+            } else if !student.attendanceRecords.isEmpty {
+                Text("They will be removed from every session.")
+            } else {
+                nil
+            }
+        } action: {
+            delete(student)
         }
     }
     
@@ -121,8 +128,8 @@ extension StudentListView {
 
 // MARK: - Logic & Helpers
 extension StudentListView {
-    private func deleteStudents(at offsets: IndexSet, from rows: [Student]) {
-        StudentRows.delete(at: offsets, from: rows, in: modelContext)
+    private func delete(_ student: Student) {
+        modelContext.delete(student)
         saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the student."))
     }
 }

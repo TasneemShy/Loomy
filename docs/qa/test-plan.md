@@ -80,13 +80,13 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 |---|---|---|---|
 | DEL-01 | In Sessions pick the day of S1 (not the newest) and swipe to delete it. Cancel the question once first. | It asks first and names what was paid. S1 is gone; S2 to S5 and their payments are untouched. | Sim |
 | DEL-02 | Pick the 1st of M, sort by Subject, delete the first row. | The row that was swiped is the one removed. | Sim |
-| DEL-03 | In Students, search "Omar" and delete the only result. | Omar is deleted and the others stay. | Sim |
+| DEL-03 | In Students, search "Omar" and delete the only result. Cancel the question once first. | It asks first and names what Omar paid. Omar is deleted and the others stay. | Sim |
 | DEL-04 | Sort students by Debt, then by Latest, and delete the second row each time. | The swiped student is the one removed. | Sim |
 | DEL-05 | With the normal A to Z list, with two students under one letter, swipe the second one. | Either that exact student is deleted or no delete is offered. Never another student. | Sim |
 | DEL-06 | Delete Omar from a correct row. | Omar's payments go too. S3 keeps Lina and her price, and S4 keeps Dana. Nobody else's balance changes. | Sim |
 | DEL-07 | Delete S5 (paid in the session), then S3 (paid by P2). | Payments made only for that session go with it. General payments such as P1 and P3 stay as credit. | Sim |
 | DEL-08 | Record one payment for two sessions, then delete one of them. | The payment stays and still covers the other session; the rest is credit. | Sim |
-| DEL-09 | Delete the subject Math. | No crash. Sessions, prices and balances stay. Sessions, student pages, dashboard and exports show a "no subject" text. | Sim |
+| DEL-09 | Delete the subject Math. | It asks first and says the sessions stay. No crash. Sessions, prices and balances stay. Sessions, student pages, dashboard and exports show a "no subject" text. | Sim |
 | DEL-10 | Delete a payment by swiping, and another from its edit page. Cancel once first. | Both ask first. Cancel keeps it. After deleting, the amount no longer counts as paid. | Sim |
 | DEL-11 | Type student notes, edit a session date, then go to the Home Screen and force-quit. | Both edits are there on reopening. | Sim |
 | DEL-12 | Fill in New Student, New Session and Record Payment, and press Cancel. | Nothing is created. | Sim |
@@ -305,7 +305,7 @@ The run reports what the app does. These decide whether that is right.
 
 1. In New Session, should a price you typed stay when you then change the hours or add a student? The run showed it does not (SES-03, SES-05).
 2. Should Total Hours count a 2-hour group of three as 2 hours taught or 6 student hours? **Answered: 2, the hours taught.** Changed and checked in DSH-03.
-3. Deleting a student, session or subject does not ask first, though deleting a payment does. Should it ask? **Sessions ask since T19.** Students and subjects still don't.
+3. Deleting a student, session or subject does not ask first, though deleting a payment does. Should it ask? **Answered: yes.** All three ask now, and say what happens to the money or the sessions.
 4. Students can't be added to a saved session. Is that intended for v1? **Answered: no.** They can since T19. (Changing a student's name and phone came with T17.)
 5. A backup does not hold the currency, theme or App Lock setting. Is that fine?
 

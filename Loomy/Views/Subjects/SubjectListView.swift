@@ -26,8 +26,12 @@ struct SubjectListView: View {
                     NavigationLink(destination: SubjectDetailView(subject: subject)) {
                         SubjectRow(subject: subject)
                     }
+                    .swipeToDelete(question: "Delete \(subject.name)?", confirm: "Delete Subject") {
+                        subject.sessions.isEmpty ? nil : Text("Its sessions and their prices stay.")
+                    } action: {
+                        delete(subject)
+                    }
                 }
-                .onDelete(perform: deleteSubjects)
                 .listRowBackground(theme.surface)
             }
             .startsAtTop(in: .subjects)
@@ -72,10 +76,8 @@ extension SubjectListView {
 
 // MARK: - Logic & Helpers
 extension SubjectListView {
-    private func deleteSubjects(offsets: IndexSet) {
-        for index in offsets {
-            modelContext.delete(subjects[index])
-        }
+    private func delete(_ subject: Subject) {
+        modelContext.delete(subject)
         saveErrors.saveAction(modelContext, failure: String(localized: "Couldn't delete the subject."))
     }
 }
