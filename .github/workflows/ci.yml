@@ -44,7 +44,18 @@ jobs:
         env:
           RESULT_BUNDLE: build/Check.xcresult
         # Simulator builds need no signing; the project's team ID is not available on CI runners.
-        run: scripts/check.sh CODE_SIGNING_ALLOWED=NO
+        run: scripts/check.sh CODE_SIGNING_ALLOWED=NO -enableCodeCoverage YES
+
+      - name: Measure coverage
+        run: scripts/coverage-badge.py build/Check.xcresult build/coverage.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the badge for publishing
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-badge
+          path: build/coverage.json
+          retention-days: 7
 
       # A crash in the tests is reported only as "Test crashed"; the report says where.
       - name: Collect crash reports
@@ -67,3 +78,42 @@ jobs:
           path: build/crashes
           if-no-files-found: ignore
           retention-days: 7
+
+  # The README badge reads coverage.json from the "badges" branch. Only this job can write to the
+  # repository, and it runs no project code.
+  publish-badge:
+    name: Publish coverage badge
+    needs: build-and-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the badge
+        uses: actions/download-artifact@v7
+        with:
+          name: coverage-badge
+          path: ${{ runner.temp }}/badge
+
+      - name: Commit it to the badges branch
+        run: |
+          if git fetch --depth 1 origin badges; then
+            git switch -c badges FETCH_HEAD
+          else
+            git switch --orphan badges
+          fi
+          cp "$RUNNER_TEMP/badge/coverage.json" coverage.json
+          git add coverage.json
+          if git diff --cached --quiet; then
+            echo "Coverage has not changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update the coverage badge"
+          git push origin badges
