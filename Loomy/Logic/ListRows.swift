@@ -27,10 +27,16 @@ enum SessionRows {
 }
 
 enum StudentRows {
+    /// iOS adds invisible direction marks when the Arabic or Hebrew keyboard is used; a search would count them as letters.
+    private static func withoutDirectionMarks(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter { !$0.properties.isBidiControl }))
+    }
+
     /// The students matching `search`, in the chosen order.
     static func rows(of students: [Student], matching search: String, sortedBy option: SortOption) -> [Student] {
+        let wanted = withoutDirectionMarks(search)
         var result = students.filter { student in
-            search.isEmpty || student.name.localizedCaseInsensitiveContains(search)
+            wanted.isEmpty || withoutDirectionMarks(student.name).localizedCaseInsensitiveContains(wanted)
         }
         switch option {
         case .name:
