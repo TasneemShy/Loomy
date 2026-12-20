@@ -166,4 +166,18 @@ struct ListRowsTests {
 
         #expect(try studentNames() == ["Adam", "Bana", "Omar"])
     }
+
+    // iOS leaves an invisible direction mark in a field after the Arabic or Hebrew keyboard is used.
+    @Test func searchIgnoresInvisibleDirectionMarks() {
+        let students = [Student(name: "Sara Haddad"), Student(name: "\u{200F}Omar Khalil"), Student(name: "سارة")]
+        func names(_ search: String) -> [String] {
+            StudentRows.rows(of: students, matching: search, sortedBy: .name).map(\.name)
+        }
+        #expect(names("\u{200F}sar") == ["Sara Haddad"])
+        #expect(names("s\u{200E}ar") == ["Sara Haddad"])
+        #expect(names("omar") == ["\u{200F}Omar Khalil"])
+        #expect(names("\u{200F}سار") == ["سارة"])
+        #expect(names("\u{200F}").count == 3)
+        #expect(names("zz").isEmpty)
+    }
 }
