@@ -1,6 +1,7 @@
 # Loomy
 
 [![CI](https://github.com/TasneemShy/Loomy/actions/workflows/ci.yml/badge.svg)](https://github.com/TasneemShy/Loomy/actions/workflows/ci.yml)
+[![Logic coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FTasneemShy%2FLoomy%2Fbadges%2Fcoverage.json)](#tests-and-coverage)
 
 An iOS app for private tutors to manage students, sessions and earnings in one place, built with **SwiftUI**, **SwiftData** and **Swift Charts**.
 
@@ -13,7 +14,7 @@ I built Loomy because I tutor university students in programming, and my classes
   <img src="docs/screenshots/settings.png" width="200" alt="Settings">
 </p>
 
-## Features
+## What it does
 
 - **Students**: add a student by hand or from Contacts (Loomy sees only the contact you choose), edit their details at any time, and call, message or WhatsApp them or a parent. Each page shows notes, hours online and in person, and a running balance: what they still owe, or have paid in advance.
 - **Payments**: record what a student paid, by a method you choose (cash, PayPal, bank transfer or your own), against the sessions it covers. Money paid in advance covers the oldest unpaid sessions first, and each session shows whether it is paid or how much is missing.
@@ -25,6 +26,25 @@ I built Loomy because I tutor university students in programming, and my classes
 - **Private by design**: all data stays on the device (SwiftData). No account, no server, no tracking; the privacy manifest declares that no data is collected.
 
 ## Architecture
+
+```mermaid
+flowchart TD
+    Views["<b>Views</b><br/>SwiftUI screens and charts"]
+    Theme["<b>Theme</b><br/>color palettes, contrast-checked"]
+    Logic["<b>Logic</b><br/>prices, balances, payment allocation,<br/>dashboard stats, backup, CSV, PDF"]
+    Persistence["<b>Persistence</b><br/>versioned schemas, migrations, safe saving"]
+    Models["<b>Models</b><br/>SwiftData @Model classes"]
+    Store[("SwiftData store,<br/>on the device")]
+
+    Views --> Theme
+    Views --> Logic
+    Views --> Persistence
+    Logic --> Models
+    Persistence --> Models
+    Models --> Store
+```
+
+Screens show data and pass on what the user did. The rules about money live in `Logic`, where they can be tested without a screen.
 
 ```
 Loomy/
@@ -39,12 +59,22 @@ LoomyTests/            Swift Testing: pricing, balances, allocation, migration, 
 
 **Data model.** `Attendance` is the join between a `Student` and a `Session`, and it stores the price agreed for that student in that session. What they paid is a separate `Payment`, which can cover one session, several, or none yet. Keeping the two apart is what makes group sessions, partial payments and money paid in advance work:
 
-```
-Student 1 ── * Attendance * ── 1 Session * ── 1 Subject
-   1          agreedAmount                 4 hourly rates
-   │              * (covered by)
-   └──── * Payment * ── 1 PaymentMethod
-           amount, date
+```mermaid
+erDiagram
+    SUBJECT |o--o{ SESSION : "taught in"
+    SESSION ||--o{ ATTENDANCE : "has"
+    STUDENT ||--o{ ATTENDANCE : "takes part"
+    STUDENT ||--o{ PAYMENT : "pays"
+    PAYMENT_METHOD |o--o{ PAYMENT : "made by"
+    ATTENDANCE }o--o{ PAYMENT : "covered by"
+
+    ATTENDANCE {
+        Decimal agreedAmount
+    }
+    PAYMENT {
+        Decimal amount
+        Date date
+    }
 ```
 
 - Deleting a student or a session cascades to its attendance records. Deleting a subject keeps its past sessions (`.nullify`), so your history is never lost.
@@ -78,6 +108,17 @@ To build and run the tests from the command line, as CI does:
 
 ```bash
 ./scripts/check.sh
+```
+
+## Tests and coverage
+
+Every code change runs the full test suite on GitHub Actions. The coverage badge counts the code behind the screens: `Logic`, `Models`, `Persistence` and `Theme`. The screens are left out of that number because they are checked by hand, following a [test plan](docs/qa/test-plan.md).
+
+Each [CI run](https://github.com/TasneemShy/Loomy/actions/workflows/ci.yml) lists the coverage per folder, with the screens. To see it yourself:
+
+```bash
+RESULT_BUNDLE=build/Check.xcresult ./scripts/check.sh -enableCodeCoverage YES
+./scripts/coverage-badge.py build/Check.xcresult
 ```
 
 ## Roadmap
