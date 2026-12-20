@@ -21,7 +21,6 @@ struct SessionDetailView: View {
     // MARK: - State Properties
     @Query(sort: \Subject.name) private var subjects: [Subject]
     @State private var selectedAttendance: Attendance?
-    @State private var recordToRemove: Attendance?
     @State private var isShowingAddStudents = false
 
     // MARK: - Main Body
@@ -86,20 +85,14 @@ extension SessionDetailView {
             } else {
                 ForEach(session.attendanceRecords) { record in
                     attendanceRow(for: record)
-                        .swipeActions {
-                            // No destructive role: it makes the row leave at once, taking the question with it.
-                            Button("Remove", systemImage: "person.badge.minus") { recordToRemove = record }
-                                .tint(theme.danger)
-                        }
-                        .confirmationDialog("Remove this student?", isPresented: Binding(
-                            get: { recordToRemove == record }, set: { if !$0 { recordToRemove = nil } }
-                        ), titleVisibility: .visible) {
-                            Button("Remove \(record.student?.name ?? "Unknown Student")", role: .destructive) { remove(record) }
-                        } message: {
+                        .swipeToDelete(
+                            "Remove", systemImage: "person.badge.minus",
+                            question: "Remove this student?", confirm: "Remove \(record.student?.name ?? "Unknown Student")"
+                        ) {
                             let paid = SessionPayments.recordedAmount(for: record)
-                            if paid > 0 {
-                                Text("The \(paid.formatted(currency: selectedCurrency)) paid stays on their balance.")
-                            }
+                            return paid > 0 ? Text("The \(paid.formatted(currency: selectedCurrency)) paid stays on their balance.") : nil
+                        } action: {
+                            remove(record)
                         }
                 }
             }

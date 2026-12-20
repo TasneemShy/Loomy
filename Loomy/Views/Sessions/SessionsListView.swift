@@ -18,7 +18,6 @@ struct SessionsListView: View {
     // MARK: - State Properties
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
     @State private var isShowingAddSheet = false
-    @State private var sessionToDelete: Session?
     @State private var sortOption: SessionSortOption = .date
     @State private var selectedDate = Date() // التاريخ المختار
     
@@ -57,21 +56,11 @@ struct SessionsListView: View {
                             NavigationLink(destination: SessionDetailView(session: session)) {
                                 SessionRow(session: session)
                             }
-                            .swipeActions {
-                                // No destructive role: it makes the row leave at once, taking the question with it.
-                                Button("Delete", systemImage: "trash") { sessionToDelete = session }
-                                    .tint(theme.danger)
-                            }
-                            // On the row, so the question points at the session it is about.
-                            .confirmationDialog("Delete this session?", isPresented: Binding(
-                                get: { sessionToDelete == session }, set: { if !$0 { sessionToDelete = nil } }
-                            ), titleVisibility: .visible) {
-                                Button("Delete Session", role: .destructive) { delete(session) }
-                            } message: {
+                            .swipeToDelete(question: "Delete this session?", confirm: "Delete Session") {
                                 let paid = SessionPayments.paymentsDeleted(with: session).reduce(0) { $0 + $1.amount }
-                                if paid > 0 {
-                                    Text("The \(paid.formatted(currency: selectedCurrency)) paid for it will be deleted too.")
-                                }
+                                return paid > 0 ? Text("The \(paid.formatted(currency: selectedCurrency)) paid for it will be deleted too.") : nil
+                            } action: {
+                                delete(session)
                             }
                         }
                         .listRowBackground(theme.surface)

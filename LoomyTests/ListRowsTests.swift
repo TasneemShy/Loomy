@@ -131,7 +131,7 @@ struct ListRowsTests {
         let rows = StudentRows.rows(of: try allStudents(), matching: "oma", sortedBy: .name)
         #expect(rows.map(\.name) == ["Omar"])
 
-        StudentRows.delete(at: [0], from: rows, in: context)
+        context.delete(rows[0])
         try context.save()
 
         #expect(try studentNames() == ["Adam", "Amal", "Basil"])
@@ -149,7 +149,7 @@ struct ListRowsTests {
         let rows = StudentRows.rows(of: try allStudents(), matching: "", sortedBy: option)
         #expect(rows.map(\.name) == shown)
 
-        StudentRows.delete(at: [0], from: rows, in: context)
+        context.delete(rows[0])
         try context.save()
 
         #expect(try studentNames() == shown.dropFirst().sorted())
@@ -161,7 +161,7 @@ struct ListRowsTests {
         let sections = StudentRows.sections(of: StudentRows.rows(of: try allStudents(), matching: "", sortedBy: .name))
         #expect(sections.map(\.key) == ["A", "B", "O"])
 
-        StudentRows.delete(at: [1], from: sections[1].value, in: context)
+        context.delete(sections[1].value[1])
         try context.save()
 
         #expect(try studentNames() == ["Adam", "Bana", "Omar"])

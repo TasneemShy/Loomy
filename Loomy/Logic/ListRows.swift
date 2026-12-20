@@ -2,8 +2,7 @@
 //  ListRows.swift
 //  Loomy
 //
-//  The rows the Sessions and Students lists show, and deleting the swiped ones.
-//  Swipe offsets count the rows on screen, so a delete always takes the same array the rows were drawn from.
+//  The rows the Sessions and Students lists show.
 //
 
 import Foundation
@@ -66,11 +65,5 @@ enum StudentRows {
             student.name.first?.uppercased().first ?? "#"
         }
         return grouped.sorted { $0.key < $1.key }
-    }
-
-    static func delete(at offsets: IndexSet, from rows: [Student], in context: ModelContext) {
-        for index in offsets {
-            context.delete(rows[index])
-        }
     }
 }

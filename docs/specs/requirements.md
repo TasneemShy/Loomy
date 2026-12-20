@@ -73,7 +73,7 @@ online and in person, paid per session, in advance or late, by different payment
 - R9.1 A saved session can be corrected: its subject, students, date, duration and place.
 - R9.2 Standard prices follow such a change, also between solo and group. A price set by hand stays.
 - R9.3 Taking a student out of a session keeps what they paid, as credit.
-- R9.4 Deleting a session asks first and names the payments that go with it.
+- R9.4 Deleting a session, a student or a subject asks first and says what goes with it or stays.
 
 ## Open questions
 
