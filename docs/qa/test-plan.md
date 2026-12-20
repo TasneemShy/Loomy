@@ -151,6 +151,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | STU-07 | On a student with sessions and payments, use the pencil to change the name, phone and parent, then open Dashboard and Sessions. | The new details show everywhere. Amounts, sessions and notes are the same. | Sim |
 | STU-08 | Choose from Contacts for the student and for the parent: a contact with one number, one with several, and cancel once. | Name and number are filled in, several numbers ask which one, and cancel changes nothing. No permission question. | Sim |
 | STU-09 | Call, Messages and WhatsApp for the student and the parent. | The right app opens with the right number. | iPhone |
+| STU-10 | Open a student with more than 3 sessions and 3 payments, and one with fewer. Use Show All and Show Less, then edit and delete a payment while all are shown. | The latest 3 show first, and Show All gives the right count and the full list. With 3 or fewer there is no button. Contact comes after the notes. | Sim |
 
 ## 6. Subjects and prices (SUB)
 

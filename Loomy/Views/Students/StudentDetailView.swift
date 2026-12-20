@@ -22,6 +22,8 @@ struct StudentDetailView: View {
     @State private var selectedAttendance: Attendance?
     @State private var isShowingAddSession = false
     @State private var isShowingEdit = false
+    @State private var showsAllSessions = false
+    @State private var showsAllPayments = false
     @State private var paymentSheet: PaymentSheet?
     @State private var paymentToDelete: Payment?
     /// Set by the edit sheet's Delete button; deleted once the sheet has closed.
@@ -29,6 +31,9 @@ struct StudentDetailView: View {
     @State private var errorMessage: String?
     @FocusState private var isEditingNotes: Bool
     @ScaledMetric(relativeTo: .subheadline) private var paymentIconSize: CGFloat = 32
+
+    /// Rows shown before "Show All", so notes and contact stay close however long the history is.
+    private static let shortListCount = 3
 
     /// The record-payment sheet, for a new payment or an existing one.
     private enum PaymentSheet: Identifiable {
@@ -47,10 +52,10 @@ struct StudentDetailView: View {
     var body: some View {
         List {
             financialSummarySection
-            StudentContactSection(student: student)
             sessionHistorySection
             paymentsSection
             notesSection
+            StudentContactSection(student: student)
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(student.name)
@@ -180,7 +185,7 @@ extension StudentDetailView {
                     .font(.caption)
                     .foregroundStyle(theme.secondaryText)
             }
-            ForEach(payments) { payment in
+            ForEach(showsAllPayments ? payments[...] : payments.prefix(Self.shortListCount)) { payment in
                 Button {
                     paymentSheet = .edit(payment)
                 } label: {
@@ -192,8 +197,26 @@ extension StudentDetailView {
                         .tint(theme.danger)
                 }
             }
+            showAllButton(isOn: $showsAllPayments, count: payments.count, spoken: "Show all \(payments.count) payments")
         }
         .listRowBackground(theme.surface)
+    }
+
+    /// Shown only when the short list leaves something out.
+    @ViewBuilder
+    private func showAllButton(isOn: Binding<Bool>, count: Int, spoken: LocalizedStringKey) -> some View {
+        if count > Self.shortListCount {
+            Button {
+                withAnimation { isOn.wrappedValue.toggle() }
+            } label: {
+                Text(isOn.wrappedValue ? "Show Less" : "Show All (\(count))")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(isOn.wrappedValue ? Text("Show Less") : Text(spoken))
+        }
     }
 
     private func paymentRow(_ payment: Payment) -> some View {
@@ -284,7 +307,7 @@ extension StudentDetailView {
                 // One allocation for the whole list, not one per row.
                 let allocation = student.allocation
                 
-                ForEach(sortedRecords) { record in
+                ForEach(showsAllSessions ? sortedRecords[...] : sortedRecords.prefix(Self.shortListCount)) { record in
                     Button {
                         selectedAttendance = record
                     } label: {
@@ -292,6 +315,7 @@ extension StudentDetailView {
                     }
                     .buttonStyle(.plain)
                 }
+                showAllButton(isOn: $showsAllSessions, count: sortedRecords.count, spoken: "Show all \(sortedRecords.count) sessions")
             }
         }.listRowBackground(theme.surface)
     }
