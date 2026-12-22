@@ -45,6 +45,7 @@ struct BalanceListView: View {
                 }
             }
             .navigationTitle(list.title)
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

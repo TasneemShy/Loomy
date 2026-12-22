@@ -54,6 +54,7 @@ struct StudentListView: View {
             }
             .startsAtTop(in: .students)
             .navigationTitle("Students")
+            .readableWidth()
             .toolbarTitleDisplayMode(.inlineLarge)
             .searchable(text: $searchText, prompt: "Search for a student...")
             .toolbar { toolbarContent }

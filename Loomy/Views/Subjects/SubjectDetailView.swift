@@ -39,6 +39,7 @@ struct SubjectDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Edit Subject")
+        .readableWidth()
         .navigationBarTitleDisplayMode(.inline)
         // Saved when leaving instead of trusting autosave (R3.4).
         .onDisappear(perform: saveChanges)

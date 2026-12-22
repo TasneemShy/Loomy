@@ -33,6 +33,7 @@ struct BackupView: View {
             spreadsheetsSection
         }
         .navigationTitle("Backup & Export")
+        .readableWidth()
         .navigationBarTitleDisplayMode(.inline)
         .task { makeSpreadsheets() }
         .fileExporter(

@@ -35,6 +35,7 @@ struct EditPaymentView: View {
             }
             .applyLoomyTheme()
             .navigationTitle("Edit Info")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: setupInitialData)
             .toolbar { toolbarContent }

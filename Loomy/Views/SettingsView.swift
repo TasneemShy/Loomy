@@ -96,9 +96,9 @@ struct SettingsView: View {
                     Text("Security")
                 } footer: {
                     if appLock.biometry == .none {
-                        Text("Asks for your iPhone passcode when Loomy opens and each time you come back to it.")
+                        Text("Asks for your passcode when Loomy opens and each time you come back to it.")
                     } else {
-                        Text("Asks for \(appLock.unlockMethodName) or your iPhone passcode when Loomy opens and each time you come back to it.")
+                        Text("Asks for \(appLock.unlockMethodName) or your passcode when Loomy opens and each time you come back to it.")
                     }
                 }
                 .onChange(of: appLock.settingsMessage) { _, message in
@@ -162,6 +162,7 @@ struct SettingsView: View {
             }
             .startsAtTop(in: .settings)
             .navigationTitle("Settings")
+            .readableWidth()
             .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(isPresented: $isShowingBackup) { BackupView() }
             .applyLoomyTheme()
@@ -213,6 +214,7 @@ private struct ThemePickerView: View {
             .listRowBackground(theme.surface)
         }
         .navigationTitle("Theme")
+        .readableWidth()
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: palette) { dismiss() }
         .applyLoomyTheme()

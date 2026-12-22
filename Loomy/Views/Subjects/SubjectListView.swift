@@ -36,6 +36,7 @@ struct SubjectListView: View {
             }
             .startsAtTop(in: .subjects)
             .navigationTitle("Subjects")
+            .readableWidth()
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar { toolbarContent }
             .sheet(isPresented: $isShowingAddSheet) { AddSubjectView() }

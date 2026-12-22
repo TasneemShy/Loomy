@@ -38,6 +38,7 @@ struct AddStudentsView: View {
             }
             .searchable(text: $search, prompt: "Search")
             .navigationTitle("Add Students")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
