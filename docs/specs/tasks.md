@@ -43,6 +43,7 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - Students: the list on the left and the chosen student on the right; one column when the window is narrow.
   - Check every screen, sheet and form in portrait, landscape and a narrow window, light and dark, and add iPad checks to `docs/qa/test-plan.md`. Settings, the forms and the student page have not been looked at on iPad yet.
   - App Store: iPad screenshots are needed too.
+  - Done in two PRs. First: a comfortable width on every screen (one centred column, 720 points; 560 on Sessions to match the calendar), the sidebar tab style so all five tabs can be reached on iPad, and "passcode" / "this device" instead of "iPhone" in messages. The calendar already showed one month when the work started. Second: Students as list and detail, and the iPad checks (IPD) in the test plan. Left: run the IPD checks, and take the iPad screenshots with the App Store release (T11).
   - Not included: syncing between iPhone and iPad (Q2, later). Each device keeps its own data, and restoring a backup replaces what is there instead of combining it, so say this clearly to people who use both.
 - [x] **T17 `feat/student-form`**: a better student form, done before T14. _R8_
   - One form for New and Edit Student (pencil on the student's page): keyboard ready on the name, parent fields only when wanted, notes for a new student, a warning when the name is already taken.
