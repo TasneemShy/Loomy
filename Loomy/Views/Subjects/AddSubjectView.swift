@@ -26,6 +26,7 @@ struct AddSubjectView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("New Subject")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .alert("Couldn't save", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {

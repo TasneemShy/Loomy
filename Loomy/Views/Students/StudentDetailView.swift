@@ -59,6 +59,7 @@ struct StudentDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(student.name)
+        .readableWidth()
         .navigationBarTitleDisplayMode(.inline)
         // Edits here are made in place; save them when leaving instead of trusting autosave (R3.4).
         .onDisappear { saveNotes() }

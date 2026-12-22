@@ -49,6 +49,7 @@ struct AddSessionView: View {
                 pricingSection
             }
             .navigationTitle("New Session")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: setupInitialData)
             .sheet(isPresented: $isShowingAddStudent) {

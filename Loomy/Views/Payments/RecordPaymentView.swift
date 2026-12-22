@@ -50,6 +50,7 @@ struct RecordPaymentView: View {
             }
             .applyLoomyTheme()
             .navigationTitle(payment == nil ? "Record Payment" : "Edit Payment")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .onAppear(perform: fillForm)

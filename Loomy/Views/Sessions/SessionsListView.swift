@@ -70,6 +70,8 @@ struct SessionsListView: View {
             .applyLoomyTheme() // تطبيق الثيم الموحد
             .startsAtTop(in: .sessions)
             .navigationTitle("Schedule")
+            // The month calendar doesn't grow past about this width, so the sessions under it match it.
+            .readableWidth(ReadableWidth.calendar)
             .toolbarTitleDisplayMode(.inlineLarge)
             .background(theme.background) // خلفية الصفحة كاملة
             .toolbar { toolbarContent }

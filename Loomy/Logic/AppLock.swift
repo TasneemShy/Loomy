@@ -200,14 +200,14 @@ final class AppLock {
     }
 
     private static var noPasscodeMessage: String {
-        String(localized: "Set a passcode in the iPhone Settings app to use App Lock.")
+        String(localized: "Set a device passcode in the Settings app to use App Lock.")
     }
 
     private func turnOffBecauseNoPasscode() {
         store(false)
         isLocked = false
         lockMessage = nil
-        settingsMessage = String(localized: "App Lock was turned off because this iPhone has no passcode.")
+        settingsMessage = String(localized: "App Lock was turned off because this device has no passcode.")
     }
 
     private func store(_ enabled: Bool) {

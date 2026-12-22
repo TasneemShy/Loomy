@@ -84,6 +84,7 @@ struct PaymentMethodsView: View {
         }
         .applyLoomyTheme()
         .navigationTitle("Payment Methods")
+        .readableWidth()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
         .sheet(item: $editing) { target in
@@ -212,6 +213,7 @@ private struct PaymentMethodEditor: View {
             }
             .applyLoomyTheme()
             .navigationTitle(method == nil ? "New Method" : "Edit Method")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

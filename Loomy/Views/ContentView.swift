@@ -12,38 +12,15 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            // 1. الشاشة الجديدة (الداشبورد)
-            DashboardView()
-                .tabItem {
-                    Label("Dashboard", systemImage: "chart.pie.fill")
-                }
-                .tag(AppTab.dashboard)
-
-            // 2. شاشة الطلاب
-            StudentListView()
-                .tabItem {
-                    Label("Students", systemImage: "person.2")
-                }
-                .tag(AppTab.students)
-
-            // 3. شاشة الحصص
-            SessionsListView()
-                .tabItem {
-                    Label("Sessions", systemImage: "calendar")
-                }
-                .tag(AppTab.sessions)
-
-            // 4. شاشة المواد
-            SubjectListView()
-                .tabItem {
-                    Label("Subjects", systemImage: "book")
-                }
-                .tag(AppTab.subjects)
-            
-            SettingsView() // ⚙️ الإضافة الجديدة
-                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
-                .tag(AppTab.settings)
+            Tab("Dashboard", systemImage: "chart.pie.fill", value: AppTab.dashboard) { DashboardView() }
+            Tab("Students", systemImage: "person.2", value: AppTab.students) { StudentListView() }
+            Tab("Sessions", systemImage: "calendar", value: AppTab.sessions) { SessionsListView() }
+            Tab("Subjects", systemImage: "book", value: AppTab.subjects) { SubjectListView() }
+            Tab("Settings", systemImage: "gearshape.fill", value: AppTab.settings) { SettingsView() }
         }
+        // iPhone keeps the tab bar at the bottom. On iPad the bar at the top can open into a sidebar,
+        // so every tab can be reached when the bar is too narrow for all five.
+        .tabViewStyle(.sidebarAdaptable)
         .environment(\.selectedTab, selectedTab)
     }
 }

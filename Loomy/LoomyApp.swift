@@ -70,7 +70,7 @@ private struct StoreErrorView: View {
         ContentUnavailableView {
             Label("Couldn't open your data", systemImage: "externaldrive.badge.exclamationmark")
         } description: {
-            Text("Your students and sessions are still saved on this iPhone. Update Loomy or restart the app, and contact the developer if this keeps happening.\n\n\(error.localizedDescription)")
+            Text("Your students and sessions are still saved on this device. Update Loomy or restart the app, and contact the developer if this keeps happening.\n\n\(error.localizedDescription)")
         }
     }
 }

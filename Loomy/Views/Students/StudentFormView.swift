@@ -51,6 +51,7 @@ struct StudentFormView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(student == nil ? "New Student" : "Edit Student")
+            .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .interactiveDismissDisabled(draft != savedDraft)
