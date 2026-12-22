@@ -70,6 +70,8 @@ struct StudentListView: View {
             .overlay { emptyStateView }
             .applyLoomyTheme()
             .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
+            // The split view's own background is plain white or black; it shows behind the iPad sidebar.
+            .containerBackground(theme.background, for: .navigationSplitView)
         } detail: {
             if let student = selectedStudent {
                 StudentDetailView(student: student)
