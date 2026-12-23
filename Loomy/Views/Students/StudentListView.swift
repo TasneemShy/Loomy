@@ -20,6 +20,8 @@ struct StudentListView: View {
     @State private var searchText = ""
     @State private var isShowingAddSheet = false
     @State private var sortOption: SortOption = .name
+    /// The student shown on the right on iPad; on iPhone, the page that is open.
+    @State private var selectedID: PersistentIdentifier?
 
     // MARK: - Computed Properties
     /// منطق الفلترة والترتيب المدمج
@@ -32,9 +34,15 @@ struct StudentListView: View {
     }
 
     // MARK: - Main Body
+    /// Looked up in the query, so a deleted student leaves the right side empty instead of showing stale data.
+    private var selectedStudent: Student? {
+        selectedID.flatMap { id in students.first { $0.persistentModelID == id } }
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
+        // iPad: list on the left, the chosen student on the right. iPhone and narrow windows: one column, as before.
+        NavigationSplitView {
+            List(selection: $selectedID) {
                 if sortOption == .name && searchText.isEmpty {
                     // الحالة 1: تقسيم أبجدي (فقط عند الترتيب بالاسم وبدون بحث)
                     ForEach(groupedStudents, id: \.key) { section in
@@ -44,14 +52,14 @@ struct StudentListView: View {
                             }
                         }
                     }
-                    .listRowBackground(theme.surface)
                 } else {
                     ForEach(filteredAndSortedStudents) { student in
                         studentLink(for: student)
                     }
-                    .listRowBackground(theme.surface)
                 }
             }
+            // The left column would otherwise use the plain sidebar look, without the rounded rows.
+            .listStyle(.insetGrouped)
             .startsAtTop(in: .students)
             .navigationTitle("Students")
             .readableWidth()
@@ -61,7 +69,26 @@ struct StudentListView: View {
             .sheet(isPresented: $isShowingAddSheet) { StudentFormView() }
             .overlay { emptyStateView }
             .applyLoomyTheme()
+            .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
+            // The split view's own background is plain white or black; it shows behind the iPad sidebar.
+            .containerBackground(theme.background, for: .navigationSplitView)
+        } detail: {
+            if let student = selectedStudent {
+                StudentDetailView(student: student)
+                    // A fresh page per student, so one student's open sections and sheets don't carry over.
+                    .id(student.persistentModelID)
+            } else {
+                ContentUnavailableView(
+                    "Choose a Student",
+                    systemImage: "person.crop.circle",
+                    description: Text(students.isEmpty ? "Add a student to see their sessions and payments here." : "Their sessions and payments show here.")
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(theme.background)
+            }
         }
+        // Both columns stay on screen in portrait too, instead of the list sliding over the student.
+        .navigationSplitViewStyle(.balanced)
     }
 }
 
@@ -70,9 +97,10 @@ extension StudentListView {
     
     // دالة مساعدة لتجنب تكرار الكود
     private func studentLink(for student: Student) -> some View {
-        NavigationLink(destination: StudentDetailView(student: student)) {
+        NavigationLink(value: student.persistentModelID) {
             StudentRow(student: student)
         }
+        .listRowBackground(rowBackground(for: student))
         .swipeToDelete(question: "Delete \(student.name)?", confirm: "Delete Student") {
             if student.totalPaid > 0 {
                 Text("The \(student.totalPaid.formatted(currency: selectedCurrency)) they paid will be deleted too, and they will be removed from every session.")
@@ -86,6 +114,16 @@ extension StudentListView {
         }
     }
     
+    /// On iPad the student shown on the right is tinted in the list, as the badges are.
+    private func rowBackground(for student: Student) -> some View {
+        ZStack {
+            theme.surface
+            if student.persistentModelID == selectedID {
+                theme.badgeFill(theme.accent)
+            }
+        }
+    }
+
     /// واجهة تظهر عندما تكون قائمة الطلاب فارغة
     @ViewBuilder
     private var emptyStateView: some View {

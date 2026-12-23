@@ -13,7 +13,8 @@ Requirement ids (R2.4 and so on) come from [requirements.md](../specs/requiremen
 - **Where**: `Sim` = the agent does it alone in the iOS Simulator. `iPhone` = needs the owner's real iPhone.
 - **Suspected** marks a problem seen while reading the code. It is not confirmed until the check runs.
 - Each check ends as PASS, FAIL or BLOCKED, with a screenshot, screen text or exported file as evidence.
-- Only made-up data. The Simulator checks use their own simulators, "Loomy QA" and "Loomy QA Small".
+- Only made-up data. The Simulator checks use their own simulators, "Loomy QA", "Loomy QA Small" and, for section 16,
+  "Loomy QA iPad" (an iPad Pro 13-inch).
 
 ## Made-up data
 
@@ -271,6 +272,27 @@ don't send screenshots that show real students.
 | IPH-07 | Open the Payments spreadsheet in Numbers or Excel. | Columns, dates and names are readable, Arabic included. | iPhone |
 | IPH-08 | With VoiceOver on: open a student who owes, hear the balance, and reach Save in Record Payment. Then cancel. | Everything is spoken clearly and in a sensible order. | iPhone |
 
+## 16. iPad (IPD)
+
+Run on "Loomy QA iPad" with the made-up data, in portrait and landscape, light and dark. Rotate with the device still on
+the screen being checked. "Narrow" means a window the width of an iPhone: on iPadOS 26, the window's size handle
+(Windowed Apps in Multitasking settings), dragged as small as it goes.
+
+| Id | Screen | Steps | Expected | Where |
+|---|---|---|---|---|
+| IPD-01 | Tabs | Open Loomy in landscape, then portrait. | Landscape: a sidebar lists all five tabs. Portrait: the top bar shows the tabs it fits, and its sidebar button opens all five, Settings included. | Sim |
+| IPD-02 | Dashboard | Look at each period, with the sidebar open and closed. | Cards and charts sit in one centred column, never stretched across the screen, never under the sidebar. Two cards per row. | Sim |
+| IPD-03 | Sessions | Open the Sessions tab and a day with sessions, in both directions. | One month only, no days from the months next to it. The session rows are as wide as the calendar card, centred. | Sim |
+| IPD-04 | Students | Open the Students tab, then tap two students one after the other. | List on the left, "Choose a Student" on the right until one is chosen. The chosen student shows on the right, and their row is tinted. Sections opened with Show All close when another student is chosen. | Sim |
+| IPD-05 | Students | With a student open on the right, record a payment, edit the student and add a session from their page. | Each sheet opens over the page and saves. The list on the left shows the new balance at once. | Sim |
+| IPD-06 | Students | With a student open on the right, delete that student from the list (swipe, then confirm). | The question names the student and the money. After it, "Choose a Student" shows on the right; nothing of the deleted student stays. | Sim |
+| IPD-07 | Students | Search, change the sort, and add a new student from the left column. | The list filters and sorts as on iPhone. The new student appears in the list. | Sim |
+| IPD-08 | Subjects, Settings | Open Subjects, Edit Subject, Settings, Theme, Payment Methods and Backup & Export. | Each is a centred column, nothing stretched or cut. | Sim |
+| IPD-09 | Sheets | Open New Session, New Student, Record Payment, New Subject and a payment method. | Each opens as a centred card that fits the screen; Cancel and Save work. | Sim |
+| IPD-10 | Narrow window | Make the window narrow, then wide again, with a student open. | Narrow: one column, as on iPhone, and the open student stays open. Wide again: list and student side by side. Nothing is cut at either size. | Sim |
+| IPD-11 | Larger text | Set text to the largest non-accessibility size and the largest accessibility size; look at Students and a student's page. | Names and amounts wrap instead of being cut, in both columns. | Sim |
+| IPD-12 | iPhone | On "Loomy QA" and "Loomy QA Small", open each tab and a student. | The same as before T14: tab bar at the bottom, the student's page pushes in and Back returns to the plain list. | Sim |
+
 ## Requirements and their checks
 
 | Requirement | Checks |
@@ -298,6 +320,7 @@ don't send screenshots that show real students.
 | R4.3 nothing leaves the device | Code check: no network code, and the privacy manifest. Not visible on screen. |
 | R5.1, R5.2 tests and CI | `scripts/check.sh` before the run, and the CI result of the tested commit |
 | R5.3 text size, VoiceOver, right-to-left | ACC-01 to ACC-06, NEW-07, NEW-11, IPH-08 |
+| R5.4 iPad | IPD-01 to IPD-12 |
 | No requirement yet (basic use) | SES-01 to SES-09, STU-01 to STU-05, SUB-01 to SUB-03, EMP-01 to EMP-03, MON-08 to MON-10, NEW-08 to NEW-10, NEW-12 |
 
 ## Questions for the owner
@@ -355,5 +378,5 @@ ear, and exports in currencies other than ILS and GBP.
 
 ## Not covered
 
-iPad, real bank or PayPal transfers (Loomy only records them), iCloud sync (not in v1), the App Store and TestFlight steps,
+A real iPad (the IPD checks use the Simulator), real bank or PayPal transfers (Loomy only records them), iCloud sync (not in v1), the App Store and TestFlight steps,
 and long-term battery use.
