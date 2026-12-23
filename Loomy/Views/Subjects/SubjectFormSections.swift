@@ -57,8 +57,8 @@ struct SubjectFormSections: View {
     }
 }
 
-/// Why something typed can't be saved, under its section.
-private struct FormProblem: View {
+/// Why something typed in a form can't be saved, under its section.
+struct FormProblem: View {
     @Environment(\.theme) private var theme
     private let message: LocalizedStringKey
 

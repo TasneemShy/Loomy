@@ -14,7 +14,10 @@ struct StudentFormView: View {
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var students: [Student]
+    @Query(sort: \Subject.name) private var subjects: [Subject]
+    @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
 
     private let student: Student?
     /// Called with the new student once they are saved.
@@ -46,6 +49,7 @@ struct StudentFormView: View {
         NavigationStack {
             Form {
                 studentSection
+                lessonsSection
                 parentSection
                 if student == nil { notesSection }
             }
@@ -88,6 +92,39 @@ extension StudentFormView {
                 .wholeAmount()
             contactsButton(for: .student)
                 .accessibilityHint("Fills in the student's name and phone")
+        }
+        .listRowBackground(theme.surface)
+    }
+
+    /// What New Session fills in for this student.
+    private var lessonsSection: some View {
+        Section {
+            if !subjects.isEmpty {
+                Picker("Usual Subject", selection: $draft.usualSubject) {
+                    Text("None").tag(nil as Subject?)
+                    ForEach(subjects) { subject in
+                        Text("\(subject.name) (\(subject.isUniversity ? "Uni" : "School"))").tag(subject as Subject?)
+                    }
+                }
+            }
+            LargeTextStack {
+                Text("Price per Hour (\(selectedCurrency.symbol))")
+                    .accessibilityHidden(true)
+                RowSpacer()
+                TextField("Same as subject", text: $draft.pricePerHour)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+                    .accessibilityLabel("Price per hour")
+            }
+        } header: {
+            Text("Lessons")
+        } footer: {
+            if !draft.hasValidPrice() {
+                FormProblem("Enter the price as a number, for example \(Money.editingText(82.5)).")
+            } else if !draft.pricePerHour.isEmpty {
+                Text("For one-to-one lessons. In a group, the subject's group price is used.")
+                    .foregroundStyle(theme.secondaryText)
+            }
         }
         .listRowBackground(theme.surface)
     }
@@ -142,7 +179,7 @@ extension StudentFormView {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
             SaveButton { checkNameAndSave() }
-                .disabled(draft.validName == nil)
+                .disabled(draft.validName == nil || !draft.hasValidPrice())
         }
         ToolbarItem(placement: .cancellationAction) {
             Button("Cancel") { dismiss() }
