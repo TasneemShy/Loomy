@@ -13,9 +13,11 @@ struct AddSessionView: View {
     // MARK: - Dependencies
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     @Query(sort: \Subject.name) private var subjects: [Subject]
     @Query(sort: \Student.name) private var allStudents: [Student]
+    @Query(sort: \Session.date, order: .reverse) private var sessions: [Session]
     
     var initialDate: Date = Date()
     
@@ -30,6 +32,10 @@ struct AddSessionView: View {
     @State private var isShowingAddStudent = false
     @State private var selectedStudentIDs = Set<PersistentIdentifier>()
     @State private var amounts: [PersistentIdentifier: SessionAmountsDraft] = [:]
+    @State private var search = ""
+    @FocusState private var isSearching: Bool
+    private static let searchRow = "search"
+    @State private var showsAllStudents = false
     @State private var saveError: String?
     
     var preSelectedStudent: Student? = nil
@@ -43,10 +49,16 @@ struct AddSessionView: View {
     // MARK: - Main Body
     var body: some View {
         NavigationStack {
-            Form {
-                sessionDetailsSection
-                studentSelectionSection
-                pricingSection
+            ScrollViewReader { page in
+                Form {
+                    repeatSection
+                    sessionDetailsSection
+                    studentSelectionSection
+                    pricingSection
+                }
+                // On a small iPhone the keyboard would cover the names that were found.
+                .onChange(of: isSearching) { if isSearching { showSearch(in: page) } }
+                .onChange(of: search) { if isSearching { showSearch(in: page) } }
             }
             .navigationTitle("New Session")
             .readableWidth()
@@ -69,6 +81,41 @@ struct AddSessionView: View {
 // MARK: - Subviews
 extension AddSessionView {
     
+    /// Fills the form from an earlier session. The date stays, and what was paid is not copied.
+    @ViewBuilder
+    private var repeatSection: some View {
+        let earlier = SessionRepeats.recent(sessions, with: preSelectedStudent)
+        if !earlier.isEmpty {
+            Section {
+                Menu {
+                    ForEach(earlier) { session in
+                        let title = "\(session.subject?.name ?? Subject.missingName) · \(session.hours.formatted(.number.precision(.fractionLength(0...1))))h"
+                        let names = session.attendanceRecords.compactMap { $0.student?.name }.sorted().joined(separator: ", ")
+                        Button { fill(from: session) } label: {
+                            Text(title)
+                            Text(names)
+                            Image(systemName: session.isOnline ? "globe" : "house.fill")
+                        }
+                        // The menu would speak only the title, which two lessons can share.
+                        .accessibilityLabel("\(title), \(names), \(session.isOnline ? "Online" : "In person")")
+                    }
+                } label: {
+                    Group {
+                        // A menu cuts its label at two lines: at the largest text sizes only the words fit.
+                        if dynamicTypeSize.isAccessibilitySize {
+                            Text("Repeat a Session").multilineTextAlignment(.leading)
+                        } else {
+                            Label("Repeat a Session", systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .foregroundStyle(theme.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+            }.listRowBackground(theme.surface)
+        }
+    }
+
     /// القسم الأول: تفاصيل الحصة (المادة، النوع، التاريخ، الساعات)
     private var sessionDetailsSection: some View {
         Section {
@@ -98,15 +145,40 @@ extension AddSessionView {
     /// القسم الثاني: اختيار الطلاب مع زر الإضافة السريعة
     private var studentSelectionSection: some View {
         Section {
-            List(allStudents) { student in
+            let isShortened = allStudents.count > StudentChoices.shortListCount
+            let shown = StudentChoices.shown(
+                StudentChoices.recentFirst(allStudents), chosen: selectedStudentIDs, search: search, showsAll: showsAllStudents
+            )
+            if isShortened {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(theme.secondaryText)
+                        .accessibilityHidden(true)
+                    TextField("Search", text: $search)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .focused($isSearching)
+                        .accessibilityLabel("Search students")
+                }
+                .id(Self.searchRow)
+            }
+            ForEach(shown) { student in
                 StudentChoiceRow(name: student.name, isSelected: selectedStudentIDs.contains(student.id)) {
                     toggleStudent(student)
                 }
             }
+            if !search.isEmpty {
+                if shown.isEmpty {
+                    Text("No students found")
+                        .foregroundStyle(theme.secondaryText)
+                }
+            } else if showsAllStudents || shown.count < allStudents.count {
+                ShowAllButton(isOn: $showsAllStudents, count: allStudents.count, spoken: "Show all \(allStudents.count) students")
+            }
         } header: {
-            HStack {
+            LargeTextStack {
                 Text("Select Students")
-                Spacer()
+                RowSpacer()
                 Button(action: { isShowingAddStudent = true }) {
                     Label("Quick Add", systemImage: "person.badge.plus")
                         .font(.caption).bold()
@@ -116,32 +188,67 @@ extension AddSessionView {
     }
     
     /// القسم الثالث: تفاصيل السعر والدفع لكل طالب مختار
+    @ViewBuilder
     private var pricingSection: some View {
-        Group {
-            if !selectedStudentIDs.isEmpty {
-                Section("Pricing per Student") {
-                    ForEach(allStudents.filter { selectedStudentIDs.contains($0.id) }) { student in
-                        VStack(alignment: .leading, spacing: 8) {
+        if !selectedStudentIDs.isEmpty {
+            Section {
+                ForEach(chosenStudents) { student in
+                    VStack(alignment: .leading, spacing: 8) {
+                        LargeTextStack {
                             Text(student.name).font(.subheadline).bold()
-                            HStack {
-                                // Cleared, it shows the standard price that will be used.
-                                TextField(standardPrice.map { Money.editingText($0) } ?? String(localized: "Price"),
-                                          text: priceText(for: student.id))
-                                    .keyboardType(.decimalPad)
-                                    .textFieldStyle(.roundedBorder)
-                                    .accessibilityLabel("Price for \(student.name)")
-                                
-                                TextField("Paid", text: paidText(for: student.id))
-                                    .keyboardType(.decimalPad)
-                                    .textFieldStyle(.roundedBorder)
-                                    .accessibilityLabel("Paid by \(student.name)")
-                            }
+                            RowSpacer()
+                            paidInFullButton(for: student)
                         }
-                        .padding(.vertical, 2)
+                        HStack {
+                            // Cleared, it shows the standard price that will be used.
+                            TextField(standardPrice.map { Money.editingText($0) } ?? String(localized: "Price"),
+                                      text: priceText(for: student.id))
+                                .keyboardType(.decimalPad)
+                                .textFieldStyle(.roundedBorder)
+                                .accessibilityLabel("Price for \(student.name)")
+                            
+                            TextField("Paid", text: paidText(for: student.id))
+                                .keyboardType(.decimalPad)
+                                .textFieldStyle(.roundedBorder)
+                                .accessibilityLabel("Paid by \(student.name)")
+                        }
                     }
-                }.listRowBackground(theme.surface)
-            }
+                    .padding(.vertical, 2)
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                }
+            } header: {
+                LargeTextStack {
+                    Text("Pricing per Student")
+                    RowSpacer()
+                    if selectedStudentIDs.count > 1 {
+                        Button("All Paid in Full") {
+                            for id in selectedStudentIDs { amounts[id, default: SessionAmountsDraft()].setPaidInFull(true) }
+                        }
+                        .font(.caption).bold()
+                    }
+                }
+            }.listRowBackground(theme.surface)
         }
+    }
+
+    private func paidInFullButton(for student: Student) -> some View {
+        let isOn = amounts[student.id]?.isPaidInFull ?? false
+        return Button {
+            amounts[student.id, default: SessionAmountsDraft()].setPaidInFull(!isOn)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                Text("Paid in Full")
+            }
+            .font(.caption.bold())
+            .foregroundStyle(theme.accent)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        // Without a style of its own, a tap anywhere on the row would press it.
+        .buttonStyle(.borderless)
+        .accessibilityLabel("\(student.name) paid in full")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
     
     /// أزرار التحكم في الشريط العلوي
@@ -166,11 +273,30 @@ extension AddSessionView {
         }
     }
     
+    private var chosenStudents: [Student] {
+        allStudents.filter { selectedStudentIDs.contains($0.id) }
+    }
+
+    private func showSearch(in page: ScrollViewProxy) {
+        withAnimation { page.scrollTo(Self.searchRow, anchor: .top) }
+    }
+
+    private func fill(from session: Session) {
+        selectedSubject = session.subject
+        hours = session.hours
+        isOnline = session.isOnline
+        amounts = SessionRepeats.amounts(repeating: session)
+        selectedStudentIDs = Set(amounts.keys)
+        search = ""
+    }
+    
     private func toggleStudent(_ student: Student) {
         if selectedStudentIDs.contains(student.id) {
             selectedStudentIDs.remove(student.id)
         } else {
             selectedStudentIDs.insert(student.id)
+            // Found and chosen: back to the list, where the student now shows, ready for the next name.
+            search = ""
         }
     }
 
@@ -191,7 +317,11 @@ extension AddSessionView {
     }
 
     private func paidText(for id: PersistentIdentifier) -> Binding<String> {
-        Binding { amounts[id]?.paid ?? "" } set: { amounts[id, default: SessionAmountsDraft()].paid = $0 }
+        Binding {
+            amounts[id]?.paidText(standard: standardPrice) ?? ""
+        } set: {
+            amounts[id, default: SessionAmountsDraft()].editPaid($0, standard: standardPrice)
+        }
     }
 
     private func saveSession() {
@@ -199,9 +329,9 @@ extension AddSessionView {
 
         // Check every amount before inserting anything.
         var checked: [(student: Student, price: Decimal, paid: Decimal)] = []
-        for student in allStudents where selectedStudentIDs.contains(student.id) {
+        for student in chosenStudents {
             let draft = amounts[student.id] ?? SessionAmountsDraft()
-            guard let price = draft.price(standard: standardPrice), let paid = draft.paidAmount() else {
+            guard let price = draft.price(standard: standardPrice), let paid = draft.paidAmount(standard: standardPrice) else {
                 saveError = String(localized: "Check the amounts for \(student.name): enter numbers, for example 62.5.")
                 return
             }

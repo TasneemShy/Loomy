@@ -207,16 +207,7 @@ extension StudentDetailView {
     @ViewBuilder
     private func showAllButton(isOn: Binding<Bool>, count: Int, spoken: LocalizedStringKey) -> some View {
         if count > Self.shortListCount {
-            Button {
-                withAnimation { isOn.wrappedValue.toggle() }
-            } label: {
-                Text(isOn.wrappedValue ? "Show Less" : "Show All (\(count))")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accent)
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel(isOn.wrappedValue ? Text("Show Less") : Text(spoken))
+            ShowAllButton(isOn: isOn, count: count, spoken: spoken)
         }
     }
 
