@@ -143,6 +143,10 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | SES-10 | Change a saved session's subject, with one student on a price set by hand. | Standard prices become the new subject's. The price set by hand stays. | Sim |
 | SES-11 | Add a second student to a solo session, then remove the first one, who paid. | Both move to the group price, then the one left returns to the solo price. Removing asks first, and the money stays on the student's balance. | Sim |
 | SES-12 | Choose a subject for a session whose subject was deleted. | The name appears and no price changes. | Sim |
+| SES-13 | In New Session, use Repeat a Session with a group lesson, then open it from a student's page. | Subject, students, length and place are filled in. The date stays and nothing is marked paid. From a student's page, only that student's lessons are offered. | Sim |
+| SES-14 | With 6 or more students, search for one who is not in the short list and choose them. | The names found show above the keyboard. The chosen student stays in view after the search clears. | Sim |
+| SES-15 | Tap Paid in Full, then change the length. Type another paid amount. | Paid follows the price, then the typed amount stays and the mark goes off. | Sim |
+| SES-16 | Use All Paid in Full for a group and save. | Each student has a payment equal to their price. | Sim |
 | STU-01 | Add a student with every field, one with only a name, and try spaces only. | The first two save, the third can't. Phone and parent show on the row. | Sim |
 | STU-02 | Add two students with the same name, one Arabic name, and one very long name. | All are kept apart. Nothing is cut off so badly that it can't be told apart. | Sim |
 | STU-03 | Search part of a name in capitals, then text that matches nobody. | The first finds the student. The second makes clear there are no matches. | Sim |
@@ -305,7 +309,7 @@ the screen being checked. "Narrow" means a window the width of an iPhone: on iPa
 | R2.1 payment record | MON-01, MON-07, MON-11, PAY-03, DEL-10 |
 | R2.2 payment methods | PAY-05 to PAY-11 |
 | R2.3 which sessions a payment covers | MON-03, PAY-01, PAY-02, PAY-04, DEL-07, DEL-08, SES-07 |
-| R9 correcting a session | SES-06, SES-10 to SES-12, DEL-01, DEL-07 |
+| R9 correcting a session, faster New Session | SES-06, SES-10 to SES-16, DEL-01, DEL-07 |
 | R2.4 balance and history | MON-02, MON-06, STU-04, ACC-03 |
 | R2.5 paid status per student | MON-03, MON-04 |
 | R2.6 old data keeps its balances | DEL-13, IPH-02 |

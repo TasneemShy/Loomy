@@ -75,6 +75,9 @@ online and in person, paid per session, in advance or late, by different payment
 - R9.2 Standard prices follow such a change, also between solo and group. A price set by hand stays.
 - R9.3 Taking a student out of a session keeps what they paid, as credit.
 - R9.4 Deleting a session, a student or a subject asks first and says what goes with it or stays.
+- R9.5 New Session can start from an earlier one: its subject, students, length, place and prices set by hand. The date stays, and what was paid is not copied.
+- R9.6 Students taught most recently come first, with a search over all of them. A chosen student always stays in view.
+- R9.7 One tap marks a student, or the whole group, as paid in full. The amount follows the price until another one is typed.
 
 ## R10 Smart entry
 

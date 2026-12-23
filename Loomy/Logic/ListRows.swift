@@ -31,12 +31,16 @@ enum StudentRows {
         String(String.UnicodeScalarView(text.unicodeScalars.filter { !$0.properties.isBidiControl }))
     }
 
+    /// The students whose name contains `search`, in the order given.
+    static func matching(_ students: [Student], search: String) -> [Student] {
+        let wanted = withoutDirectionMarks(search)
+        guard !wanted.isEmpty else { return students }
+        return students.filter { withoutDirectionMarks($0.name).localizedCaseInsensitiveContains(wanted) }
+    }
+
     /// The students matching `search`, in the chosen order.
     static func rows(of students: [Student], matching search: String, sortedBy option: SortOption) -> [Student] {
-        let wanted = withoutDirectionMarks(search)
-        var result = students.filter { student in
-            wanted.isEmpty || withoutDirectionMarks(student.name).localizedCaseInsensitiveContains(wanted)
-        }
+        var result = matching(students, search: search)
         switch option {
         case .name:
             result.sort { $0.name < $1.name }
