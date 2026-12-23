@@ -8,8 +8,8 @@
 import Foundation
 import SwiftData
 
-/// The current schema's Student. Stored properties live in `LoomySchemaV3`.
-typealias Student = LoomySchemaV3.Student
+/// The current schema's Student. Stored properties live in `LoomySchemaV4`.
+typealias Student = LoomySchemaV4.Student
 
 extension Student {
     // MARK: - Money

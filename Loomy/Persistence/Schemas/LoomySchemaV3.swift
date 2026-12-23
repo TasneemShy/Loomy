@@ -4,7 +4,7 @@
 //
 //  V3 (T6): payments are their own records. Attendance holds what is owed (`agreedAmount`, Decimal);
 //  Payment holds what was paid, optionally linked to sessions; PaymentMethod is a user-editable list.
-//  App code uses these types through the typealiases in Loomy/Models.
+//  Frozen: V4 replaced it.
 //
 
 import Foundation

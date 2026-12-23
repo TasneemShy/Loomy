@@ -2,7 +2,8 @@
 //  NewSessionChoices.swift
 //  Loomy
 //
-//  What New Session offers so a usual lesson takes a few taps: earlier sessions to repeat, and recent students first.
+//  What New Session offers so a usual lesson takes a few taps: earlier sessions to repeat, recent
+//  students first, and their usual subject.
 //
 
 import Foundation
@@ -71,5 +72,16 @@ enum StudentChoices {
         if showsAll { return students }
         let isChosen = { (student: Student) in chosen.contains(student.persistentModelID) }
         return students.dropFirst(shortListCount).filter(isChosen) + students.prefix(shortListCount)
+    }
+}
+
+enum UsualSubject {
+    /// The subject New Session shows once `students` are chosen. `suggested` is what this filled in before:
+    /// it follows the students, while a subject the tutor picked stays.
+    static func subject(current: Subject?, suggested: Subject?, students: [Student]) -> Subject? {
+        if let current, current !== suggested || students.contains(where: { $0.usualSubject === current }) {
+            return current
+        }
+        return students.lazy.compactMap(\.usualSubject).first
     }
 }

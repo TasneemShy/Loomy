@@ -9,7 +9,7 @@ import SwiftData
 
 enum LoomyStore {
     static var schema: Schema {
-        Schema(versionedSchema: LoomySchemaV3.self)
+        Schema(versionedSchema: LoomySchemaV4.self)
     }
 
     /// The app's container, migrated to the latest schema, with the default payment methods in place.

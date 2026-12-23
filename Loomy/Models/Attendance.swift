@@ -9,8 +9,8 @@ import Foundation
 import SwiftData
 
 /// The current schema's Attendance: one student in one session and what they owe for it.
-/// Stored properties live in `LoomySchemaV3`.
-typealias Attendance = LoomySchemaV3.Attendance
+/// Stored properties live in `LoomySchemaV4`.
+typealias Attendance = LoomySchemaV4.Attendance
 
 extension Attendance {
     /// How much of this session is covered, after the student's payments are allocated (see `PaymentAllocator`).
@@ -25,14 +25,15 @@ extension Attendance {
 
     var isFullyPaid: Bool { paymentStatus == .paid }
 
-    /// The default price for this student today, from the subject's rates; nil without a subject.
+    /// The default price for this student today, from their own price or the subject's rates; nil without a subject.
     var standardPrice: Decimal? {
         guard let session, let subject = session.subject else { return nil }
         return PricingCalculator.sessionPrice(
             for: subject.rates,
             isOnline: session.isOnline,
             studentCount: session.attendanceRecords.count,
-            hours: session.hours
+            hours: session.hours,
+            ownPricePerHour: student?.pricePerHour
         )
     }
 }

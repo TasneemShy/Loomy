@@ -12,7 +12,8 @@ import SwiftData
 
 nonisolated struct LoomyBackup: Codable, Equatable {
     /// Bump when the file layout changes; older files must keep restoring.
-    static let currentFormat = 1
+    /// 2 added a student's usual subject and own price.
+    static let currentFormat = 2
     static let appName = "Loomy"
 
     var app = LoomyBackup.appName
@@ -31,6 +32,8 @@ nonisolated struct LoomyBackup: Codable, Equatable {
         var phoneNumber: String?
         var parentName: String?
         var parentPhoneNumber: String?
+        var usualSubject: Int?
+        var pricePerHour: String?
     }
 
     struct SubjectRecord: Codable, Equatable {
@@ -126,7 +129,9 @@ extension LoomyBackup {
         var backup = LoomyBackup(createdAt: now)
         backup.students = students.map {
             StudentRecord(name: $0.name, notes: $0.notes, phoneNumber: $0.phoneNumber,
-                          parentName: $0.parentName, parentPhoneNumber: $0.parentPhoneNumber)
+                          parentName: $0.parentName, parentPhoneNumber: $0.parentPhoneNumber,
+                          usualSubject: $0.usualSubject.flatMap { subjectIndex[$0.persistentModelID] },
+                          pricePerHour: $0.pricePerHour.map(text))
         }
         backup.subjects = subjects.map {
             SubjectRecord(name: $0.name, isUniversity: $0.isUniversity, offlineSoloRate: $0.offlineSoloRate,
@@ -193,7 +198,11 @@ extension LoomyBackup {
     /// Every reference points at a record in the file and every amount is a number.
     func validate() throws {
         func inRange(_ i: Int?, _ count: Int) -> Bool { i.map { (0..<count).contains($0) } ?? true }
-        let ok = sessions.allSatisfy { inRange($0.subject, subjects.count) && $0.hours.isFinite }
+        let ok = students.allSatisfy { student in
+                inRange(student.usualSubject, subjects.count)
+                    && (student.pricePerHour.map { Self.amount($0).map { $0 >= 0 } ?? false } ?? true)
+            }
+            && sessions.allSatisfy { inRange($0.subject, subjects.count) && $0.hours.isFinite }
             && attendances.allSatisfy {
                 inRange($0.student, students.count) && inRange($0.session, sessions.count) && Self.amount($0.agreedAmount) != nil
             }
@@ -222,9 +231,11 @@ extension LoomyBackup {
         try context.deleteAll()
         let model = context.modelContext
 
-        let students = students.map {
+        let studentRecords = students
+        let students = studentRecords.map {
             Student(name: $0.name, notes: $0.notes, phoneNumber: $0.phoneNumber,
-                    parentName: $0.parentName, parentPhoneNumber: $0.parentPhoneNumber)
+                    parentName: $0.parentName, parentPhoneNumber: $0.parentPhoneNumber,
+                    pricePerHour: $0.pricePerHour.flatMap(Self.amount))
         }
         let subjects = subjects.map {
             Subject(name: $0.name, offlineSolo: $0.offlineSoloRate, onlineSolo: $0.onlineSoloRate,
@@ -238,6 +249,9 @@ extension LoomyBackup {
         }
         students.forEach(model.insert)
         subjects.forEach(model.insert)
+        for (student, record) in zip(students, studentRecords) {
+            student.usualSubject = record.usualSubject.map { subjects[$0] }
+        }
         let attendances = attendances.map { record in
             let attendance = Attendance(agreedAmount: Self.amount(record.agreedAmount) ?? 0, isCustomPrice: record.isCustomPrice)
             model.insert(attendance)

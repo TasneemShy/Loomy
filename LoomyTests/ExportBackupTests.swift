@@ -43,6 +43,8 @@ struct ExportBackupTests {
         let old = PaymentMethod(name: "Bit", systemImage: "iphone", kindRaw: "wallet", sortOrder: 1, isArchived: true)
         [lina, omar].forEach(context.insert)
         [math, java].forEach(context.insert)
+        lina.usualSubject = math
+        lina.pricePerHour = Decimal(string: "82.5")!
         [cash, old].forEach(context.insert)
 
         let s1 = Session(date: fixedNow.addingTimeInterval(-86_400 * 3), hours: 1.5, isOnline: false)
@@ -80,11 +82,34 @@ struct ExportBackupTests {
         #expect(try LoomyBackup.make(from: target, now: fixedNow) == backup)
 
         let lina = try #require(try target.fetch(FetchDescriptor<Student>()).first { $0.name.hasPrefix("Lina") })
+        #expect(lina.usualSubject?.name == "Math")
+        #expect(lina.pricePerHour == Decimal(string: "82.5")!)
         #expect(lina.totalAgreed == Decimal(string: "95.83")!)
         #expect(lina.totalPaid == Decimal(string: "72.6")!)
         #expect(lina.payments.first { $0.note == "for Sunday" }?.attendances.first?.agreedAmount == Decimal(string: "62.5")!)
         #expect(try target.fetch(FetchDescriptor<PaymentMethod>()).contains { $0.name == "Bit" && $0.isArchived })
         #expect(try target.fetch(FetchDescriptor<Session>()).contains { $0.subject == nil })
+    }
+
+    /// Files saved before students had a usual subject and an own price.
+    @Test func aBackupInTheFirstFormatStillRestores() throws {
+        let source = try emptyContext()
+        try fill(source)
+        var file = try #require(try JSONSerialization.jsonObject(with: LoomyBackup.make(from: source).encoded()) as? [String: Any])
+        var students = try #require(file["students"] as? [[String: Any]])
+        for i in students.indices {
+            students[i]["usualSubject"] = nil
+            students[i]["pricePerHour"] = nil
+        }
+        file["students"] = students
+        file["format"] = 1
+
+        let target = try emptyContext()
+        try LoomyBackup.decode(try JSONSerialization.data(withJSONObject: file)).restore(into: target)
+        let restored = try target.fetch(FetchDescriptor<Student>())
+        #expect(restored.count == 2)
+        #expect(restored.allSatisfy { $0.usualSubject == nil && $0.pricePerHour == nil })
+        #expect(restored.reduce(0) { $0 + $1.totalPaid } == Decimal(string: "112.6")!)
     }
 
     @Test func datesComeBackToTheSameInstant() throws {
@@ -179,7 +204,11 @@ struct ExportBackupTests {
         badAmount.attendances[0].agreedAmount = "lots"
         var badSubject = good
         badSubject.sessions[0].subject = -1
-        for broken in [badLink, badAmount, badSubject] {
+        var badUsualSubject = good
+        badUsualSubject.students[0].usualSubject = 99
+        var badPrice = good
+        badPrice.students[0].pricePerHour = "-5"
+        for broken in [badLink, badAmount, badSubject, badUsualSubject, badPrice] {
             #expect(throws: LoomyBackup.Problem.damaged) { try LoomyBackup.decode(try broken.encoded()) }
             #expect(throws: LoomyBackup.Problem.damaged) { try broken.restore(into: try emptyContext()) }
         }
