@@ -18,7 +18,7 @@ I built Loomy because I tutor university students in programming, and my classes
 
 - **Students**: add a student by hand or from Contacts (Loomy sees only the contact you choose), edit their details at any time, and call, message or WhatsApp them or a parent. Each page shows notes, hours online and in person, and a running balance: what they still owe, or have paid in advance.
 - **Payments**: record what a student paid, by a method you choose (cash, PayPal, bank transfer or your own), against the sessions it covers. Money paid in advance covers the oldest unpaid sessions first, and each session shows whether it is paid or how much is missing.
-- **Subjects with flexible pricing**: each subject has four hourly rates (solo or group × online or in person). A new session fills in each student's price from the right rate × hours, and a price you type yourself is kept. An earlier session can be repeated, and one tap marks it paid in full.
+- **Subjects with flexible pricing**: each subject has four hourly rates (solo or group × online or in person). A new session fills in each student's price from the right rate × hours, and a price you type yourself is kept. A student can have a usual subject and their own price per hour. An earlier session can be repeated, and one tap marks it paid in full.
 - **Sessions**: one-to-one or group sessions with per-student attendance and payment, shown on a custom calendar that marks the days you taught. Change a saved session's subject or students and its prices follow, while payments are kept.
 - **Dashboard**: received, earned, still owed and paid in advance for this month, this year or all time, with lists of who owes and who paid ahead, an earnings chart, a subject breakdown, payments by method and hours taught.
 - **Backup & export**: back up everything to one file in Files or iCloud Drive and restore it later; export students, sessions and payments as spreadsheets (CSV); share a PDF statement per student.
@@ -124,7 +124,6 @@ RESULT_BUNDLE=build/Check.xcresult ./scripts/check.sh -enableCodeCoverage YES
 ## Roadmap
 
 - A layout made for iPad (the app already runs there)
-- A usual subject and price per student
 - Import existing records from spreadsheets (T12)
 - Arabic and Hebrew (layouts are already right-to-left safe)
 - Wording for other people who work alone and charge per session, such as trainers and coaches

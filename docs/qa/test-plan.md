@@ -157,6 +157,10 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | STU-08 | Choose from Contacts for the student and for the parent: a contact with one number, one with several, and cancel once. | Name and number are filled in, several numbers ask which one, and cancel changes nothing. No permission question. | Sim |
 | STU-09 | Call, Messages and WhatsApp for the student and the parent. | The right app opens with the right number. | iPhone |
 | STU-10 | Open a student with more than 3 sessions and 3 payments, and one with fewer. Use Show All and Show Less, then edit and delete a payment while all are shown. | The latest 3 show first, and Show All gives the right count and the full list. With 3 or fewer there is no button. Contact comes after the notes. | Sim |
+| STU-11 | Give a student a usual subject, then start New Session from their page, and by choosing them in Sessions. Pick another subject, then add a student. | The usual subject is filled in. The one picked by hand stays. | Sim |
+| STU-12 | Give a student their own price per hour. In New Session choose only them, change the length, then add a second student. | Alone: their price × hours. In a group: the subject's group price for both. Older sessions keep their amounts. | Sim |
+| STU-13 | Type `abc` as the price per hour, then empty it. | A message shows and Save is off; emptied, the subject's price is used again. | Sim |
+| STU-14 | Delete a subject that is someone's usual subject. Save a backup, restore it. | The student and their price stay, without a usual subject. Everyone else's usual subject and price come back from the backup. | Sim |
 
 ## 6. Subjects and prices (SUB)
 
