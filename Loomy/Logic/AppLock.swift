@@ -71,7 +71,7 @@ final class AppLock {
     /// Set each time the app locks: the lock screen asks once by itself, after that it waits for a tap,
     /// so cancelling the prompt never brings it straight back.
     private var promptPending: Bool
-    /// Counts locks, so an unlock that finishes after the app locked again does not open it.
+    /// Counts trips to the background, so a prompt that finishes after one does not open the app.
     private var lockGeneration = 0
 
     @ObservationIgnored private let authenticator: Authenticating
@@ -106,10 +106,10 @@ final class AppLock {
 
     func sceneDidEnterBackground() {
         isSceneActive = false
+        lockGeneration += 1
         guard isEnabled else { return }
         isLocked = true
         promptPending = true
-        lockGeneration += 1
         lockMessage = nil
     }
 
@@ -176,6 +176,7 @@ final class AppLock {
             settingsMessage = Self.noPasscodeMessage
             return
         }
+        let generation = lockGeneration
         isAuthenticating = true
         isTurningOn = true
         let result = await authenticator.authenticate(reason: String(localized: "Turn on App Lock"))
@@ -184,11 +185,11 @@ final class AppLock {
         switch result {
         case .success:
             store(true)
-            if !isSceneActive {
+            // The system prompt itself makes the scene inactive, so only a trip to the background counts as leaving.
+            if generation != lockGeneration && !isSceneActive {
                 // Left the app while confirming: it must come back locked.
                 isLocked = true
                 promptPending = true
-                lockGeneration += 1
             }
         case .cancelled, .notInFront:
             break
