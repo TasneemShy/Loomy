@@ -55,7 +55,9 @@ Order matters where noted; otherwise tasks can run in parallel in separate workt
   - A session whose subject was deleted keeps its prices when a subject is chosen for it.
   - No stored property changed, so no migration.
 - [x] **T20 `feat/faster-new-session`**: repeat an earlier session, recent students first with a search box, and "paid in full" in one tap. _After T19. R9_
-- [ ] **T18 `feat/student-defaults`**: a usual subject and an own price per student, filled in by New Session. _After T17. Needs a schema version with a migration test, and the backup format must carry the new fields._
+- [x] **T18 `feat/student-defaults`**: a usual subject and an own price per student, filled in by New Session. _After T17. R8.6, R8.7_
+  - The own price is per hour, for one-to-one lessons in any subject, in person or online. A group pays the subject's group price.
+  - `LoomySchemaV4` with a migration test; backup format 2, and format 1 files still restore.
 - [ ] **T15 `feat/arabic-hebrew`**: Loomy in Arabic and Hebrew, next to English. _After the QA fixes settle the wording. Can be done before the App Store release, but does not hold it up. R7.1, R7.2_
   - Move every text into one String Catalog. Many texts can already be translated; some can't yet because they are plain strings: the sort choices, "Unknown", "Uni" and "School", and lines that join words and numbers.
   - Plurals through the catalog: Arabic has six forms ("1 session", "2 sessions", "3 sessions" and "11 sessions" all differ).

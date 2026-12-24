@@ -29,8 +29,14 @@ nonisolated enum PricingCalculator {
     }
 
     /// The default price one student is charged for a session: hourly rate × hours, rounded to cents.
-    static func sessionPrice(for rates: SubjectRates, isOnline: Bool, studentCount: Int, hours: Double) -> Decimal {
-        Money.decimal(hourlyRate(for: rates, isOnline: isOnline, studentCount: studentCount) * hours)
+    /// `ownPricePerHour` is what this student agreed to pay alone; in a group everyone pays the group's price.
+    static func sessionPrice(
+        for rates: SubjectRates, isOnline: Bool, studentCount: Int, hours: Double, ownPricePerHour: Decimal? = nil
+    ) -> Decimal {
+        if let ownPricePerHour, !isGroup(studentCount: studentCount) {
+            return Money.rounded(ownPricePerHour * Money.decimal(hours))
+        }
+        return Money.decimal(hourlyRate(for: rates, isOnline: isOnline, studentCount: studentCount) * hours)
     }
 
     /// A custom price for different hours keeps its own hourly rate (a 100 for 2 h deal becomes 150 for 3 h).

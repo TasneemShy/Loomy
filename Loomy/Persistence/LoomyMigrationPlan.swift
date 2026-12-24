@@ -8,11 +8,11 @@ import SwiftData
 
 enum LoomyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LoomySchemaV1.self, LoomySchemaV2.self, LoomySchemaV3Staging.self, LoomySchemaV3.self]
+        [LoomySchemaV1.self, LoomySchemaV2.self, LoomySchemaV3Staging.self, LoomySchemaV3.self, LoomySchemaV4.self]
     }
 
     static var stages: [MigrationStage] {
-        [v1ToV2, v2ToV3Staging, v3StagingToV3]
+        [v1ToV2, v2ToV3Staging, v3StagingToV3, v3ToV4]
     }
 
     /// Adds Payment and PaymentMethod and the Decimal `agreedAmount`, keeping the V2 money fields for one step,
@@ -31,6 +31,9 @@ enum LoomyMigrationPlan: SchemaMigrationPlan {
         fromVersion: LoomySchemaV3Staging.self,
         toVersion: LoomySchemaV3.self
     )
+
+    /// Adds the student's usual subject and own price, both empty.
+    static let v3ToV4 = MigrationStage.lightweight(fromVersion: LoomySchemaV3.self, toVersion: LoomySchemaV4.self)
 
     /// V1 had no inverse for `Session.subject`, so deleting a subject left its sessions pointing at a row
     /// that no longer exists. V2 adds the inverse. The references are cleared before the schema changes:

@@ -68,6 +68,8 @@ online and in person, paid per session, in advance or late, by different payment
 - R8.3 The tutor can call or message the student or the parent from the student's page.
 - R8.4 Loomy says so before a second student with the same name is saved, and still allows it.
 - R8.5 The student's page stays short however long the history is: money first, then the latest sessions and payments with the rest one tap away, then notes and contact.
+- R8.6 A student can have a usual subject. New Session fills it in when they are chosen, and never replaces a subject the tutor picked.
+- R8.7 A student can have their own price per hour. It replaces the subject's price in one-to-one lessons; in a group everyone follows the subject's group price. Setting it changes no saved session by itself.
 
 ## R9 Sessions
 

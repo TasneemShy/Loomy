@@ -7,5 +7,5 @@
 
 import SwiftData
 
-/// The current schema's Subject. Stored properties live in `LoomySchemaV3`.
-typealias Subject = LoomySchemaV3.Subject
+/// The current schema's Subject. Stored properties live in `LoomySchemaV4`.
+typealias Subject = LoomySchemaV4.Subject

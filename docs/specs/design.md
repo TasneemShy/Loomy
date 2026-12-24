@@ -37,7 +37,7 @@ Payment  * ── 0..1 PaymentMethod (name, systemImage, kind, sortOrder, isArch
 Payment  * ── * Attendance (optional explicit links)
 ```
 
-As built in T6 (`LoomySchemaV3`):
+As built in T6 (`LoomySchemaV3`), with T18's student defaults (`LoomySchemaV4`, current):
 
 - `Attendance.agreedAmount: Decimal` is what the student owes for the session; `isCustomPrice` marks prices set by hand. Changing a session's hours or type re-prices standard prices from the subject's rates and scales custom ones by hours (`SessionPayments.repriceAttendances`). Subject rates stay `Double` (they are inputs; every computed amount is rounded to cents as `Decimal`).
 - `Payment(amount: Decimal, date, note, student, method?, attendances)`. `attendances` are the sessions it was paid for (many-to-many, nullify both ways); empty means general credit. `method == nil` means "not recorded" (all migrated payments).
@@ -57,6 +57,10 @@ V2 is frozen. Two stages, because `didMigrate` only sees the new types and the o
 
 Old prices that equal the standard price rounded to a whole number (how V2 saved prefilled prices) count as standard. Invariant, tested in `V2ToV3MigrationTests` and checked on a real upgraded store: every student's agreed total, paid total and balance are unchanged. Per-session status can differ where a session was overpaid: the excess is now credit for the student's other unpaid sessions.
 
+### Migration V3 → V4
+
+Lightweight: `Student` gains `usualSubject` (inverse `Subject.usualStudents`, nullify both ways) and `pricePerHour: Decimal?`, both empty. `PricingCalculator.sessionPrice` takes the own price and uses it only for one student, so a price from it counts as standard (`isCustomPrice` false): correcting a session's hours or students re-prices with the student's own price as it is then, the same as with a subject's edited rates. Tested in `V3ToV4MigrationTests`.
+
 ## D3 Reliability (R3.4)
 
 A small `Persistence.save(_:)` helper that throws, plus a root-level alert presenter. Views call it instead of `try?`.
@@ -74,7 +78,7 @@ T8 as built: `AppLock` (Logic) holds the state and takes an `Authenticating` (th
 CSV via `Transferable` + `ShareLink`; PDF statement via `ImageRenderer`. Backup = versioned JSON of all models through `fileExporter`/`fileImporter`; restore validates the schema version first.
 
 T10 as built:
-- **Backup** (`LoomyBackup`): `{app: "Loomy", format: 1, createdAt, …}` with one array per model; records refer to each other by position in the file. Money is text ("62.5") and dates are seconds since 2001, so amounts and instants come back exactly. Output order is deterministic. A file from a newer format is refused ("update Loomy first"); references and amounts are checked before anything changes.
+- **Backup** (`LoomyBackup`): `{app: "Loomy", format: 2, createdAt, …}` (2 added the student's usual subject and own price; format 1 files still restore) with one array per model; records refer to each other by position in the file. Money is text ("62.5") and dates are seconds since 2001, so amounts and instants come back exactly. Output order is deterministic. A file from a newer format is refused ("update Loomy first"); references and amounts are checked before anything changes.
 - **Restore** replaces all data (never merges, so restoring twice cannot duplicate). The user sees the backup's date and counts and confirms first. Deletes and inserts are one `Persistence.saveAction`, so a failed restore leaves the current data untouched.
 - **CSV**: Students, Sessions (one row per student per session, with paid and status from `PaymentAllocator`) and Payments. UTF-8 with BOM and CRLF for Excel; amounts as plain "." numbers with the currency in the column title; days as yyyy-MM-dd in the user's time zone; text starting with = + - @ is prefixed with ' so it cannot run as a formula.
 - **Statement PDF**: A4, black on white whatever the theme, sessions, then payments, then the totals, continued over as many numbered pages as they need, each with the student's name. Drawn only when shared.

@@ -78,14 +78,15 @@ enum SessionPayments {
     }
 
     /// The price `attendance` would have for `hours`: custom prices keep their own hourly rate,
-    /// standard ones follow the subject's rates for the session as it is now.
+    /// standard ones follow the student's own price or the subject's rates for the session as it is now.
     static func price(of attendance: Attendance, forHours hours: Double) -> Decimal {
         let currentHours = attendance.session?.hours ?? hours
         guard !attendance.isCustomPrice, let session = attendance.session, let subject = session.subject else {
             return PricingCalculator.rescaledCustomPrice(attendance.agreedAmount, fromHours: currentHours, toHours: hours)
         }
         return PricingCalculator.sessionPrice(
-            for: subject.rates, isOnline: session.isOnline, studentCount: session.attendanceRecords.count, hours: hours
+            for: subject.rates, isOnline: session.isOnline, studentCount: session.attendanceRecords.count, hours: hours,
+            ownPricePerHour: attendance.student?.pricePerHour
         )
     }
 
@@ -96,7 +97,7 @@ enum SessionPayments {
     }
 
     /// Re-prices every student in the session after its hours, type or size changed.
-    /// Standard prices follow the subject's rates; custom prices keep their own hourly rate.
+    /// Standard prices follow the student's own price or the subject's rates; custom prices keep their own hourly rate.
     static func repriceAttendances(of session: Session, previousHours: Double) {
         for record in session.attendanceRecords {
             if record.isCustomPrice {

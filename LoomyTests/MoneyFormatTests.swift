@@ -40,7 +40,7 @@ struct PaymentLabelTests {
     }
 
     @Test func balanceSaysWhoOwesWhom() throws {
-        let container = try ModelContainer(for: Schema(versionedSchema: LoomySchemaV3.self),
+        let container = try ModelContainer(for: Schema(versionedSchema: LoomySchemaV4.self),
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         let student = Student(name: "Lina")

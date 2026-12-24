@@ -6,11 +6,11 @@
 import Foundation
 import SwiftData
 
-/// The current schema's Payment. Stored properties live in `LoomySchemaV3`.
-typealias Payment = LoomySchemaV3.Payment
+/// The current schema's Payment. Stored properties live in `LoomySchemaV4`.
+typealias Payment = LoomySchemaV4.Payment
 
-/// The current schema's PaymentMethod. Stored properties live in `LoomySchemaV3`.
-typealias PaymentMethod = LoomySchemaV3.PaymentMethod
+/// The current schema's PaymentMethod. Stored properties live in `LoomySchemaV4`.
+typealias PaymentMethod = LoomySchemaV4.PaymentMethod
 
 extension PaymentMethod {
     var kind: PaymentMethodKind {

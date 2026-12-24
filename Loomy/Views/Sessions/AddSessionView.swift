@@ -23,6 +23,8 @@ struct AddSessionView: View {
     
     // MARK: - State Properties
     @State private var selectedSubject: Subject?
+    /// The usual subject filled in for the tutor, until they pick one themselves.
+    @State private var suggestedSubject: Subject?
     
     @State private var date: Date
     
@@ -64,6 +66,7 @@ struct AddSessionView: View {
             .readableWidth()
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: setupInitialData)
+            .onChange(of: chosenStudents.map(\.id)) { suggestSubject() }
             .sheet(isPresented: $isShowingAddStudent) {
                 StudentFormView { selectedStudentIDs.insert($0.id) }
             }
@@ -193,6 +196,7 @@ extension AddSessionView {
         if !selectedStudentIDs.isEmpty {
             Section {
                 ForEach(chosenStudents) { student in
+                    let standardPrice = standardPrice(for: student)
                     VStack(alignment: .leading, spacing: 8) {
                         LargeTextStack {
                             Text(student.name).font(.subheadline).bold()
@@ -202,12 +206,12 @@ extension AddSessionView {
                         HStack {
                             // Cleared, it shows the standard price that will be used.
                             TextField(standardPrice.map { Money.editingText($0) } ?? String(localized: "Price"),
-                                      text: priceText(for: student.id))
+                                      text: priceText(for: student))
                                 .keyboardType(.decimalPad)
                                 .textFieldStyle(.roundedBorder)
                                 .accessibilityLabel("Price for \(student.name)")
                             
-                            TextField("Paid", text: paidText(for: student.id))
+                            TextField("Paid", text: paidText(for: student))
                                 .keyboardType(.decimalPad)
                                 .textFieldStyle(.roundedBorder)
                                 .accessibilityLabel("Paid by \(student.name)")
@@ -283,6 +287,7 @@ extension AddSessionView {
 
     private func fill(from session: Session) {
         selectedSubject = session.subject
+        suggestedSubject = nil
         hours = session.hours
         isOnline = session.isOnline
         amounts = SessionRepeats.amounts(repeating: session)
@@ -300,50 +305,59 @@ extension AddSessionView {
         }
     }
 
-    /// What one student is charged by the subject's rates, for the choices made so far.
-    private var standardPrice: Decimal? {
+    private func suggestSubject() {
+        let subject = UsualSubject.subject(current: selectedSubject, suggested: suggestedSubject, students: chosenStudents)
+        guard subject !== selectedSubject else { return }
+        selectedSubject = subject
+        suggestedSubject = subject
+    }
+
+    /// What this student is charged by their own price or the subject's rates, for the choices made so far.
+    private func standardPrice(for student: Student) -> Decimal? {
         guard let subject = selectedSubject else { return nil }
         return PricingCalculator.sessionPrice(
-            for: subject.rates, isOnline: isOnline, studentCount: selectedStudentIDs.count, hours: hours
+            for: subject.rates, isOnline: isOnline, studentCount: selectedStudentIDs.count, hours: hours,
+            ownPricePerHour: student.pricePerHour
         )
     }
 
-    private func priceText(for id: PersistentIdentifier) -> Binding<String> {
+    private func priceText(for student: Student) -> Binding<String> {
         Binding {
-            (amounts[id] ?? SessionAmountsDraft()).priceText(standard: standardPrice)
+            (amounts[student.id] ?? SessionAmountsDraft()).priceText(standard: standardPrice(for: student))
         } set: {
-            amounts[id, default: SessionAmountsDraft()].editPrice($0, standard: standardPrice)
+            amounts[student.id, default: SessionAmountsDraft()].editPrice($0, standard: standardPrice(for: student))
         }
     }
 
-    private func paidText(for id: PersistentIdentifier) -> Binding<String> {
+    private func paidText(for student: Student) -> Binding<String> {
         Binding {
-            amounts[id]?.paidText(standard: standardPrice) ?? ""
+            amounts[student.id]?.paidText(standard: standardPrice(for: student)) ?? ""
         } set: {
-            amounts[id, default: SessionAmountsDraft()].editPaid($0, standard: standardPrice)
+            amounts[student.id, default: SessionAmountsDraft()].editPaid($0, standard: standardPrice(for: student))
         }
     }
 
     private func saveSession() {
-        guard let subject = selectedSubject, let standardPrice else { return }
+        guard let subject = selectedSubject else { return }
 
         // Check every amount before inserting anything.
-        var checked: [(student: Student, price: Decimal, paid: Decimal)] = []
+        var checked: [(student: Student, price: Decimal, isCustom: Bool, paid: Decimal)] = []
         for student in chosenStudents {
+            guard let standardPrice = standardPrice(for: student) else { return }
             let draft = amounts[student.id] ?? SessionAmountsDraft()
             guard let price = draft.price(standard: standardPrice), let paid = draft.paidAmount(standard: standardPrice) else {
                 saveError = String(localized: "Check the amounts for \(student.name): enter numbers, for example 62.5.")
                 return
             }
-            checked.append((student, price, paid))
+            checked.append((student, price, price != standardPrice, paid))
         }
 
         let newSession = Session(date: date, hours: hours, isOnline: isOnline)
         newSession.subject = subject
         modelContext.insert(newSession)
 
-        for (student, price, paid) in checked {
-            let attendance = Attendance(student: student, session: newSession, agreedAmount: price, isCustomPrice: price != standardPrice)
+        for (student, price, isCustom, paid) in checked {
+            let attendance = Attendance(student: student, session: newSession, agreedAmount: price, isCustomPrice: isCustom)
             modelContext.insert(attendance)
             SessionPayments.setRecordedAmount(paid, for: attendance, in: modelContext)
         }

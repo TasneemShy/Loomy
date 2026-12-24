@@ -13,15 +13,20 @@ struct StudentDraft: Equatable {
     var parentName = ""
     var parentPhone = "" { didSet { parentPhone = ContactLink.display(parentPhone) } }
     var notes = ""
+    var usualSubject: Subject?
+    /// As typed; empty means the subject's price.
+    var pricePerHour = ""
 
     init() {}
 
-    init(_ student: Student) {
+    init(_ student: Student, locale: Locale = .current) {
         name = student.name
         phone = ContactLink.display(student.phoneNumber ?? "")
         parentName = student.parentName ?? ""
         parentPhone = ContactLink.display(student.parentPhoneNumber ?? "")
         notes = student.notes
+        usualSubject = student.usualSubject
+        pricePerHour = student.pricePerHour.map { Money.editingText($0, locale: locale) } ?? ""
     }
 
     /// The name to save, or nil while there is none.
@@ -29,24 +34,39 @@ struct StudentDraft: Equatable {
 
     var hasParent: Bool { Self.filled(parentName) != nil || Self.filled(parentPhone) != nil }
 
-    func makeStudent() -> Student? {
-        guard let validName else { return nil }
-        return Student(
+    func hasValidPrice(locale: Locale = .current) -> Bool {
+        Self.filled(pricePerHour) == nil || price(locale: locale) != nil
+    }
+
+    private func price(locale: Locale) -> Decimal? {
+        guard let text = Self.filled(pricePerHour), let price = Money.parse(text, locale: locale), price >= 0 else { return nil }
+        return Money.rounded(price)
+    }
+
+    /// A new student, or nil while the name is empty or the price can't be read.
+    func makeStudent(locale: Locale = .current) -> Student? {
+        guard let validName, hasValidPrice(locale: locale) else { return nil }
+        let student = Student(
             name: validName,
             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
             phoneNumber: Self.filled(phone),
             parentName: Self.filled(parentName),
-            parentPhoneNumber: Self.filled(parentPhone)
+            parentPhoneNumber: Self.filled(parentPhone),
+            pricePerHour: price(locale: locale)
         )
+        student.usualSubject = usualSubject
+        return student
     }
 
     /// Saves everything but the notes, which are edited on the student's own page.
-    func applyDetails(to student: Student) {
-        guard let validName else { return }
+    func applyDetails(to student: Student, locale: Locale = .current) {
+        guard let validName, hasValidPrice(locale: locale) else { return }
         student.name = validName
         student.phoneNumber = Self.filled(phone)
         student.parentName = Self.filled(parentName)
         student.parentPhoneNumber = Self.filled(parentPhone)
+        student.usualSubject = usualSubject
+        student.pricePerHour = price(locale: locale)
     }
 
     /// The student who already has this name, so the same person isn't added twice by mistake.
