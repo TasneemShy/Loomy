@@ -198,7 +198,7 @@ private struct PriceField: View {
                 .foregroundStyle(theme.secondaryText)
                 .accessibilityHidden(true)
             TextField("0", text: $text)
-                .keyboardType(.decimalPad)
+                .amountKeyboard()
                 .fontWeight(.semibold)
                 .focused($isFocused)
                 .accessibilityLabel(label)

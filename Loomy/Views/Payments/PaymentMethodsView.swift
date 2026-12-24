@@ -180,6 +180,7 @@ private struct PaymentMethodEditor: View {
                     TextField("Name, for example Bit", text: $name)
                         .accessibilityLabel("Name")
                         .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
                         .focused($nameFocused)
                         .submitLabel(.done)
                         .onSubmit(save)
@@ -188,6 +189,7 @@ private struct PaymentMethodEditor: View {
                             Label(kind.title, systemImage: kind.systemImage).tag(kind)
                         }
                     }
+                    .accessibilityValue(Text(kind.title))
                 } footer: {
                     Text("The type sets the icon.")
                 }

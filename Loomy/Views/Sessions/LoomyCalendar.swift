@@ -71,6 +71,13 @@ struct LoomyCalendar: UIViewRepresentable {
         /// Days that had a dot at the last update, to redraw only what changed.
         var sessionDays: Set<DateComponents> = []
         
+        /// The calendar's own dot, but VoiceOver reads what it means instead of the symbol's name.
+        private static let dot: UIImage? = {
+            let image = UIImage(systemName: "circlebadge.fill")
+            image?.accessibilityLabel = String(localized: "Has sessions")
+            return image
+        }()
+
         init(parent: LoomyCalendar) {
             self.parent = parent
         }
@@ -86,7 +93,7 @@ struct LoomyCalendar: UIViewRepresentable {
             
             if hasSession {
                 // إذا في حصة، حط نقطة بلون التيفاني
-                return .default(color: accent, size: .medium)
+                return .image(Self.dot, color: accent, size: .medium)
             }
             
             return nil

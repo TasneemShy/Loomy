@@ -14,6 +14,8 @@ struct StudentListView: View {
     @Query(sort: \Student.name) private var students: [Student]
     @Environment(\.modelContext) private var modelContext
     @Environment(SaveErrorReporter.self) private var saveErrors
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
     // MARK: - State Properties
     @AppStorage("selectedCurrency") private var selectedCurrency: Currency = .ils
@@ -63,7 +65,8 @@ struct StudentListView: View {
             .startsAtTop(in: .students)
             .navigationTitle("Students")
             .readableWidth()
-            .toolbarTitleDisplayMode(.inlineLarge)
+            // Larger text doesn't fit next to the buttons in the narrow iPad column, so the title goes below them.
+            .toolbarTitleDisplayMode(horizontalSizeClass == .regular && dynamicTypeSize > .large ? .large : .inlineLarge)
             .searchable(text: $searchText, prompt: "Search for a student...")
             .toolbar { toolbarContent }
             .sheet(isPresented: $isShowingAddSheet) { StudentFormView() }
@@ -230,7 +233,13 @@ struct StudentRow: View {
         }
     }
     
-    /// A line for each number, so neither is cut. A long parent name gives way to the number.
+    @ViewBuilder
+    private func parentLine(name: String, phone: String) -> some View {
+        if !name.isEmpty { Text("\(name):") }
+        Text(ContactLink.display(phone)).wholeAmount()
+    }
+
+    /// A line for each number, so neither is cut. A long parent name goes above the number.
     @ViewBuilder
     private var contactInfo: some View {
         let phone = student.phoneNumber ?? ""
@@ -242,14 +251,9 @@ struct StudentRow: View {
                     Text(ContactLink.display(phone)).wholeAmount()
                 }
                 if !parentPhone.isEmpty {
-                    LargeTextStack(spacing: 4) {
-                        if !parentName.isEmpty {
-                            Text("\(parentName):")
-                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                        }
-                        Text(ContactLink.display(parentPhone))
-                            .wholeAmount()
-                            .layoutPriority(1)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 4) { parentLine(name: parentName, phone: parentPhone) }
+                        VStack(alignment: .leading, spacing: 2) { parentLine(name: parentName, phone: parentPhone) }
                     }
                 }
             }
