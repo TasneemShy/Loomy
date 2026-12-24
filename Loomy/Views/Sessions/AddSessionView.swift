@@ -207,12 +207,12 @@ extension AddSessionView {
                             // Cleared, it shows the standard price that will be used.
                             TextField(standardPrice.map { Money.editingText($0) } ?? String(localized: "Price"),
                                       text: priceText(for: student))
-                                .keyboardType(.decimalPad)
+                                .amountKeyboard()
                                 .textFieldStyle(.roundedBorder)
                                 .accessibilityLabel("Price for \(student.name)")
                             
                             TextField("Paid", text: paidText(for: student))
-                                .keyboardType(.decimalPad)
+                                .amountKeyboard()
                                 .textFieldStyle(.roundedBorder)
                                 .accessibilityLabel("Paid by \(student.name)")
                         }

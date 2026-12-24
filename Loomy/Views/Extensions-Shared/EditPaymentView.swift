@@ -22,6 +22,8 @@ struct EditPaymentView: View {
     @State private var paidText = ""
     /// True once the user typed a price; until then the price follows the hours.
     @State private var priceEditedByHand = false
+    /// True once the user typed what was paid; until then the payments stay as they are.
+    @State private var paidEditedByHand = false
     @State private var saveError: String?
     
     // MARK: - Main Body
@@ -74,9 +76,9 @@ extension EditPaymentView {
             HStack {
                 Text("Paid")
                 Spacer()
-                TextField("Paid", text: $paidText)
+                TextField("Paid", text: Binding(get: { paidText }, set: { paidText = $0; paidEditedByHand = true }))
                     .accessibilityLabel("Paid")
-                    .keyboardType(.decimalPad)
+                    .amountKeyboard()
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(theme.accent)
                     .disabled(!SessionPayments.canEditRecordedAmount(for: attendance))
@@ -86,7 +88,7 @@ extension EditPaymentView {
                 Spacer()
                 TextField("Amount", text: Binding(get: { priceText }, set: { priceText = $0; priceEditedByHand = true }))
                     .accessibilityLabel("Price")
-                    .keyboardType(.decimalPad)
+                    .amountKeyboard()
                     .multilineTextAlignment(.trailing)
                     .bold()
             }
@@ -95,6 +97,8 @@ extension EditPaymentView {
         } footer: {
             if !SessionPayments.canEditRecordedAmount(for: attendance) {
                 Text("A payment for this session also covers other sessions, so it can't be changed here.")
+            } else if paidByOtherPayments > 0 {
+                Text("Includes \(paidByOtherPayments.formatted(currency: selectedCurrency)) from the student's other payments.")
             }
         }
     }
@@ -114,12 +118,17 @@ extension EditPaymentView {
 // MARK: - Logic & Helpers
 extension EditPaymentView {
     
+    private var paidByOtherPayments: Decimal {
+        SessionPayments.paidByOtherPayments(for: attendance, price: attendance.agreedAmount)
+    }
+
     /// Fills the form from the stored values.
     private func setupInitialData() {
         tempHours = attendance.session?.hours ?? 1
         priceText = Money.editingText(attendance.agreedAmount)
-        paidText = Money.editingText(SessionPayments.recordedAmount(for: attendance))
+        paidText = Money.editingText(SessionPayments.paidAmount(for: attendance))
         priceEditedByHand = false
+        paidEditedByHand = false
     }
 
     /// Saves hours (re-pricing the other students), this student's price and what they paid.
@@ -128,6 +137,12 @@ extension EditPaymentView {
         guard let paid = paidText.isEmpty ? 0 : Money.parse(paidText), paid >= 0,
               let price = Money.parse(priceText), price >= 0 else {
             saveError = String(localized: "Enter amounts as numbers, for example 62.5.")
+            return
+        }
+        // The other payments already cover this much, so only the rest is recorded for this session.
+        let fromOthers = SessionPayments.paidByOtherPayments(for: attendance, price: price)
+        if paidEditedByHand && paid < fromOthers {
+            saveError = String(localized: "\(fromOthers.formatted(currency: selectedCurrency)) comes from the student's other payments. To change it, edit the payment on the student's page.")
             return
         }
 
@@ -141,7 +156,9 @@ extension EditPaymentView {
             attendance.agreedAmount = Money.rounded(price)
             attendance.isCustomPrice = SessionPayments.isCustom(attendance.agreedAmount, standard: attendance.standardPrice)
         }
-        SessionPayments.setRecordedAmount(paid, for: attendance, in: modelContext)
+        if paidEditedByHand {
+            SessionPayments.setRecordedAmount(paid - fromOthers, for: attendance, in: modelContext)
+        }
 
         do {
             try Persistence.saveAction(modelContext)

@@ -15,9 +15,21 @@ enum SessionPayments {
         attendance.payments.filter { $0.attendances.count == 1 }
     }
 
-    /// The "Paid" amount shown when editing this session: what was paid for it specifically.
+    /// What was paid for this session specifically, in payments linked only to it.
     static func recordedAmount(for attendance: Attendance) -> Decimal {
         ownPayments(of: attendance).reduce(0) { $0 + $1.amount }
+    }
+
+    /// The part of this session's price covered by the student's other payments (general ones, or shared with
+    /// other sessions), if the session cost `price`.
+    static func paidByOtherPayments(for attendance: Attendance, price: Decimal) -> Decimal {
+        let covered = attendance.student?.allocation(pricing: attendance, at: price).paid(for: attendance.persistentModelID) ?? 0
+        return max(covered - recordedAmount(for: attendance), 0)
+    }
+
+    /// The "Paid" amount shown when editing this session, wherever the money came from.
+    static func paidAmount(for attendance: Attendance) -> Decimal {
+        recordedAmount(for: attendance) + paidByOtherPayments(for: attendance, price: attendance.agreedAmount)
     }
 
     /// False when a payment for this session also covers other sessions; it must be edited from the payment itself.

@@ -137,7 +137,7 @@ needs clean data. Larger data sets are made-up backup files written by the agent
 | SES-04 | Type `abc` as one student's price, or `-5` as paid, and save. | The message names the student. No part of the session is saved. | Sim |
 | SES-05 | Use Quick Add inside New Session. | The student is created and already selected, and what was filled in stays. | Sim |
 | SES-06 | Move S5 to another day. | It moves in the calendar, the dots follow, and P4 takes the new date. | Sim |
-| SES-07 | Open S3 for Lina, whose payment also covers other sessions (record one first). | The Paid field is off, with the reason shown. | Sim |
+| SES-07 | Open S3 for Lina, whose payment also covers other sessions (record one first). | Paid shows this session's part of the payment. The field is off, with the reason shown. | Sim |
 | SES-08 | Pick days with and without sessions; change month. | Dots only on days with sessions. The list follows the chosen day, and an empty day says so. New Session starts on the chosen day. | Sim |
 | SES-09 | Sort a day with several sessions by Latest, Subject, In person/Online. | The order matches the choice and no session is missing. | Sim |
 | SES-10 | Change a saved session's subject, with one student on a price set by hand. | Standard prices become the new subject's. The price set by hand stays. | Sim |
@@ -343,46 +343,48 @@ The run reports what the app does. These decide whether that is right.
 
 ## Last run
 
-18 and 19 December 2026, commit `847eb55`, iOS 26.2 Simulator (iPhone 17 and a small iPhone), made-up data.
-`scripts/check.sh` passed with 182 unit tests, and Loomy never crashed.
+24 December 2026, commit `4d8c09e`, iOS 26.2 Simulator (iPhone 17, a small iPhone and a 13-inch iPad), made-up data.
+`scripts/check.sh` passed with 255 unit tests, and Loomy never crashed.
 
 | Section | PASS | FAIL |
 |---|---|---|
 | Money and balances (MON) | 12 | 0 |
-| Deleting (DEL) | 12 | 1 |
-| Backup and restore (BAK) | 12 | 1 |
+| Deleting (DEL) | 13 | 0 |
+| Backup and restore (BAK) | 13 | 0 |
 | Payments and methods (PAY) | 11 | 0 |
-| Sessions (SES) | 7 | 2 |
-| Students (STU) | 4 | 1 |
+| Sessions (SES) | 15 | 1 |
+| Students (STU) | 13 | 0 |
 | Subjects (SUB) | 3 | 0 |
-| Spreadsheets and PDF (EXP) | 7 | 1 |
+| Spreadsheets and PDF (EXP) | 8 | 0 |
 | App Lock (LCK) | 6 | 0 |
-| Currencies (CUR) | 2 | 1 |
-| Themes (THM) | 4 | 1 |
-| Text size, VoiceOver, small iPhone (ACC) | 2 | 4 |
-| Empty states (EMP) | 2 | 1 |
+| Currencies (CUR) | 3 | 0 |
+| Themes (THM) | 5 | 0 |
+| Text size, VoiceOver, small iPhone (ACC) | 6 | 0 |
+| Empty states (EMP) | 3 | 0 |
 | Dashboard (DSH) | 5 | 0 |
 | Newest screens (NEW) | 12 | 0 |
-| **All** | **101** | **13** |
+| iPad (IPD) | 11 | 1 |
+| **All** | **139** | **2** |
 
-Failures, most serious first. "High" means lost data or a wrong amount.
+Problems found, most serious first. The fixed ones were checked again in the Simulator after the fix, except autocorrect.
 
-| Check | Serious | What happened |
-|---|---|---|
-| BAK-06 | High | A student or session page left open while a backup is restored stays open with wrong amounts. A payment recorded on the old student page looks saved but is lost. Clear All Data leaves a student page open too. |
-| SES-03, SES-05 | High | In New Session, a typed price goes back to the standard one without notice when the hours change or Quick Add saves a student. 130 was typed and 150 was saved. |
-| EXP-07 | Medium | Payments do not continue on a new page. With 45, the title, the student's name, the total paid and the final balance are cut off; with 38, the title is. |
-| ACC-01, ACC-05 | Medium | At the largest text on the small iPhone, names vanish from the Students list, amounts split in the middle, and Record Payment hides the session's subject and cuts its amount. The week labels under the dashboard chart are cut too. |
-| CUR-03 | Medium | Arabic digits with the Arabic decimal mark are refused when the region is Israel or Egypt. Whole Arabic numbers work, and nothing wrong is saved. |
-| DEL-09 | Low | A deleted subject has three names ("DELETED SUBJECT", "Unknown", "No subject") and is always shown as School. |
-| EMP-02 | Low | With no subjects, New Session does not say to add one first. |
-| STU-03 | Low | A search with no match is a blank page. |
-| THM-02 | Low | In Settings, the Currency and Appearance values keep the old color until a restart. |
-| ACC-02 | Low | Sort and plus say only "Sort" and "Add". Rate, Paid, Price, Note, the New Student fields and the method name have no label. |
-| ACC-06 | Low | Right-to-left: one arrow on Session Details points the wrong way, and the Students list swaps paid and price. |
+| Check | Serious | What happened | Now |
+|---|---|---|---|
+| SES-07 (FAIL) | High | Edit Info showed "Paid 0" for a session paid by a general or shared payment, so typing the amount again would count it twice. | Fixed |
+| IPD-11 (FAIL) | Low | With larger text on iPad, the parent's name and the "Students" title were cut. | Fixed |
+| LCK-01 | Medium | Turning App Lock on asked for Face ID twice. | Fixed |
+| STU | Medium | Autocorrect changed a student's name. | Fixed |
+| IPD-09 | Medium | The iPad number pad covered Save. | Fixed |
+| ACC-02 | Low | VoiceOver did not read the chosen payment method or type, and read "circlebadge.fill" on calendar days with sessions. | Fixed |
+| PAY | Low | "Delete Payment" is black; the other delete buttons are red. | Open |
+| STU | Low | The hours on a student's page have no "h". | Open |
+| ACC-01 | Low | At the largest text, "In person" and "Online" are cut in Quick Stats, and a few words break in the middle. | Open |
+| SES | Low | A long student name is cut in the Sessions list. | Open |
+| IPD-10 | Low | In the narrowest iPad window, the student's name is missing from the title. | Open |
+| EXP | Low | The Students spreadsheet leaves out the student's own price and usual subject. | Open |
+| DEL | Low | Delete questions often point at the middle of the list, not at the row. | Open |
 
-Not tried: the largest text on a bigger iPhone, editing a saved payment at the largest text or right-to-left, VoiceOver by
-ear, and exports in currencies other than ILS and GBP.
+Not tried: the iPhone checks (IPH-01 to IPH-08, STU-09), VoiceOver by ear, and a dashboard chart with an empty year in the middle.
 
 ## Not covered
 

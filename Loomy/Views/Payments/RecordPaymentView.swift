@@ -80,7 +80,7 @@ extension RecordPaymentView {
                     get: { amountText },
                     set: { amountText = $0; amountEditedByHand = true }
                 ))
-                .keyboardType(.decimalPad)
+                .amountKeyboard()
                 .multilineTextAlignment(.trailing)
                 .font(.title3.bold())
                 .foregroundStyle(theme.success)
@@ -103,6 +103,7 @@ extension RecordPaymentView {
                 }
             }
             .pickerStyle(.menu)
+            .accessibilityValue(offeredMethods.first { $0.persistentModelID == methodID }?.name ?? PaymentMethod.missingName)
         }
         .listRowBackground(theme.surface)
     }

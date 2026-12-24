@@ -145,6 +145,56 @@ struct BalanceTests {
         #expect(shared.amount == 200)
     }
 
+    @Test func thePaidFieldShowsMoneyFromAGeneralPayment() throws {
+        let lina = student("Lina")
+        let record = attend(lina, agreed: 100)
+        pay(lina, 60)
+        try context.save()
+
+        #expect(SessionPayments.recordedAmount(for: record) == 0)
+        #expect(SessionPayments.paidAmount(for: record) == 60)
+
+        // Typing 100 adds only the missing 40, so nothing is counted twice.
+        let others = SessionPayments.paidByOtherPayments(for: record, price: 100)
+        SessionPayments.setRecordedAmount(100 - others, for: record, in: context)
+        try context.save()
+        #expect(lina.totalPaid == 100)
+        #expect(SessionPayments.paidAmount(for: record) == 100)
+        #expect(record.isFullyPaid)
+    }
+
+    @Test func thePaidFieldShowsThisSessionsPartOfASharedPayment() throws {
+        let adam = student("Adam")
+        let first = attend(adam, agreed: 45, daysAgo: 3)
+        let second = attend(adam, agreed: 70, daysAgo: 1)
+        pay(adam, 100).attendances = [first, second]
+        try context.save()
+
+        #expect(SessionPayments.paidAmount(for: first) == 45)
+        #expect(SessionPayments.paidAmount(for: second) == 55)
+    }
+
+    @Test func thePaidFieldKeepsAnOverpaymentMadeForThisSession() throws {
+        let rami = student("Rami")
+        let record = attend(rami, agreed: 100, paid: 150)
+        try context.save()
+
+        #expect(SessionPayments.paidAmount(for: record) == 150)
+        #expect(SessionPayments.paidByOtherPayments(for: record, price: 100) == 0)
+    }
+
+    /// Raising the price in the same edit lets unused credit cover more, which must not be recorded again.
+    @Test func otherPaymentsFollowAnEditedPrice() throws {
+        let dana = student("Dana")
+        let record = attend(dana, agreed: 100)
+        pay(dana, 150)
+        try context.save()
+
+        #expect(SessionPayments.paidByOtherPayments(for: record, price: 100) == 100)
+        #expect(SessionPayments.paidByOtherPayments(for: record, price: 200) == 150)
+        #expect(SessionPayments.paidByOtherPayments(for: record, price: 80) == 80)
+    }
+
     // MARK: - Re-pricing
 
     @Test func changingHoursRepricesStandardPricesAndScalesCustomOnes() throws {

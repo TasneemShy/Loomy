@@ -238,10 +238,26 @@ struct AppLockTests {
 
     @Test func turningOnThenLeavingBeforeConfirmingComesBackLocked() async {
         let lock = AppLock(authenticator: auth, defaults: defaults)
-        auth.whileAsking = { [unowned lock] in lock.sceneDidResignActive() }
+        auth.whileAsking = { [unowned lock] in
+            if self.auth.asked == 1 { lock.sceneDidEnterBackground() }
+        }
         await lock.setEnabled(true)
         #expect(lock.isEnabled)
         #expect(lock.isLocked)
+        await lock.sceneDidBecomeActive()?.value
+        #expect(!lock.isLocked)
+        #expect(auth.asked == 2)
+    }
+
+    /// The Face ID prompt makes the scene inactive while it shows; that is not leaving the app.
+    @Test func turningOnAsksOnlyOnce() async {
+        let lock = AppLock(authenticator: auth, defaults: defaults)
+        auth.whileAsking = { [unowned lock] in lock.sceneDidResignActive() }
+        await lock.setEnabled(true)
+        #expect(lock.isEnabled && !lock.isLocked)
+        await lock.sceneDidBecomeActive()?.value
+        #expect(!lock.hidesContent)
+        #expect(auth.asked == 1)
     }
 
     @Test func theSwitchShowsOnWhileConfirming() async {
